@@ -1,9 +1,9 @@
 [gd_scene format=3 uid="uid://b7ori1kmas8b0"]
 
-[ext_resource type="ArrayMesh" uid="uid://8xrhh0fn1u5v" path="res://assets/models/characters/scientist/npc_scientist_scientist.res" id="1_a6qmr"]
-[ext_resource type="ArrayMesh" uid="uid://bju5fea3lcuh8" path="res://assets/models/characters/scientist/npc_scientist_hair_chromedome.res" id="2_e7b7x"]
-[ext_resource type="ArrayMesh" uid="uid://dmc5yq0v5h32d" path="res://assets/models/characters/scientist/npc_scientist_labcoat.res" id="3_g51n7"]
-[ext_resource type="ArrayMesh" uid="uid://mm8j03cp7av2" path="res://assets/models/characters/scientist/npc_scientist_glasses.res" id="4_4aq4r"]
+[ext_resource type="ArrayMesh" uid="uid://bcgndeubx0xwm" path="res://assets/models/characters/scientist/npc_scientist_scientist.res" id="1_a6qmr"]
+[ext_resource type="ArrayMesh" uid="uid://bm3ll7gcak5ux" path="res://assets/models/characters/scientist/npc_scientist_hair_chromedome.res" id="2_e7b7x"]
+[ext_resource type="ArrayMesh" uid="uid://d25kh360g1tjb" path="res://assets/models/characters/scientist/npc_scientist_labcoat.res" id="3_g51n7"]
+[ext_resource type="ArrayMesh" uid="uid://bxpb83bf1fjai" path="res://assets/models/characters/scientist/npc_scientist_glasses.res" id="4_4aq4r"]
 [ext_resource type="AnimationLibrary" uid="uid://bdlrg1t411fjv" path="res://assets/animations/low_poly_character_anims.tres" id="4_e7b7x"]
 [ext_resource type="ArrayMesh" uid="uid://d2bfhd1u8lqkr" path="res://assets/models/checkouts/hand_scanner_Cube_020.res" id="5_a6qmr"]
 [ext_resource type="AudioStream" uid="uid://bxk6rpou86l15" path="res://assets/sounds/footstep-on-stone-2.wav" id="5_g51n7"]
