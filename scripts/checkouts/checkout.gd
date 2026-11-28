@@ -77,6 +77,11 @@ var snake_score: int = 0
 var snake_move_accumulator: float = 0.0
 var snake_ramp_elapsed: float = 0.0
 
+# Client-side Snake prediction.
+var snake_prediction_accumulator: float = 0.0
+var snake_prediction_ramp_elapsed: float = 0.0
+var snake_prediction_waiting_for_server: bool = false
+
 func _ready() -> void:
 	add_to_group("checkout")
 	bag_mesh.hide()
@@ -113,6 +118,11 @@ func _process(delta: float) -> void:
 	if multiplayer.is_server():
 		_check_checkout_bell()
 		_process_snake_game(delta)
+	elif (
+		snake_game_open
+		and scanner_user_peer_id == multiplayer.get_unique_id()
+	):
+		_process_snake_prediction(delta)
 
 
 func get_interaction_prompt(player: CharacterBody3D) -> String:
@@ -337,7 +347,9 @@ func _server_open_snake_game(
 		true,
 		snake_body,
 		snake_food,
-		snake_score
+		snake_score,
+		snake_direction,
+		snake_queued_direction
 	)
 
 
@@ -380,7 +392,9 @@ func _server_close_snake_game() -> void:
 		false,
 		snake_body,
 		snake_food,
-		snake_score
+		snake_score,
+		snake_direction,
+		snake_queued_direction
 	)
 
 
@@ -389,12 +403,27 @@ func sync_snake_game_state(
 	is_open: bool,
 	new_body: Array[Vector2i],
 	new_food: Vector2i,
-	new_score: int
+	new_score: int,
+	new_direction: Vector2i,
+	new_queued_direction: Vector2i
 ) -> void:
+	var was_open: bool = snake_game_open
+
 	snake_game_open = is_open
 	snake_body = new_body.duplicate()
 	snake_food = new_food
 	snake_score = new_score
+	snake_direction = new_direction
+	snake_queued_direction = new_queued_direction
+
+	# Start a fresh prediction clock when Snake is opened.
+	if is_open and not was_open:
+		snake_prediction_accumulator = 0.0
+		snake_prediction_ramp_elapsed = 0.0
+		snake_prediction_waiting_for_server = false
+
+	if not is_open:
+		snake_prediction_waiting_for_server = false
 
 	checkout_display_panel.visible = not is_open
 	snake_game.visible = is_open
@@ -419,6 +448,22 @@ func request_snake_direction(
 			direction
 		)
 	else:
+		if not snake_game_open:
+			return
+
+		if absi(direction.x) + absi(direction.y) != 1:
+			return
+
+		if direction == -snake_direction:
+			return
+
+		if direction == -snake_queued_direction:
+			return
+
+		# Apply the turn locally immediately.
+		snake_queued_direction = direction
+
+		# Still send the authoritative request.
 		request_snake_direction_rpc.rpc_id(1, direction)
 
 
@@ -494,6 +539,96 @@ func _process_snake_game(delta: float) -> void:
 			break
 
 
+func _process_snake_prediction(delta: float) -> void:
+	if not snake_game_open:
+		return
+
+	if snake_prediction_waiting_for_server:
+		return
+
+	if snake_customer_present:
+		return
+
+	snake_prediction_ramp_elapsed = minf(
+		snake_prediction_ramp_elapsed + delta,
+		SNAKE_ACCELERATION_DURATION
+	)
+
+	var progress: float = clampf(
+		snake_prediction_ramp_elapsed
+		/ SNAKE_ACCELERATION_DURATION,
+		0.0,
+		1.0
+	)
+
+	# Match the server's smoothstep acceleration.
+	progress = progress * progress * (3.0 - 2.0 * progress)
+
+	var movement_interval: float = lerpf(
+		SNAKE_START_INTERVAL,
+		SNAKE_NORMAL_INTERVAL,
+		progress
+	)
+
+	snake_prediction_accumulator += delta
+
+	while snake_prediction_accumulator >= movement_interval:
+		snake_prediction_accumulator -= movement_interval
+
+		if _advance_snake_prediction():
+			break
+
+
+func _advance_snake_prediction() -> bool:
+	if snake_body.is_empty():
+		return true
+
+	snake_direction = snake_queued_direction
+
+	var next_head: Vector2i = (
+		snake_body[0] + snake_direction
+	)
+
+	var eating_food: bool = next_head == snake_food
+
+	var hit_wall: bool = (
+		next_head.x < 0
+		or next_head.x >= SNAKE_COLUMNS
+		or next_head.y < 0
+		or next_head.y >= SNAKE_ROWS
+	)
+
+	var hit_body: bool = (
+		snake_body.has(next_head)
+		and (
+			eating_food
+			or next_head != snake_body.back()
+		)
+	)
+
+	# Wait for the server to handle deaths and resets.
+	if hit_wall or hit_body:
+		snake_prediction_waiting_for_server = true
+		return true
+
+	# Wait for the server to handle food collection and spawning.
+	if eating_food:
+		snake_prediction_waiting_for_server = true
+		return true
+
+	# Predict ordinary movement locally.
+	snake_body.insert(0, next_head)
+	snake_body.pop_back()
+
+	snake_game.set_game_state(
+		snake_body,
+		snake_food,
+		snake_score
+	)
+
+	return false
+
+
 func _advance_snake() -> bool:
 	snake_direction = snake_queued_direction
 
@@ -528,7 +663,9 @@ func _advance_snake() -> bool:
 			true,
 			snake_body,
 			snake_food,
-			snake_score
+			snake_score,
+			snake_direction,
+			snake_queued_direction
 		)
 
 		return true
@@ -545,7 +682,9 @@ func _advance_snake() -> bool:
 		true,
 		snake_body,
 		snake_food,
-		snake_score
+		snake_score,
+		snake_direction,
+		snake_queued_direction
 	)
 
 	return false
