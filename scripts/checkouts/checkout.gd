@@ -76,11 +76,8 @@ var snake_score: int = 0
 
 var snake_move_accumulator: float = 0.0
 var snake_ramp_elapsed: float = 0.0
-
-# Client-side Snake prediction.
-var snake_prediction_accumulator: float = 0.0
-var snake_prediction_ramp_elapsed: float = 0.0
-var snake_prediction_waiting_for_server: bool = false
+var snake_session_id: int = 0
+var snake_state_sequence: int = 0
 
 func _ready() -> void:
 	add_to_group("checkout")
@@ -117,12 +114,14 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	if multiplayer.is_server():
 		_check_checkout_bell()
-		_process_snake_game(delta)
-	elif (
+
+	# Only the player currently using the scanner simulates Snake.
+	# Every other peer only renders the latest state received from them.
+	if (
 		snake_game_open
 		and scanner_user_peer_id == multiplayer.get_unique_id()
 	):
-		_process_snake_prediction(delta)
+		_process_snake_game(delta)
 
 
 func get_interaction_prompt(player: CharacterBody3D) -> String:
@@ -308,7 +307,6 @@ func request_snake_game_open_rpc(
 		return
 
 	var peer_id: int = multiplayer.get_remote_sender_id()
-
 	var player: CharacterBody3D = (
 		get_node_or_null(player_path) as CharacterBody3D
 	)
@@ -339,17 +337,24 @@ func _server_open_snake_game(
 		_reset_snake_state()
 
 	snake_game_open = true
+	snake_session_id += 1
+	snake_state_sequence = 0
 	snake_move_accumulator = 0.0
 	snake_ramp_elapsed = 0.0
 	snake_queued_direction = snake_direction
 
+	# The opening snapshot gives the active player and spectators the same
+	# starting board. The active player then runs the simulation locally.
 	sync_snake_game_state.rpc(
 		true,
+		scanner_user_peer_id,
+		snake_session_id,
+		snake_state_sequence,
 		snake_body,
-		snake_food,
-		snake_score,
 		snake_direction,
-		snake_queued_direction
+		snake_queued_direction,
+		snake_food,
+		snake_score
 	)
 
 
@@ -359,75 +364,125 @@ func request_snake_game_close(
 	if player == null or not player.is_multiplayer_authority():
 		return
 
+	if not snake_game_open:
+		return
+
 	if multiplayer.is_server():
-		_server_close_snake_game()
+		_server_close_snake_game(
+			multiplayer.get_unique_id(),
+			snake_session_id,
+			snake_state_sequence + 1,
+			snake_body,
+			snake_direction,
+			snake_queued_direction,
+			snake_food,
+			snake_score
+		)
 	else:
-		request_snake_game_close_rpc.rpc_id(1)
+		request_snake_game_close_rpc.rpc_id(
+			1,
+			snake_session_id,
+			snake_state_sequence + 1,
+			snake_body,
+			snake_direction,
+			snake_queued_direction,
+			snake_food,
+			snake_score
+		)
 
 
 @rpc("any_peer", "call_remote", "reliable")
-func request_snake_game_close_rpc() -> void:
+func request_snake_game_close_rpc(
+	session_id: int,
+	sequence: int,
+	body: Array[Vector2i],
+	direction: Vector2i,
+	queued_direction: Vector2i,
+	food: Vector2i,
+	score: int
+) -> void:
 	if not multiplayer.is_server():
 		return
 
-	var peer_id: int = multiplayer.get_remote_sender_id()
+	_server_close_snake_game(
+		multiplayer.get_remote_sender_id(),
+		session_id,
+		sequence,
+		body,
+		direction,
+		queued_direction,
+		food,
+		score
+	)
 
-	if peer_id != scanner_user_peer_id:
+
+func _server_close_snake_game(
+	peer_id: int = 0,
+	session_id: int = -1,
+	sequence: int = -1,
+	body: Array[Vector2i] = [],
+	direction: Vector2i = Vector2i.RIGHT,
+	queued_direction: Vector2i = Vector2i.RIGHT,
+	food: Vector2i = Vector2i.ZERO,
+	score: int = 0
+) -> void:
+	if not multiplayer.is_server() or not snake_game_open:
 		return
 
-	_server_close_snake_game()
-
-
-func _server_close_snake_game() -> void:
-	if not multiplayer.is_server():
-		return
-
-	if not snake_game_open:
-		return
+	# A player-requested close includes their latest local state. Server-driven
+	# closes (customer arrival / scanner release) keep the latest stored state.
+	if peer_id != 0:
+		if peer_id != scanner_user_peer_id or session_id != snake_session_id:
+			return
+		if sequence > snake_state_sequence:
+			_store_snake_state(
+				sequence, body, direction, queued_direction, food, score
+			)
 
 	snake_game_open = false
 	snake_move_accumulator = 0.0
 
 	sync_snake_game_state.rpc(
 		false,
+		scanner_user_peer_id,
+		snake_session_id,
+		snake_state_sequence,
 		snake_body,
-		snake_food,
-		snake_score,
 		snake_direction,
-		snake_queued_direction
+		snake_queued_direction,
+		snake_food,
+		snake_score
 	)
 
 
 @rpc("authority", "call_local", "reliable")
 func sync_snake_game_state(
 	is_open: bool,
+	owner_peer_id: int,
+	session_id: int,
+	sequence: int,
 	new_body: Array[Vector2i],
-	new_food: Vector2i,
-	new_score: int,
 	new_direction: Vector2i,
-	new_queued_direction: Vector2i
+	new_queued_direction: Vector2i,
+	new_food: Vector2i,
+	new_score: int
 ) -> void:
-	var was_open: bool = snake_game_open
-
 	snake_game_open = is_open
+	scanner_user_peer_id = owner_peer_id
+	snake_session_id = session_id
+	snake_state_sequence = sequence
 	snake_body = new_body.duplicate()
-	snake_food = new_food
-	snake_score = new_score
 	snake_direction = new_direction
 	snake_queued_direction = new_queued_direction
+	snake_food = new_food
+	snake_score = new_score
 
-	# Start a fresh prediction clock when Snake is opened.
-	if is_open and not was_open:
-		snake_prediction_accumulator = 0.0
-		snake_prediction_ramp_elapsed = 0.0
-		snake_prediction_waiting_for_server = false
-
-	if not is_open:
-		snake_prediction_waiting_for_server = false
+	if is_open:
+		snake_move_accumulator = 0.0
+		snake_ramp_elapsed = 0.0
 
 	checkout_display_panel.visible = not is_open
 	snake_game.visible = is_open
-
 	snake_game.set_game_state(
 		snake_body,
 		snake_food,
@@ -442,52 +497,10 @@ func request_snake_direction(
 	if player == null or not player.is_multiplayer_authority():
 		return
 
-	if multiplayer.is_server():
-		_server_set_snake_direction(
-			player.get_multiplayer_authority(),
-			direction
-		)
-	else:
-		if not snake_game_open:
-			return
-
-		if absi(direction.x) + absi(direction.y) != 1:
-			return
-
-		if direction == -snake_direction:
-			return
-
-		if direction == -snake_queued_direction:
-			return
-
-		# Apply the turn locally immediately.
-		snake_queued_direction = direction
-
-		# Still send the authoritative request.
-		request_snake_direction_rpc.rpc_id(1, direction)
-
-
-@rpc("any_peer", "call_remote", "reliable")
-func request_snake_direction_rpc(
-	direction: Vector2i
-) -> void:
-	if not multiplayer.is_server():
+	if not snake_game_open:
 		return
 
-	_server_set_snake_direction(
-		multiplayer.get_remote_sender_id(),
-		direction
-	)
-
-
-func _server_set_snake_direction(
-	peer_id: int,
-	direction: Vector2i
-) -> void:
-	if not multiplayer.is_server():
-		return
-
-	if peer_id != scanner_user_peer_id or not snake_game_open:
+	if scanner_user_peer_id != multiplayer.get_unique_id():
 		return
 
 	if absi(direction.x) + absi(direction.y) != 1:
@@ -499,15 +512,13 @@ func _server_set_snake_direction(
 	if direction == -snake_queued_direction:
 		return
 
+	# Apply input immediately on the active player's machine. It is included
+	# in the next state snapshot sent to the server.
 	snake_queued_direction = direction
 
 
 func _process_snake_game(delta: float) -> void:
-	if not snake_game_open:
-		return
-
-	if snake_customer_present:
-		_server_close_snake_game()
+	if not snake_game_open or snake_customer_present:
 		return
 
 	snake_ramp_elapsed = minf(
@@ -520,8 +531,6 @@ func _process_snake_game(delta: float) -> void:
 		0.0,
 		1.0
 	)
-
-	# Smoothstep acceleration.
 	progress = progress * progress * (3.0 - 2.0 * progress)
 
 	var movement_interval: float = lerpf(
@@ -534,108 +543,13 @@ func _process_snake_game(delta: float) -> void:
 
 	while snake_move_accumulator >= movement_interval:
 		snake_move_accumulator -= movement_interval
-
 		if _advance_snake():
 			break
 
 
-func _process_snake_prediction(delta: float) -> void:
-	if not snake_game_open:
-		return
-
-	if snake_prediction_waiting_for_server:
-		return
-
-	if snake_customer_present:
-		return
-
-	snake_prediction_ramp_elapsed = minf(
-		snake_prediction_ramp_elapsed + delta,
-		SNAKE_ACCELERATION_DURATION
-	)
-
-	var progress: float = clampf(
-		snake_prediction_ramp_elapsed
-		/ SNAKE_ACCELERATION_DURATION,
-		0.0,
-		1.0
-	)
-
-	# Match the server's smoothstep acceleration.
-	progress = progress * progress * (3.0 - 2.0 * progress)
-
-	var movement_interval: float = lerpf(
-		SNAKE_START_INTERVAL,
-		SNAKE_NORMAL_INTERVAL,
-		progress
-	)
-
-	snake_prediction_accumulator += delta
-
-	while snake_prediction_accumulator >= movement_interval:
-		snake_prediction_accumulator -= movement_interval
-
-		if _advance_snake_prediction():
-			break
-
-
-func _advance_snake_prediction() -> bool:
-	if snake_body.is_empty():
-		return true
-
-	snake_direction = snake_queued_direction
-
-	var next_head: Vector2i = (
-		snake_body[0] + snake_direction
-	)
-
-	var eating_food: bool = next_head == snake_food
-
-	var hit_wall: bool = (
-		next_head.x < 0
-		or next_head.x >= SNAKE_COLUMNS
-		or next_head.y < 0
-		or next_head.y >= SNAKE_ROWS
-	)
-
-	var hit_body: bool = (
-		snake_body.has(next_head)
-		and (
-			eating_food
-			or next_head != snake_body.back()
-		)
-	)
-
-	# Wait for the server to handle deaths and resets.
-	if hit_wall or hit_body:
-		snake_prediction_waiting_for_server = true
-		return true
-
-	# Wait for the server to handle food collection and spawning.
-	if eating_food:
-		snake_prediction_waiting_for_server = true
-		return true
-
-	# Predict ordinary movement locally.
-	snake_body.insert(0, next_head)
-	snake_body.pop_back()
-
-	snake_game.set_game_state(
-		snake_body,
-		snake_food,
-		snake_score
-	)
-
-	return false
-
-
 func _advance_snake() -> bool:
 	snake_direction = snake_queued_direction
-
-	var next_head: Vector2i = (
-		snake_body[0] + snake_direction
-	)
-
+	var next_head: Vector2i = snake_body[0] + snake_direction
 	var eating_food: bool = next_head == snake_food
 
 	var hit_wall: bool = (
@@ -644,50 +558,164 @@ func _advance_snake() -> bool:
 		or next_head.y < 0
 		or next_head.y >= SNAKE_ROWS
 	)
-
 	var hit_body: bool = (
 		snake_body.has(next_head)
-		and (
-			eating_food
-			or next_head != snake_body.back()
-		)
+		and (eating_food or next_head != snake_body.back())
 	)
 
-	# Losing immediately restarts the game.
 	if hit_wall or hit_body:
 		_reset_snake_state()
-
 		snake_move_accumulator = 0.0
-
-		sync_snake_game_state.rpc(
-			true,
-			snake_body,
-			snake_food,
-			snake_score,
-			snake_direction,
-			snake_queued_direction
-		)
-
+		_send_snake_state()
 		return true
 
 	snake_body.insert(0, next_head)
-
 	if eating_food:
 		snake_score += 1
 		_spawn_snake_food()
 	else:
 		snake_body.pop_back()
 
-	sync_snake_game_state.rpc(
-		true,
-		snake_body,
-		snake_food,
-		snake_score,
-		snake_direction,
-		snake_queued_direction
+	_send_snake_state()
+	return false
+
+
+func _send_snake_state() -> void:
+	if not snake_game_open:
+		return
+
+	# Update the local display immediately; network snapshots are only for
+	# the server and spectators.
+	snake_game.set_game_state(snake_body, snake_food, snake_score)
+	var next_sequence: int = snake_state_sequence + 1
+
+	if multiplayer.is_server():
+		_server_receive_snake_state(
+			multiplayer.get_unique_id(),
+			snake_session_id,
+			next_sequence,
+			snake_body,
+			snake_direction,
+			snake_queued_direction,
+			snake_food,
+			snake_score
+		)
+	else:
+		snake_state_sequence = next_sequence
+		submit_snake_state_rpc.rpc_id(
+			1,
+			snake_session_id,
+			snake_state_sequence,
+			snake_body,
+			snake_direction,
+			snake_queued_direction,
+			snake_food,
+			snake_score
+		)
+
+
+@rpc("any_peer", "call_remote", "unreliable_ordered")
+func submit_snake_state_rpc(
+	session_id: int,
+	sequence: int,
+	body: Array[Vector2i],
+	direction: Vector2i,
+	queued_direction: Vector2i,
+	food: Vector2i,
+	score: int
+) -> void:
+	if not multiplayer.is_server():
+		return
+
+	_server_receive_snake_state(
+		multiplayer.get_remote_sender_id(),
+		session_id,
+		sequence,
+		body,
+		direction,
+		queued_direction,
+		food,
+		score
 	)
 
-	return false
+
+func _server_receive_snake_state(
+	peer_id: int,
+	session_id: int,
+	sequence: int,
+	body: Array[Vector2i],
+	direction: Vector2i,
+	queued_direction: Vector2i,
+	food: Vector2i,
+	score: int
+) -> void:
+	if not multiplayer.is_server():
+		return
+	if not snake_game_open or peer_id != scanner_user_peer_id:
+		return
+	if session_id != snake_session_id or sequence <= snake_state_sequence:
+		return
+	if body.is_empty():
+		return
+
+	_store_snake_state(
+		sequence, body, direction, queued_direction, food, score
+	)
+	snake_game.set_game_state(snake_body, snake_food, snake_score)
+
+	# Full snapshots are small and replace older ones, so unreliable ordered
+	# delivery avoids a backlog if a spectator has a slow connection.
+	relay_snake_state_rpc.rpc(
+		snake_session_id,
+		snake_state_sequence,
+		snake_body,
+		snake_direction,
+		snake_queued_direction,
+		snake_food,
+		snake_score
+	)
+
+
+func _store_snake_state(
+	sequence: int,
+	body: Array[Vector2i],
+	direction: Vector2i,
+	queued_direction: Vector2i,
+	food: Vector2i,
+	score: int
+) -> void:
+	snake_state_sequence = sequence
+	snake_body = body.duplicate()
+	snake_direction = direction
+	snake_queued_direction = queued_direction
+	snake_food = food
+	snake_score = score
+
+
+@rpc("authority", "call_remote", "unreliable_ordered")
+func relay_snake_state_rpc(
+	session_id: int,
+	sequence: int,
+	body: Array[Vector2i],
+	direction: Vector2i,
+	queued_direction: Vector2i,
+	food: Vector2i,
+	score: int
+) -> void:
+	if not snake_game_open or session_id != snake_session_id:
+		return
+	if sequence <= snake_state_sequence:
+		return
+
+	# The active player already has the authoritative local-feeling game.
+	# Only spectators apply the server's relayed snapshots.
+	if scanner_user_peer_id == multiplayer.get_unique_id():
+		return
+
+	_store_snake_state(
+		sequence, body, direction, queued_direction, food, score
+	)
+	snake_game.set_game_state(snake_body, snake_food, snake_score)
 
 
 func _reset_snake_state() -> void:
@@ -696,11 +724,9 @@ func _reset_snake_state() -> void:
 		Vector2i(7, 9),
 		Vector2i(6, 9)
 	]
-
 	snake_direction = Vector2i.RIGHT
 	snake_queued_direction = Vector2i.RIGHT
 	snake_score = 0
-
 	_spawn_snake_food()
 
 
@@ -710,7 +736,6 @@ func _spawn_snake_food() -> void:
 			randi_range(0, SNAKE_COLUMNS - 1),
 			randi_range(0, SNAKE_ROWS - 1)
 		)
-
 		if not snake_body.has(candidate):
 			snake_food = candidate
 			return
