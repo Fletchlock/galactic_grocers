@@ -1,0 +1,23 @@
+[gd_resource type="ShaderMaterial" format=3 uid="uid://8kqtkxwomqj4"]
+
+[ext_resource type="Shader" uid="uid://dcipjjyn4057b" path="res://assets/shaders/crt_screen.gdshader" id="1_onlch"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_onlch")
+shader_parameter/screen_color = Color(0.005, 0.035, 0.015, 1)
+shader_parameter/text_color = Color(0.1, 1, 0.35, 1)
+shader_parameter/screen_glow = 0.3
+shader_parameter/text_glow = 2.0
+shader_parameter/vignette_strength = 0.65
+shader_parameter/columns = 28.0
+shader_parameter/rows = 22.0
+shader_parameter/scroll_speed = 0.06
+shader_parameter/corruption_speed = 2.0
+shader_parameter/corruption_amount = 0.08
+shader_parameter/scanline_count = 180.0
+shader_parameter/scanline_strength = 0.25
+shader_parameter/flicker_strength = 0.04
+shader_parameter/refresh_speed = 0.3
+shader_parameter/refresh_strength = 0.2
+shader_parameter/noise_strength = 0.03
