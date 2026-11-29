@@ -1,14 +1,47 @@
 [gd_scene format=3 uid="uid://c82tfk1gdtjgt"]
 
-[ext_resource type="ArrayMesh" uid="uid://cuvftbsfnk6mp" path="res://assets/models/objects/area51/area51_machines_screen_machine.res" id="1_hha0n"]
+[ext_resource type="ArrayMesh" uid="uid://co57uorupa3or" path="res://assets/models/objects/area51/area51_machines_screen_machine.res" id="1_hha0n"]
+[ext_resource type="Script" uid="uid://becsihbmtp4e8" path="res://scripts/objects/tube_screen_machine.gd" id="1_ulpq8"]
+[ext_resource type="Shader" uid="uid://dcipjjyn4057b" path="res://assets/shaders/crt_screen.gdshader" id="3_5i5pt"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_5i5pt"]
+size = Vector3(0.7588501, 1.4924316, 0.515152)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_ih88w"]
+render_priority = 0
+shader = ExtResource("3_5i5pt")
+shader_parameter/screen_color = Color(0.005, 0.035, 0.015, 1)
+shader_parameter/text_color = Color(0.1, 1, 0.35, 1)
+shader_parameter/screen_glow = 0.3
+shader_parameter/text_glow = 2.0
+shader_parameter/vignette_strength = 0.65
+shader_parameter/columns = 28.0
+shader_parameter/rows = 22.0
+shader_parameter/scroll_speed = 0.06
+shader_parameter/corruption_speed = 2.0
+shader_parameter/corruption_amount = 0.08
+shader_parameter/scanline_count = 180.0
+shader_parameter/scanline_strength = 0.25
+shader_parameter/flicker_strength = 0.04
+shader_parameter/refresh_speed = 0.3
+shader_parameter/refresh_strength = 0.2
+shader_parameter/noise_strength = 0.03
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_6aigx"]
 size = Vector3(0.7494507, 1.5029297, 0.49987793)
 
 [node name="TubeScreenMachine" type="Node3D" unique_id=1365652899]
+script = ExtResource("1_ulpq8")
+
+[node name="StaticBody3D2" type="StaticBody3D" parent="." unique_id=1114522341]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="StaticBody3D2" unique_id=521748370]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.001373291, 0.74938965, 0.007637024)
+shape = SubResource("BoxShape3D_5i5pt")
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=573706967]
 mesh = ExtResource("1_hha0n")
+surface_material_override/0 = SubResource("ShaderMaterial_ih88w")
 
 [node name="StaticBody3D" type="StaticBody3D" parent="." unique_id=1056241432]
 

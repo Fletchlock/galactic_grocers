@@ -1,15 +1,26 @@
 [gd_scene format=3 uid="uid://bqhpe3u4bpkfq"]
 
 [ext_resource type="PackedScene" uid="uid://c1bgh0xjuvoke" path="res://assets/models/objects/area51/area51_machines.glb" id="1_l025c"]
+[ext_resource type="Script" uid="uid://qoh76j8yxawd" path="res://scripts/objects/reel_machine.gd" id="2_kncnl"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_6aigx"]
+size = Vector3(1, 1.4924316, 0.51760864)
 
 [node name="reel_machine" unique_id=1908294095 instance=ExtResource("1_l025c")]
+script = ExtResource("2_kncnl")
 
-[node name="Skeleton3D" parent="reel_machine_armature" parent_id_path=PackedInt32Array(2039020630) index="0" unique_id=14444172]
+[node name="StaticBody3D" type="StaticBody3D" parent="." index="0" unique_id=154608166]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="StaticBody3D" index="0" unique_id=2020392279]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.74938965, 0.008865356)
+shape = SubResource("BoxShape3D_6aigx")
+
+[node name="Skeleton3D" parent="reel_machine_armature" parent_id_path=PackedInt32Array(1576616990) index="0" unique_id=63205121]
 bones/0/rotation = Quaternion(0, 0.7071068, 0.7071068, 0)
 bones/1/rotation = Quaternion(0, 0.7071068, 0.7071068, 0)
 
-[node name="screen_machine" parent="." index="1" unique_id=1026015052]
+[node name="screen_machine" parent="." index="2" unique_id=1684068092]
 visible = false
 
-[node name="AnimationPlayer" parent="." index="2" unique_id=282874742]
+[node name="AnimationPlayer" parent="." index="3" unique_id=1096274667]
 autoplay = &"reel_spin"
