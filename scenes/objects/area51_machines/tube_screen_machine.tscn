@@ -1,0 +1,17 @@
+[gd_scene format=3 uid="uid://c82tfk1gdtjgt"]
+
+[ext_resource type="ArrayMesh" uid="uid://cuvftbsfnk6mp" path="res://assets/models/objects/area51/area51_machines_screen_machine.res" id="1_hha0n"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_6aigx"]
+size = Vector3(0.7494507, 1.5029297, 0.49987793)
+
+[node name="TubeScreenMachine" type="Node3D" unique_id=1365652899]
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=573706967]
+mesh = ExtResource("1_hha0n")
+
+[node name="StaticBody3D" type="StaticBody3D" parent="." unique_id=1056241432]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="StaticBody3D" unique_id=1200505724]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.0027770996, 0.74853516, 0.0018920898)
+shape = SubResource("BoxShape3D_6aigx")
