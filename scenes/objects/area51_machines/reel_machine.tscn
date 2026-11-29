@@ -1,0 +1,15 @@
+[gd_scene format=3 uid="uid://bqhpe3u4bpkfq"]
+
+[ext_resource type="PackedScene" uid="uid://c1bgh0xjuvoke" path="res://assets/models/objects/area51/area51_machines.glb" id="1_l025c"]
+
+[node name="reel_machine" unique_id=1908294095 instance=ExtResource("1_l025c")]
+
+[node name="Skeleton3D" parent="reel_machine_armature" parent_id_path=PackedInt32Array(2039020630) index="0" unique_id=14444172]
+bones/0/rotation = Quaternion(0, 0.7071068, 0.7071068, 0)
+bones/1/rotation = Quaternion(0, 0.7071068, 0.7071068, 0)
+
+[node name="screen_machine" parent="." index="1" unique_id=1026015052]
+visible = false
+
+[node name="AnimationPlayer" parent="." index="2" unique_id=282874742]
+autoplay = &"reel_spin"
