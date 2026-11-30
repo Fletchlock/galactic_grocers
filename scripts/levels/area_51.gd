@@ -6,6 +6,27 @@ extends Node3D
 @onready var multiplayer_spawner: MultiplayerSpawner = $MultiplayerSpawner
 @onready var player_spawn_points: Node3D = $PlayerSpawnPoints
 
+@export_group("Lighting")
+@export var light_start_delay: float = 5.0
+@export var light_switch_interval: float = 0.5
+@export var ambient_light_step: float = 0.1
+@export var ambient_light_max: float = 0.4
+@export var world_environment: WorldEnvironment
+
+@onready var spotlights: Array[SpotLight3D] = [
+	$Lighting/area_51_spot_light/SpotLight3D,
+	$Lighting/area_51_spot_light2/SpotLight3D,
+	$Lighting/area_51_spot_light3/SpotLight3D,
+	$Lighting/area_51_spot_light4/SpotLight3D
+]
+
+@export var bulb_meshes: Array[MeshInstance3D] = []
+@export var bulb_surface_index: int = 0
+@export var bulb_off_color: Color = Color(0.08, 0.08, 0.08)
+
+var bulb_materials: Array[StandardMaterial3D] = []
+var bulb_original_colors: Array[Color] = []
+
 @export_group("Door Testing")
 @export var enable_door_timer: bool = true
 @export var door_toggle_interval: float = 10.0
@@ -33,8 +54,12 @@ func _ready() -> void:
 
 		for peer_id: int in multiplayer.get_peers():
 			SpawnManager.spawn_player(peer_id)
-
+	
+	MusicManager.player.stream = MusicManager.intro
+	MusicManager.player.play()
+	
 	_setup_door_timer()
+	_start_lighting_sequence()
 
 
 func _setup_door_timer() -> void:
@@ -59,3 +84,51 @@ func _setup_door_timer() -> void:
 func _on_door_timer_timeout() -> void:
 	for door: Area51AutomaticDoors in doors:
 		door.set_locked(not door.locked)
+
+
+func _start_lighting_sequence() -> void:
+	world_environment.environment.ambient_light_energy = 0.0
+
+	for light: SpotLight3D in spotlights:
+		light.hide()
+
+	_setup_bulb_materials()
+
+	await get_tree().create_timer(light_start_delay).timeout
+
+	for i: int in range(spotlights.size()):
+		var light: SpotLight3D = spotlights[i]
+		var audio: AudioStreamPlayer3D = light.get_parent().get_node("PowerOnAudio")
+
+		light.show()
+
+		bulb_materials[i].albedo_color = bulb_original_colors[i]
+		bulb_materials[i].emission_enabled = true
+
+		world_environment.environment.ambient_light_energy = minf(
+			(i + 1) * ambient_light_step,
+			ambient_light_max
+		)
+
+		audio.play()
+
+		if i < spotlights.size() - 1:
+			await get_tree().create_timer(light_switch_interval).timeout
+
+
+func _setup_bulb_materials() -> void:
+	for mesh: MeshInstance3D in bulb_meshes:
+		var material: StandardMaterial3D = mesh.get_active_material(
+			bulb_surface_index
+		).duplicate() as StandardMaterial3D
+
+		mesh.set_surface_override_material(
+			bulb_surface_index,
+			material
+		)
+
+		bulb_materials.append(material)
+		bulb_original_colors.append(material.albedo_color)
+
+		material.albedo_color = bulb_off_color
+		material.emission_enabled = false

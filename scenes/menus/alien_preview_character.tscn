@@ -214,7 +214,7 @@ skin_patterns = Array[Texture2D]([ExtResource("3_lwul0"), ExtResource("4_l7m07")
 default_skin_pattern = 4
 default_pupil_color = Color(0.04832329, 0.002019834, 0.10113884, 1)
 body = NodePath("../Armature/Skeleton3D/AlienBody")
-eyelashes = NodePath("../Armature/Skeleton3D/AlienBody/Eyelashes")
+eyelashes = NodePath("../Armature/Skeleton3D/Eyelashes")
 head = NodePath("../Armature/Skeleton3D/Head")
 top = NodePath("../Armature/Skeleton3D/Top")
 bottom = NodePath("../Armature/Skeleton3D/Bottom")
@@ -354,10 +354,9 @@ blend_shapes/Heavy = 0.0
 blend_shapes/Slim = 0.0
 surface_material_override/0 = ExtResource("17_ur2bq")
 
-[node name="Eyelashes" type="MeshInstance3D" parent="Armature/Skeleton3D/AlienBody" unique_id=832163130]
+[node name="Eyelashes" type="MeshInstance3D" parent="Armature/Skeleton3D" unique_id=832163130]
 mesh = SubResource("ArrayMesh_jnx5h")
-skin = SubResource("Skin_h34pi")
-skeleton = NodePath("../..")
+skeleton = NodePath("..")
 
 [node name="Head" type="MeshInstance3D" parent="Armature/Skeleton3D" unique_id=267737487]
 mesh = ExtResource("4_u37dy")

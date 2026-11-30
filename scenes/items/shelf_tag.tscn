@@ -9,7 +9,6 @@ viewport_path = NodePath("SubViewport")
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_f6fed"]
 resource_name = "m_product_tag_viewport_area"
 cull_mode = 2
-shading_mode = 0
 albedo_color = Color(0.9063318, 0.9063318, 0.9063318, 1)
 albedo_texture = SubResource("ViewportTexture_5d2yq")
 

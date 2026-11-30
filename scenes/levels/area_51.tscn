@@ -20,6 +20,7 @@
 [ext_resource type="PackedScene" uid="uid://c6j4kh3t5ngnw" path="res://scenes/objects/checkouts/checkout.tscn" id="7_wy2h0"]
 [ext_resource type="PackedScene" uid="uid://fxtb45r4l7h2" path="res://scenes/items/product_display.tscn" id="8_k1tj6"]
 [ext_resource type="AudioStream" uid="uid://dapp0pb6ootw5" path="res://assets/sounds/door_unlock_blip.wav" id="8_kkmh4"]
+[ext_resource type="PackedScene" uid="uid://bx37lu4xg4yde" path="res://scenes/objects/area51_machines/area_51_spot_light.tscn" id="9_b1d5y"]
 [ext_resource type="Resource" uid="uid://bbafgfwo542nm" path="res://resources/products/apple_red.tres" id="9_ykn52"]
 [ext_resource type="Script" uid="uid://b3a7jp52hrp74" path="res://scenes/levels/store_return_area.gd" id="11_uwxb6"]
 [ext_resource type="Resource" uid="uid://blnjtjx78axnh" path="res://resources/products/pear_green.tres" id="12_eywh1"]
@@ -41,7 +42,7 @@
 [sub_resource type="Environment" id="Environment_6aigx"]
 ambient_light_source = 2
 ambient_light_color = Color(0.5793327, 0.6357528, 0.7031581, 1)
-ambient_light_energy = 0.45
+ambient_light_energy = 0.4
 reflected_light_source = 1
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_aiqdr"]
@@ -75,53 +76,52 @@ font = ExtResource("5_bs0km")
 font_size = 30
 depth = 0.03
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_wfx4s"]
+[sub_resource type="BoxShape3D" id="BoxShape3D_b1d5y"]
 resource_local_to_scene = true
 size = Vector3(1.0514374, 0.09418695, 0.6496483)
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_b1d5y"]
+[sub_resource type="BoxShape3D" id="BoxShape3D_pnpds"]
 resource_local_to_scene = true
 size = Vector3(0.73461515, 0.10305756, 0.44181657)
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_pnpds"]
+[sub_resource type="BoxShape3D" id="BoxShape3D_yf0w6"]
 resource_local_to_scene = true
 size = Vector3(0.8816051, 0.094916426, 0.5397532)
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_yf0w6"]
-resource_local_to_scene = true
-size = Vector3(0.7583387, 0.33069757, 0.49555913)
-
 [sub_resource type="BoxShape3D" id="BoxShape3D_l1nuf"]
 resource_local_to_scene = true
-size = Vector3(1.08005, 0.3, 0.46)
+size = Vector3(0.7583387, 0.33069757, 0.49555913)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_iqo4q"]
 resource_local_to_scene = true
-size = Vector3(1.28, 0.34, 0.48)
+size = Vector3(1.08005, 0.3, 0.46)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_h3vo6"]
 resource_local_to_scene = true
+size = Vector3(1.28, 0.34, 0.48)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ncsuo"]
+resource_local_to_scene = true
 size = Vector3(0.7583387, 0.33069757, 0.49555913)
 
-[sub_resource type="ViewportTexture" id="ViewportTexture_ncsuo"]
+[sub_resource type="ViewportTexture" id="ViewportTexture_xoup2"]
 viewport_path = NodePath("Products/MMM2l/ShelfTag/SubViewport")
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_xoup2"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_e8ue7"]
 resource_name = "m_product_tag_viewport_area"
 cull_mode = 2
-shading_mode = 0
 albedo_color = Color(0.9063318, 0.9063318, 0.9063318, 1)
-albedo_texture = SubResource("ViewportTexture_ncsuo")
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_e8ue7"]
-resource_local_to_scene = true
-size = Vector3(0.72999996, 0.19999999, 0.46000004)
+albedo_texture = SubResource("ViewportTexture_xoup2")
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_vnfye"]
 resource_local_to_scene = true
-size = Vector3(0.8178373, 0.2515969, 0.62)
+size = Vector3(0.72999996, 0.19999999, 0.46000004)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_oa5ak"]
+resource_local_to_scene = true
+size = Vector3(0.8178373, 0.2515969, 0.62)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_11cne"]
 resource_local_to_scene = true
 size = Vector3(0.56, 0.22999999, 0.44)
 
@@ -192,8 +192,11 @@ _data = {
 [sub_resource type="BoxShape3D" id="BoxShape3D_hd853"]
 size = Vector3(1.7352905, 2.3910522, 0.46868896)
 
-[node name="Area51" type="Node3D" unique_id=2054922177]
+[node name="Area51" type="Node3D" unique_id=2054922177 node_paths=PackedStringArray("world_environment", "bulb_meshes")]
 script = ExtResource("1_jdqmc")
+world_environment = NodePath("WorldEnvironment")
+bulb_meshes = [NodePath("Lighting/area_51_spot_light/spot_light"), NodePath("Lighting/area_51_spot_light2/spot_light"), NodePath("Lighting/area_51_spot_light3/spot_light"), NodePath("Lighting/area_51_spot_light4/spot_light")]
+bulb_surface_index = 1
 door_toggle_interval = 5.0
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=1992110501]
@@ -296,62 +299,22 @@ navigation_mesh = SubResource("NavigationMesh_jdqmc")
 [node name="Lighting" type="Node3D" parent="." unique_id=1634578028]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3114046, 0)
 
-[node name="area_51_spot_light" parent="Lighting" unique_id=577614449 instance=ExtResource("2_qrhdr")]
+[node name="area_51_spot_light" parent="Lighting" unique_id=1919040509 instance=ExtResource("9_b1d5y")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, 6.008, 3.8555877)
 
-[node name="SpotLight3D" type="SpotLight3D" parent="Lighting/area_51_spot_light" unique_id=473089899]
-transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 0, -0.95731354, 1.4454771e-09)
-light_color = Color(0.8330466, 0.90093654, 0.93880963, 1)
-light_energy = 7.0
-light_size = 0.2
-shadow_enabled = true
-shadow_blur = 1.3
-spot_range = 8.0
-spot_angle = 55.0
-
-[node name="area_51_spot_light3" parent="Lighting" unique_id=1919040509 instance=ExtResource("2_qrhdr")]
+[node name="area_51_spot_light2" parent="Lighting" unique_id=1036613341 instance=ExtResource("9_b1d5y")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, 6.008, -0.8944123)
 
-[node name="SpotLight3D" type="SpotLight3D" parent="Lighting/area_51_spot_light3" unique_id=988554108]
-transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 0, -0.95731354, 1.4454771e-09)
-light_color = Color(0.8330466, 0.90093654, 0.93880963, 1)
-light_energy = 7.0
-light_size = 0.2
-shadow_enabled = true
-shadow_blur = 1.3
-spot_range = 8.0
-spot_angle = 55.0
-
-[node name="area_51_spot_light4" parent="Lighting" unique_id=1450820833 instance=ExtResource("2_qrhdr")]
+[node name="area_51_spot_light3" parent="Lighting" unique_id=1097019 instance=ExtResource("9_b1d5y")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 6.008, 3.8555877)
 
-[node name="SpotLight3D" type="SpotLight3D" parent="Lighting/area_51_spot_light4" unique_id=941910877]
-transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 0, -0.95731354, 1.4454771e-09)
-light_color = Color(0.8330466, 0.90093654, 0.93880963, 1)
-light_energy = 7.0
-light_size = 0.2
-shadow_enabled = true
-shadow_blur = 1.3
-spot_range = 8.0
-spot_angle = 55.0
-
-[node name="area_51_spot_light5" parent="Lighting" unique_id=593985330 instance=ExtResource("2_qrhdr")]
+[node name="area_51_spot_light4" parent="Lighting" unique_id=932123970 instance=ExtResource("9_b1d5y")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 6.008, -0.8944123)
 
-[node name="SpotLight3D" type="SpotLight3D" parent="Lighting/area_51_spot_light5" unique_id=434116183]
-transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 0, -0.95731354, 1.4454771e-09)
-light_color = Color(0.8330466, 0.90093654, 0.93880963, 1)
-light_energy = 7.0
-light_size = 0.2
-shadow_enabled = true
-shadow_blur = 1.3
-spot_range = 8.0
-spot_angle = 55.0
-
-[node name="area_51_spot_light2" parent="Lighting" unique_id=298929649 instance=ExtResource("2_qrhdr")]
+[node name="area_51_spot_light5" parent="Lighting" unique_id=298929649 instance=ExtResource("2_qrhdr")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.9989549, 6.008, -6.1)
 
-[node name="OmniLight3D" type="OmniLight3D" parent="Lighting/area_51_spot_light2" unique_id=1032347823]
+[node name="OmniLight3D" type="OmniLight3D" parent="Lighting/area_51_spot_light5" unique_id=1032347823]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.0350828, 0)
 light_color = Color(0.89718634, 0.8811727, 0.7116915, 1)
 light_energy = 1.8
@@ -521,7 +484,7 @@ quantity = 40
 
 [node name="CollisionShape3D" parent="Products/Grapefruit/Area3D" parent_id_path=PackedInt32Array(517944403, 1400837386) index="0" unique_id=211993197]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.46875384, 0.047093473, 0.26785934)
-shape = SubResource("BoxShape3D_wfx4s")
+shape = SubResource("BoxShape3D_b1d5y")
 
 [node name="AIShopperPoint" parent="Products/Grapefruit" index="4" unique_id=2005891054]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0.3296762, 0, 0.9532709)
@@ -544,7 +507,7 @@ quantity = 40
 
 [node name="CollisionShape3D" parent="Products/PearGreen/Area3D" parent_id_path=PackedInt32Array(1704744020, 1400837386) index="0" unique_id=211993197]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.33451915, 0.05152878, 0.18872663)
-shape = SubResource("BoxShape3D_b1d5y")
+shape = SubResource("BoxShape3D_pnpds")
 
 [node name="AIShopperPoint" parent="Products/PearGreen" index="4" unique_id=2005891054]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0.4073322, 0, 0.77871084)
@@ -567,7 +530,7 @@ quantity = 40
 
 [node name="CollisionShape3D" parent="Products/AppleRed/Area3D" parent_id_path=PackedInt32Array(1658817678, 1400837386) index="0" unique_id=211993197]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.39882722, 0.047458213, 0.22790128)
-shape = SubResource("BoxShape3D_pnpds")
+shape = SubResource("BoxShape3D_yf0w6")
 
 [node name="AIShopperPoint" parent="Products/AppleRed" index="4" unique_id=2005891054]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0.5, 0, 0.7107258)
@@ -589,7 +552,7 @@ quantity = 24
 
 [node name="CollisionShape3D" parent="Products/RootBeer2l/Area3D" parent_id_path=PackedInt32Array(275677061, 1400837386) index="0" unique_id=211993197]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.32847446, 0.16534878, 0.19708467)
-shape = SubResource("BoxShape3D_yf0w6")
+shape = SubResource("BoxShape3D_l1nuf")
 
 [node name="AIShopperPoint" parent="Products/RootBeer2l" index="4" unique_id=2005891054]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0.25392902, 0, 0.65014815)
@@ -609,7 +572,7 @@ quantity = 20
 
 [node name="CollisionShape3D" parent="Products/Flour/Area3D" parent_id_path=PackedInt32Array(2122782085, 1400837386) index="0" unique_id=211993197]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.44002, 0.15, 0.18)
-shape = SubResource("BoxShape3D_l1nuf")
+shape = SubResource("BoxShape3D_iqo4q")
 
 [node name="AIShopperPoint" parent="Products/Flour" index="4" unique_id=2005891054]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0.48887217, 0, 0.6429057)
@@ -629,7 +592,7 @@ quantity = 25
 
 [node name="CollisionShape3D" parent="Products/Cereal/Area3D" parent_id_path=PackedInt32Array(1933099740, 1400837386) index="0" unique_id=211993197]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.52, 0.17, 0.2)
-shape = SubResource("BoxShape3D_iqo4q")
+shape = SubResource("BoxShape3D_h3vo6")
 
 [node name="AIShopperPoint" parent="Products/Cereal" index="4" unique_id=2005891054]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0.21126962, 0, 0.7028372)
@@ -651,7 +614,7 @@ quantity = 24
 
 [node name="CollisionShape3D" parent="Products/MMM2l/Area3D" parent_id_path=PackedInt32Array(1279328223, 1400837386) index="0" unique_id=211993197]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.32847446, 0.16534878, 0.19708467)
-shape = SubResource("BoxShape3D_h3vo6")
+shape = SubResource("BoxShape3D_ncsuo")
 
 [node name="AIShopperPoint" parent="Products/MMM2l" index="4" unique_id=2005891054]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0.30836335, 0, 0.69910026)
@@ -660,7 +623,7 @@ transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0.30
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.50382835, -0.0162926, 0.482)
 
 [node name="TagMesh" parent="Products/MMM2l/ShelfTag" index="0" unique_id=925913828]
-surface_material_override/1 = SubResource("StandardMaterial3D_xoup2")
+surface_material_override/1 = SubResource("StandardMaterial3D_e8ue7")
 
 [node name="ProductName" parent="Products/MMM2l/ShelfTag/SubViewport/PanelContainer/MarginContainer/VBoxContainer" parent_id_path=PackedInt32Array(1279328223, 1652248112, 44910100) index="0" unique_id=920593429]
 theme_override_font_sizes/font_size = 40
@@ -684,7 +647,7 @@ quantity = 20
 
 [node name="CollisionShape3D" parent="Products/Sugar/Area3D" parent_id_path=PackedInt32Array(292968835, 1400837386) index="0" unique_id=211993197]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.29999998, 0.099999994, 0.18)
-shape = SubResource("BoxShape3D_e8ue7")
+shape = SubResource("BoxShape3D_vnfye")
 
 [node name="AIShopperPoint" parent="Products/Sugar" index="4" unique_id=2005891054]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0.5, 0, 0.63976073)
@@ -706,7 +669,7 @@ quantity = 24
 
 [node name="CollisionShape3D" parent="Products/Bread/Area3D" parent_id_path=PackedInt32Array(1980748762, 1400837386) index="0" unique_id=211993197]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.34909886, 0.12579845, 0.16000001)
-shape = SubResource("BoxShape3D_vnfye")
+shape = SubResource("BoxShape3D_oa5ak")
 
 [node name="AIShopperPoint" parent="Products/Bread" index="4" unique_id=2005891054]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0.07428014, 0, 0.65323955)
@@ -728,7 +691,7 @@ quantity = 40
 
 [node name="CollisionShape3D" parent="Products/PeasCan/Area3D" parent_id_path=PackedInt32Array(2029613110, 1400837386) index="0" unique_id=211993197]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.24, 0.114999995, 0.17999999)
-shape = SubResource("BoxShape3D_oa5ak")
+shape = SubResource("BoxShape3D_11cne")
 
 [node name="AIShopperPoint" parent="Products/PeasCan" index="4" unique_id=2005891054]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0.36802554, 0, 0.6636112)
@@ -1031,7 +994,7 @@ attenuation_filter_db = -6.0
 [node name="Players" type="Node3D" parent="." unique_id=1126256228]
 
 [node name="PlayerSpawnPoints" type="Node3D" parent="." unique_id=459346019]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -0.059369385, 0.07032165, 1.6942205)
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 4.0508766, 0.07032165, 1.8631986)
 
 [node name="PlayerSpawnPoint1" type="Marker3D" parent="PlayerSpawnPoints" unique_id=180523503]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 0, 0.01, 0.5)
@@ -1039,6 +1002,14 @@ gizmo_extents = 2.64
 
 [node name="PlayerSpawnPoint2" type="Marker3D" parent="PlayerSpawnPoints" unique_id=1065231588]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 0, 0.01, -0.5)
+gizmo_extents = 2.64
+
+[node name="PlayerSpawnPoint3" type="Marker3D" parent="PlayerSpawnPoints" unique_id=419592762]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 0, 0.01, -1.5)
+gizmo_extents = 2.64
+
+[node name="PlayerSpawnPoint4" type="Marker3D" parent="PlayerSpawnPoints" unique_id=159922268]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 0, 0.01, 1.5)
 gizmo_extents = 2.64
 
 [node name="MultiplayerSpawner" type="MultiplayerSpawner" parent="." unique_id=547507777]
@@ -1059,6 +1030,10 @@ transform = Transform3D(-0.70710677, 0, -0.70710677, 0, 1, 0, 0.70710677, 0, -0.
 [editable path="ControllRoom/Scientist2"]
 [editable path="ControllRoom/file_cabinet2"]
 [editable path="ControllRoom/file_cabinet4"]
+[editable path="Lighting/area_51_spot_light"]
+[editable path="Lighting/area_51_spot_light2"]
+[editable path="Lighting/area_51_spot_light3"]
+[editable path="Lighting/area_51_spot_light4"]
 [editable path="StoreMesh/area_51_training"]
 [editable path="Checkout"]
 [editable path="Checkout/CheckoutCounterMesh/checkout_sm_left_rework"]
