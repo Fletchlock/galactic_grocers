@@ -1,0 +1,12 @@
+[gd_scene format=3 uid="uid://ba5tl3t7umi12"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_6aigx"]
+
+[node name="DeliveryCargoArea" type="Node3D" unique_id=2065019424]
+
+[node name="CargoArea" type="Area3D" parent="." unique_id=1492403737]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="CargoArea" unique_id=107310273]
+shape = SubResource("BoxShape3D_6aigx")
+
+[node name="SpawnOrigin" type="Marker3D" parent="." unique_id=1591372995]

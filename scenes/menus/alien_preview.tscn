@@ -134,19 +134,19 @@ transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 0
 [node name="AlienBody" parent="CharacterPivot/AlienPreviewCharacter/Armature/Skeleton3D" parent_id_path=PackedInt32Array(1396413471, 126573212) index="0" unique_id=1358288656]
 layers = 2
 
-[node name="Eyelashes" parent="CharacterPivot/AlienPreviewCharacter/Armature/Skeleton3D/AlienBody" index="0" unique_id=832163130]
+[node name="Eyelashes" parent="CharacterPivot/AlienPreviewCharacter/Armature/Skeleton3D" parent_id_path=PackedInt32Array(1396413471, 126573212) index="1" unique_id=832163130]
 layers = 2
 
-[node name="Head" parent="CharacterPivot/AlienPreviewCharacter/Armature/Skeleton3D" parent_id_path=PackedInt32Array(1396413471, 126573212) index="1" unique_id=267737487]
+[node name="Head" parent="CharacterPivot/AlienPreviewCharacter/Armature/Skeleton3D" parent_id_path=PackedInt32Array(1396413471, 126573212) index="2" unique_id=267737487]
 layers = 2
 
-[node name="Top" parent="CharacterPivot/AlienPreviewCharacter/Armature/Skeleton3D" parent_id_path=PackedInt32Array(1396413471, 126573212) index="2" unique_id=821716172]
+[node name="Top" parent="CharacterPivot/AlienPreviewCharacter/Armature/Skeleton3D" parent_id_path=PackedInt32Array(1396413471, 126573212) index="3" unique_id=821716172]
 layers = 2
 
-[node name="Bottom" parent="CharacterPivot/AlienPreviewCharacter/Armature/Skeleton3D" parent_id_path=PackedInt32Array(1396413471, 126573212) index="3" unique_id=423077733]
+[node name="Bottom" parent="CharacterPivot/AlienPreviewCharacter/Armature/Skeleton3D" parent_id_path=PackedInt32Array(1396413471, 126573212) index="4" unique_id=423077733]
 layers = 2
 
-[node name="Feet" parent="CharacterPivot/AlienPreviewCharacter/Armature/Skeleton3D" parent_id_path=PackedInt32Array(1396413471, 126573212) index="4" unique_id=1107500196]
+[node name="Feet" parent="CharacterPivot/AlienPreviewCharacter/Armature/Skeleton3D" parent_id_path=PackedInt32Array(1396413471, 126573212) index="5" unique_id=1107500196]
 layers = 2
 
 [node name="PreviewCamera" type="Camera3D" parent="." unique_id=943909725]
