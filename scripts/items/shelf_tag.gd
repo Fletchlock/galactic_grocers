@@ -27,8 +27,6 @@ func _ready() -> void:
 	tag_mesh.set_surface_override_material(SCREEN_SURFACE, material)
 
 	material.albedo_texture = sub_viewport.get_texture()
-	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-
 
 
 func update_display(

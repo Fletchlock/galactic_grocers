@@ -3,6 +3,7 @@
 [ext_resource type="ArrayMesh" uid="uid://co57uorupa3or" path="res://assets/models/objects/area51/area51_machines_screen_machine.res" id="1_hha0n"]
 [ext_resource type="Script" uid="uid://becsihbmtp4e8" path="res://scripts/objects/tube_screen_machine.gd" id="1_ulpq8"]
 [ext_resource type="Shader" uid="uid://dcipjjyn4057b" path="res://assets/shaders/crt_screen.gdshader" id="3_5i5pt"]
+[ext_resource type="AudioStream" uid="uid://gh2iqhy5t26j" path="res://assets/sounds/sci-fi-computing-transmission.wav" id="4_rqqfy"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_5i5pt"]
 size = Vector3(0.7588501, 1.4924316, 0.515152)
@@ -48,3 +49,14 @@ surface_material_override/0 = SubResource("ShaderMaterial_ih88w")
 [node name="CollisionShape3D" type="CollisionShape3D" parent="StaticBody3D" unique_id=1200505724]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.0027770996, 0.74853516, 0.0018920898)
 shape = SubResource("BoxShape3D_6aigx")
+
+[node name="AudioStreamPlayer3D" type="AudioStreamPlayer3D" parent="." unique_id=1331637607]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.166444, 0.07885474)
+stream = ExtResource("4_rqqfy")
+volume_db = -30.0
+unit_size = 3.0
+max_db = 1.0
+pitch_scale = 1.25
+autoplay = true
+max_distance = 3.0
+bus = &"SFX"

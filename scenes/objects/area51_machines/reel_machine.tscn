@@ -2,6 +2,7 @@
 
 [ext_resource type="PackedScene" uid="uid://c1bgh0xjuvoke" path="res://assets/models/objects/area51/area51_machines.glb" id="1_l025c"]
 [ext_resource type="Script" uid="uid://qoh76j8yxawd" path="res://scripts/objects/reel_machine.gd" id="2_kncnl"]
+[ext_resource type="AudioStream" uid="uid://c7yk36wlxeuq8" path="res://assets/sounds/tape-machine-fast-forward-loop.wav" id="3_n3bcp"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_6aigx"]
 size = Vector3(1, 1.4924316, 0.51760864)
@@ -24,3 +25,11 @@ visible = false
 
 [node name="AnimationPlayer" parent="." index="3" unique_id=1096274667]
 autoplay = &"reel_spin"
+
+[node name="AudioStreamPlayer3D" type="AudioStreamPlayer3D" parent="." index="4" unique_id=1419507825]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1522291, 0.1178416)
+stream = ExtResource("3_n3bcp")
+volume_db = -15.0
+unit_size = 3.0
+autoplay = true
+max_distance = 5.0

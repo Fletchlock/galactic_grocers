@@ -161,6 +161,7 @@ var checkout_mouse_sensitivity: float = 1.4
 
 # Alien meshes.
 @onready var body_mesh: MeshInstance3D = $Armature/Skeleton3D/AlienBody
+@onready var alien_eyelashes: MeshInstance3D = $Armature/Skeleton3D/Eyelashes
 @onready var alien_head: MeshInstance3D = $Armature/Skeleton3D/Head
 @onready var alien_top: MeshInstance3D = $Armature/Skeleton3D/Top
 @onready var alien_bottom: MeshInstance3D = $Armature/Skeleton3D/Bottom
@@ -849,14 +850,10 @@ func _update_blink(delta: float) -> void:
 
 
 func _apply_blink_amount(blink_amount: float) -> void:
-	var blend_shape_count: int = (
-		body_mesh.mesh.get_blend_shape_count()
-	)
+	var body_index: int = body_mesh.find_blend_shape_by_name(&"Blink")
 
-	for i: int in range(blend_shape_count):
-		if body_mesh.mesh.get_blend_shape_name(i) == &"Blink":
-			body_mesh.set_blend_shape_value(i, blink_amount)
-			break
+	if body_index != -1:
+		body_mesh.set_blend_shape_value(body_index, blink_amount)
 
 
 func _schedule_next_blink() -> void:
@@ -873,6 +870,7 @@ func _schedule_next_blink() -> void:
 			blink_min_time,
 			blink_max_time
 		)
+
 
 # ============================================================
 # EQUIPMENT IK
@@ -3012,6 +3010,7 @@ func get_checkout_cursor_screen_position() -> Vector2:
 
 func _set_alien_visible(visible_state: bool) -> void:
 	body_mesh.visible = visible_state
+	alien_eyelashes.visible = visible_state
 	alien_head.visible = visible_state
 	alien_top.visible = visible_state
 	alien_bottom.visible = visible_state
