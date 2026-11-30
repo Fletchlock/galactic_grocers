@@ -4,8 +4,6 @@ extends Node3D
 
 var is_available: bool = true
 
-var order_window_open_hour: int = 9
-var order_window_close_hour: int = 20
 
 const MIN_ORDER_QUANTITY: int = 10
 
@@ -134,9 +132,9 @@ func get_order_selection_prompt() -> String:
 		return ""
 
 	if selected_order_quantity == 0:
-		return "[E] Cancel Order - %s" % product_data.display_name
+		return "Remove %s from Order" % product_data.display_name
 
-	return "[E] Place Order %d %s (Scroll +/-)" % [
+	return "Add to Order %d %s (Scroll +/-)" % [
 		selected_order_quantity,
 		product_data.display_name
 	]
@@ -151,8 +149,12 @@ func confirm_order_selection() -> void:
 		return
 
 	if (
-		selected_order_quantity < MIN_ORDER_QUANTITY
+		selected_order_quantity < 0
 		or selected_order_quantity > selected_max_quantity
+		or (
+			selected_order_quantity > 0
+			and selected_order_quantity < MIN_ORDER_QUANTITY
+		)
 	):
 		cancel_order_selection()
 		return
@@ -211,7 +213,7 @@ func get_stock_order_prompt(display: Node) -> String:
 		return ""
 	
 	if not is_ordering_window_open():
-		return "Stock ordering opens at 9 AM"
+		return "Stock ordering is closed"
 	
 	var product_data: ProductData = display.get(
 		"product_data"
@@ -293,7 +295,4 @@ func return_scanner_to_holder(available: bool) -> void:
 
 
 func is_ordering_window_open() -> bool:
-	return (
-		DayManager.current_hour >= order_window_open_hour
-		and DayManager.current_hour < order_window_close_hour
-	)
+	return StockOrderManager.is_ordering_window_open()
