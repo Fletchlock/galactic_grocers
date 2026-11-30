@@ -2,6 +2,8 @@
 extends Node
 
 signal pending_order_updated(pending_orders: Dictionary)
+signal placed_orders_updated
+signal stock_order_result(success: bool, message: String)
 
 # Product resource path -> quantity requested.
 var pending_orders: Dictionary = {}
@@ -9,16 +11,29 @@ var pending_orders: Dictionary = {}
 # Preserves the order in which products were added.
 var pending_order_paths: Array[String] = []
 
-# Product resource path -> quantity purchased, awaiting future delivery.
-var confirmed_orders: Dictionary = {}
-var last_processed_day: int = -1
+# Placed stock orders awaiting delivery.
+var placed_orders: Array[Dictionary] = []
+
+var next_order_id: int = 1
+
+# Ordering hours.
+const ORDER_OPEN_HOUR: int = 7
+const ORDER_CLOSE_HOUR: int = 22
+
+# Delivery scheduling.
+const ORDER_CUTOFF_HOUR: int = 12
+
+const EVENING_DELIVERY_START: int = 18
+const EVENING_DELIVERY_END: int = 19
+
+const MORNING_DELIVERY_START: int = 8
+const MORNING_DELIVERY_END: int = 9
 
 const RESTOCK_BOX_SCENE: PackedScene = preload(
 	"res://scenes/items/restock_box.tscn"
 )
 const DELIVERY_START_HOUR: int = 10
 const DELIVERY_BOX_CAPACITY: int = 400
-var last_delivery_day: int = -1
 const DELIVERY_SPAWN_POINT_PATH: NodePath = NodePath(
 	"/root/Main/ThirdPersonLevel/Deliveries/DeliverySpawnPoint"
 )
@@ -69,7 +84,10 @@ func set_pending_quantity(
 	) -> void:
 	if not multiplayer.is_server():
 		return
-
+	
+	if not is_ordering_window_open():
+		return
+	
 	if product_path.is_empty():
 		return
 		
@@ -124,6 +142,56 @@ func get_pending_quantity(product_path: String) -> int:
 	return int(pending_orders.get(product_path, 0))
 
 
+func get_pending_order_cost() -> float:
+	var total_cost: float = 0.0
+
+	for product_path: String in pending_orders:
+		var quantity: int = int(
+			pending_orders[product_path]
+		)
+
+		var product: ProductData = load(product_path) as ProductData
+
+		if product == null:
+			continue
+
+		total_cost += product.reorder_cost * quantity
+
+	return total_cost
+
+
+func is_ordering_window_open() -> bool:
+	return (
+		DayManager.clock_running
+		and DayManager.current_hour >= ORDER_OPEN_HOUR
+		and DayManager.current_hour < ORDER_CLOSE_HOUR
+	)
+
+
+func _calculate_delivery_time() -> Dictionary:
+	var delivery_day: int = DayManager.current_day
+	var delivery_minutes: int = 0
+
+	if DayManager.current_hour < ORDER_CUTOFF_HOUR:
+		delivery_minutes = randi_range(
+			EVENING_DELIVERY_START * 60,
+			EVENING_DELIVERY_END * 60 - 1
+		)
+	else:
+		delivery_day += 1
+
+		delivery_minutes = randi_range(
+			MORNING_DELIVERY_START * 60,
+			MORNING_DELIVERY_END * 60 - 1
+		)
+
+	return {
+		"day": delivery_day,
+		"hour": floori(float(delivery_minutes) / 60.0),
+		"minute": delivery_minutes % 60
+	}
+
+
 func _on_clock_updated(
 	day: int,
 	hour: int,
@@ -132,113 +200,231 @@ func _on_clock_updated(
 	if not multiplayer.is_server():
 		return
 
-	if hour == 20 and minute == 0 and last_processed_day != day:
-		_process_pending_orders(day)
+	if not DayManager.clock_running:
+		return
 
-	if hour == DELIVERY_START_HOUR and minute == 0 and last_delivery_day != day:
-		_spawn_delivery(day)
+	if placed_orders.is_empty():
+		return
 
+	var current_time: int = (
+		day * 1440
+		+ hour * 60
+		+ minute
+	)
 
-func _process_pending_orders(day: int) -> void:
-	
-	print(
-	"PROCESS ENTRY: instance=",
-	get_instance_id(),
-	" | paths=",
-	pending_order_paths,
-	" | day=",
-	day,
-	" | last_processed_day=",
-	last_processed_day
-)
-	
-	print("PROCESSING STOCK ORDERS: day=", day, " pending=", pending_orders)
-	
-	var _stats: Node = get_tree().get_first_node_in_group("shopper_stats")
-		
-	last_processed_day = day
+	var orders_changed: bool = false
 
-	var budget: float = maxf(0.0, StoreManager.store_cash)
+	for index: int in range(
+		placed_orders.size() - 1,
+		-1,
+		-1
+	):
+		var order: Dictionary = placed_orders[index]
 
-	print("STORE CASH BEFORE RESTOCK: $", budget)
-
-
-	# Process products in the order they were added.
-	print("STOCK DEBUG: pending_order_paths=", pending_order_paths)
-	for product_path in pending_order_paths:
-		var requested_quantity: int = int(
-			pending_orders.get(product_path, 0)
+		var delivery_time: int = (
+			int(order["delivery_day"]) * 1440
+			+ int(order["delivery_hour"]) * 60
+			+ int(order["delivery_minute"])
 		)
 
-		if requested_quantity <= 0:
+		if current_time < delivery_time:
 			continue
 
+		var delivered: bool = _spawn_delivery(order)
+
+		orders_changed = true
+
+		if delivered:
+			print(
+				"STOCK ORDER DELIVERED: #",
+				order["id"]
+			)
+
+			placed_orders.remove_at(index)
+
+	if orders_changed:
+		_sync_placed_orders.rpc(placed_orders)
+
+
+func place_pending_order() -> bool:
+	if not multiplayer.is_server():
+		return false
+
+	if not is_ordering_window_open():
+		return false
+
+	if pending_orders.is_empty():
+		return false
+
+	# Validate every product before purchasing.
+	for product_path: String in pending_orders:
 		if not ResourceLoader.exists(product_path):
-			print("STOCK ERROR: Resource does not exist: ", product_path)
-			continue
+			return false
+
+		if not is_product_available_for_order(product_path):
+			return false
 
 		var product: ProductData = load(product_path) as ProductData
 
 		if product == null:
-			print("STOCK ERROR: Could not load ProductData: ", product_path)
-			continue
-
-		print(
-			"STOCK CHECK: ",
-			product_path,
-			" | product=",
-			product.display_name,
-			" | reorder_cost=",
-			product.reorder_cost
-		)
+			return false
 
 		if product.reorder_cost <= 0.0:
-			print("STOCK SKIPPED: Invalid reorder cost for ", product.display_name)
-			continue
+			return false
 
-		var affordable_quantity: int = int(
-			floor((budget + 0.000001) / product.reorder_cost)
-		)
+		var quantity: int = int(pending_orders[product_path])
 
-		var purchased_quantity: int = mini(
-			requested_quantity,
-			affordable_quantity
-		)
+		if quantity < 10 or quantity > 400:
+			return false
 
-		if purchased_quantity <= 0:
-			continue
+	var total_cost: float = get_pending_order_cost()
 
-		var purchase_cost: float = (
-			purchased_quantity * product.reorder_cost
-		)
+	if total_cost <= 0.0:
+		return false
 
-		budget = maxf(0.0, budget - purchase_cost)
+	if not StoreManager.spend_cash(total_cost):
+		return false
 
-		# Keep purchased quantities for the future delivery system.
-		confirmed_orders[product_path] = (
-			int(confirmed_orders.get(product_path, 0))
-			+ purchased_quantity
-		)
-	
-	# Deduct the total cost of purchased stock.
-	var amount_spent: float = maxf(
-		0.0,
-		StoreManager.store_cash - budget
-	)
+	var delivery_time: Dictionary = _calculate_delivery_time()
 
-	if amount_spent > 0.0:
-		StoreManager.spend_cash(amount_spent)
+	var order: Dictionary = {
+		"id": next_order_id,
+		"products": pending_orders.duplicate(true),
+		"remaining_products": pending_orders.duplicate(true),
+		"total_cost": total_cost,
 
-	print(
-		"RESTOCK SPENDING: $", amount_spent,
-		" | Remaining cash: $", StoreManager.store_cash
-	)
+		"placed_day": DayManager.current_day,
+		"placed_hour": DayManager.current_hour,
+		"placed_minute": DayManager.current_minute,
 
-	# All unpurchased quantities are discarded.
+		"delivery_day": delivery_time["day"],
+		"delivery_hour": delivery_time["hour"],
+		"delivery_minute": delivery_time["minute"]
+	}
+
+	placed_orders.append(order)
+
+	next_order_id += 1
+
+	print("STOCK ORDER PLACED: ", order)
+
 	pending_orders.clear()
 	pending_order_paths.clear()
 
-	_sync_pending_orders.rpc(pending_orders, pending_order_paths)
+	_sync_pending_orders.rpc(
+		pending_orders,
+		pending_order_paths
+	)
+
+	_sync_placed_orders.rpc(placed_orders)
+
+	return true
+
+
+func request_place_order() -> void:
+	if multiplayer.is_server():
+		_server_place_order(1)
+	else:
+		_request_place_order.rpc_id(1)
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func _request_place_order() -> void:
+	if not multiplayer.is_server():
+		return
+
+	var peer_id: int = multiplayer.get_remote_sender_id()
+
+	_server_place_order(peer_id)
+
+
+func _server_place_order(peer_id: int) -> void:
+	if not multiplayer.is_server():
+		return
+
+	if DayManager.is_player_punched_out(peer_id):
+		return
+
+	var success: bool = place_pending_order()
+
+	var message: String = "Stock order placed"
+
+	if not success:
+		message = "Unable to place stock order"
+
+		if pending_orders.is_empty():
+			message = "No pending stock order"
+		elif not is_ordering_window_open():
+			message = "Stock ordering is closed"
+		elif get_pending_order_cost() > StoreManager.store_cash:
+			message = "Insufficient store cash"
+
+	_send_order_result(peer_id, success, message)
+
+
+func request_cancel_order() -> void:
+	if multiplayer.is_server():
+		_server_cancel_order(1)
+	else:
+		_request_cancel_order.rpc_id(1)
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func _request_cancel_order() -> void:
+	if not multiplayer.is_server():
+		return
+
+	var peer_id: int = multiplayer.get_remote_sender_id()
+
+	_server_cancel_order(peer_id)
+
+
+func _server_cancel_order(peer_id: int) -> void:
+	if not multiplayer.is_server():
+		return
+
+	if DayManager.is_player_punched_out(peer_id):
+		return
+
+	if pending_orders.is_empty():
+		return
+
+	pending_orders.clear()
+	pending_order_paths.clear()
+
+	_sync_pending_orders.rpc(
+		pending_orders,
+		pending_order_paths
+	)
+
+	_send_order_result(
+		peer_id,
+		true,
+		"Stock order cancelled"
+	)
+
+
+func _send_order_result(
+	peer_id: int,
+	success: bool,
+	message: String
+) -> void:
+	if peer_id == 1:
+		_receive_order_result(success, message)
+	else:
+		_receive_order_result.rpc_id(
+			peer_id,
+			success,
+			message
+		)
+
+
+@rpc("authority", "call_remote", "reliable")
+func _receive_order_result(
+	success: bool,
+	message: String
+) -> void:
+	stock_order_result.emit(success, message)
 
 
 @rpc("authority", "call_local", "reliable")
@@ -254,35 +440,76 @@ func _sync_pending_orders(data: Dictionary, order_paths: Array) -> void:
 	pending_order_updated.emit(pending_orders)
 
 
-func _spawn_delivery(day: int) -> void:
-	if confirmed_orders.is_empty():
+@rpc("authority", "call_local", "reliable")
+func _sync_placed_orders(data: Array) -> void:
+	var orders_copy: Array = data.duplicate(true)
+
+	placed_orders.clear()
+
+	for order: Dictionary in orders_copy:
+		placed_orders.append(order)
+
+	placed_orders_updated.emit()
+
+
+func request_stock_order_state() -> void:
+	if multiplayer.is_server():
 		return
 
+	_request_stock_order_state.rpc_id(1)
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func _request_stock_order_state() -> void:
+	if not multiplayer.is_server():
+		return
+
+	var peer_id: int = multiplayer.get_remote_sender_id()
+
+	_sync_pending_orders.rpc_id(
+		peer_id,
+		pending_orders,
+		pending_order_paths
+	)
+
+	_sync_placed_orders.rpc_id(
+		peer_id,
+		placed_orders
+	)
+
+
+func _spawn_delivery(order: Dictionary) -> bool:
 	var level: Node = get_tree().root.get_node_or_null(
 		"Main/Game/ThirdPersonLevel"
 	)
 
 	if level == null:
-		push_warning("Could not find ThirdPersonLevel.")
-		return
+		return false
 
-	var delivery_spawn_point: Marker3D = level.get_node_or_null(
-		"Deliveries/DeliverySpawnPoint"
+	var deliveries: Node3D = level.get_node_or_null(
+		"Deliveries"
+	) as Node3D
+
+	if deliveries == null:
+		return false
+
+	var spawn_point: Marker3D = deliveries.get_node_or_null(
+		"DeliverySpawnPoint"
 	) as Marker3D
 
-	if delivery_spawn_point == null:
-		push_warning("Could not find DeliverySpawnPoint.")
-		return
+	var spawner: MultiplayerSpawner = deliveries.get_node_or_null(
+		"MultiplayerSpawner"
+	) as MultiplayerSpawner
 
-	var box_index: int = 0
+	if spawn_point == null or spawner == null:
+		return false
 
-	for product_path: String in confirmed_orders:
-		var remaining_quantity: int = int(confirmed_orders[product_path])
+	var remaining_products: Dictionary = order["remaining_products"]
 
-		var product: ProductData = load(product_path) as ProductData
-
-		if product == null:
-			continue
+	for product_path: String in remaining_products.keys():
+		var remaining_quantity: int = int(
+			remaining_products[product_path]
+		)
 
 		while remaining_quantity > 0:
 			var box_quantity: int = mini(
@@ -290,56 +517,91 @@ func _spawn_delivery(day: int) -> void:
 				DELIVERY_BOX_CAPACITY
 			)
 
-			var deliveries: Node3D = level.get_node_or_null("Deliveries") as Node3D
-
-			if deliveries == null:
-				return
-
-			var spawner: MultiplayerSpawner = deliveries.get_node_or_null(
-				"MultiplayerSpawner"
-			) as MultiplayerSpawner
-
-			if spawner == null:
-				return
-
-			var box_width: float = 0.5
-			var box_height: float = 0.5
-
-			var stack_column: int = floori(float(box_index) / float(delivery_stack_height))
-			var stack_row: int = box_index % delivery_stack_height
-
-			var local_offset: Vector3 = Vector3(
-				float(stack_column) * (box_width + delivery_horizontal_spacing),
-				float(stack_row) * (box_height + delivery_vertical_spacing),
-				0.0
-			)
-
 			var box_transform: Transform3D = (
-				delivery_spawn_point.global_transform
-				* Transform3D(Basis.IDENTITY, local_offset)
+				_get_free_delivery_transform(
+					deliveries,
+					spawn_point
+				)
 			)
 
-			var spawn_position: Vector3 = deliveries.to_local(
-				box_transform.origin
-			)
-
-			var spawn_rotation: Vector3 = (
-				deliveries.global_transform.basis.inverse()
-				* box_transform.basis
-			).get_euler()
-
-			spawner.spawn({
+			var spawned_box: Node = spawner.spawn({
 				"product_path": product_path,
 				"quantity": box_quantity,
-				"position": spawn_position,
-				"rotation": spawn_rotation
+				"position": box_transform.origin,
+				"rotation": box_transform.basis.get_euler()
 			})
 
-			remaining_quantity -= box_quantity
-			box_index += 1
+			if spawned_box == null:
+				return false
 
-	last_delivery_day = day
-	confirmed_orders.clear()
+			remaining_quantity -= box_quantity
+
+			remaining_products[product_path] = (
+				remaining_quantity
+			)
+
+		remaining_products.erase(product_path)
+
+	return remaining_products.is_empty()
+
+
+func _get_free_delivery_transform(
+	deliveries: Node3D,
+	spawn_point: Marker3D
+) -> Transform3D:
+	var box_index: int = 0
+
+	var box_width: float = 0.5
+	var box_height: float = 0.5
+
+	while true:
+		var stack_column: int = floori(
+			float(box_index) / float(delivery_stack_height)
+		)
+
+		var stack_row: int = box_index % delivery_stack_height
+
+		var local_offset: Vector3 = Vector3(
+			float(stack_column) * (
+				box_width + delivery_horizontal_spacing
+			),
+			float(stack_row) * (
+				box_height + delivery_vertical_spacing
+			),
+			0.0
+		)
+
+		var box_transform: Transform3D = (
+			spawn_point.global_transform
+			* Transform3D(Basis.IDENTITY, local_offset)
+		)
+
+		var occupied: bool = false
+
+		for child: Node in deliveries.get_children():
+			if not child is RestockBox:
+				continue
+
+			var box: RestockBox = child as RestockBox
+
+			if box.is_queued_for_deletion():
+				continue
+
+			if box.global_position.distance_to(
+				box_transform.origin
+			) < 0.1:
+				occupied = true
+				break
+
+		if not occupied:
+			return (
+				deliveries.global_transform.affine_inverse()
+				* box_transform
+			)
+
+		box_index += 1
+
+	return Transform3D.IDENTITY
 
 
 func _create_delivery_box(data: Variant) -> Node:
@@ -451,9 +713,10 @@ func restore_saved_boxes() -> void:
 
 func get_save_data() -> Dictionary:
 	return {
-		"confirmed_orders": confirmed_orders.duplicate(true),
-		"last_processed_day": last_processed_day,
-		"last_delivery_day": last_delivery_day
+		"pending_orders": pending_orders.duplicate(true),
+		"pending_order_paths": pending_order_paths.duplicate(),
+		"placed_orders": placed_orders.duplicate(true),
+		"next_order_id": next_order_id
 	}
 
 
@@ -461,17 +724,63 @@ func load_save_data(data: Dictionary) -> void:
 	if not multiplayer.is_server():
 		return
 
-	confirmed_orders = (
-		data.get("confirmed_orders", {}) as Dictionary
+	pending_orders = (
+		data.get("pending_orders", {}) as Dictionary
 	).duplicate(true)
 
-	last_processed_day = int(
-		data.get("last_processed_day", -1)
+	pending_order_paths.clear()
+
+	for product_path: Variant in data.get(
+		"pending_order_paths",
+		[]
+	):
+		pending_order_paths.append(str(product_path))
+
+	placed_orders.clear()
+
+	for order: Dictionary in data.get("placed_orders", []):
+		placed_orders.append(order.duplicate(true))
+
+	next_order_id = maxi(
+		1,
+		int(data.get("next_order_id", 1))
 	)
 
-	last_delivery_day = int(
-		data.get("last_delivery_day", -1)
+	# Backward compatibility with older stock orders.
+	var legacy_orders: Dictionary = data.get(
+		"confirmed_orders",
+		{}
 	)
+
+	if not legacy_orders.is_empty():
+		var previous_day: int = maxi(
+			1,
+			int(data.get("last_processed_day", 1))
+		)
+
+		placed_orders.append({
+			"id": next_order_id,
+			"products": legacy_orders.duplicate(true),
+			"remaining_products": legacy_orders.duplicate(true),
+			"total_cost": 0.0,
+
+			"placed_day": previous_day,
+			"placed_hour": 20,
+			"placed_minute": 0,
+
+			"delivery_day": previous_day + 1,
+			"delivery_hour": 10,
+			"delivery_minute": 0
+		})
+
+		next_order_id += 1
+
+	_sync_pending_orders.rpc(
+		pending_orders,
+		pending_order_paths
+	)
+
+	_sync_placed_orders.rpc(placed_orders)
 
 
 func reset_stock_orders() -> void:
@@ -480,12 +789,16 @@ func reset_stock_orders() -> void:
 
 	pending_orders.clear()
 	pending_order_paths.clear()
-	confirmed_orders.clear()
+	placed_orders.clear()
 
-	last_processed_day = -1
-	last_delivery_day = -1
+	next_order_id = 1
 
-	_sync_pending_orders.rpc(pending_orders, pending_order_paths)
+	_sync_pending_orders.rpc(
+		pending_orders,
+		pending_order_paths
+	)
+
+	_sync_placed_orders.rpc(placed_orders)
 
 
 func spawn_unlock_starter_stock(product_path: String) -> void:
@@ -526,35 +839,11 @@ func spawn_unlock_starter_stock(product_path: String) -> void:
 	if spawn_point == null or spawner == null:
 		return
 
-	# Account for boxes already on the shelf.
-	var box_index: int = 0
-
-	for child: Node in deliveries.get_children():
-		if child is RestockBox:
-			box_index += 1
-
-	var box_width: float = 0.5
-	var box_height: float = 0.5
-
-	var stack_column: int = floori(
-		float(box_index) / float(delivery_stack_height)
-	)
-	var stack_row: int = box_index % delivery_stack_height
-
-	var local_offset: Vector3 = Vector3(
-		float(stack_column) * (box_width + delivery_horizontal_spacing),
-		float(stack_row) * (box_height + delivery_vertical_spacing),
-		0.0
-	)
-
-	var box_transform: Transform3D = (
-		spawn_point.global_transform
-		* Transform3D(Basis.IDENTITY, local_offset)
-	)
-
 	var local_transform: Transform3D = (
-		deliveries.global_transform.affine_inverse()
-		* box_transform
+		_get_free_delivery_transform(
+			deliveries,
+			spawn_point
+		)
 	)
 
 	spawner.spawn({
