@@ -75,53 +75,53 @@ font = ExtResource("5_bs0km")
 font_size = 30
 depth = 0.03
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_qniew"]
+[sub_resource type="BoxShape3D" id="BoxShape3D_wfx4s"]
 resource_local_to_scene = true
 size = Vector3(1.0514374, 0.09418695, 0.6496483)
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_wfx4s"]
+[sub_resource type="BoxShape3D" id="BoxShape3D_b1d5y"]
 resource_local_to_scene = true
 size = Vector3(0.73461515, 0.10305756, 0.44181657)
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_b1d5y"]
+[sub_resource type="BoxShape3D" id="BoxShape3D_pnpds"]
 resource_local_to_scene = true
 size = Vector3(0.8816051, 0.094916426, 0.5397532)
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_pnpds"]
-resource_local_to_scene = true
-size = Vector3(0.7583387, 0.33069757, 0.49555913)
-
 [sub_resource type="BoxShape3D" id="BoxShape3D_yf0w6"]
 resource_local_to_scene = true
-size = Vector3(1.08005, 0.3, 0.46)
+size = Vector3(0.7583387, 0.33069757, 0.49555913)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_l1nuf"]
 resource_local_to_scene = true
-size = Vector3(1.28, 0.34, 0.48)
+size = Vector3(1.08005, 0.3, 0.46)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_iqo4q"]
 resource_local_to_scene = true
+size = Vector3(1.28, 0.34, 0.48)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_h3vo6"]
+resource_local_to_scene = true
 size = Vector3(0.7583387, 0.33069757, 0.49555913)
 
-[sub_resource type="ViewportTexture" id="ViewportTexture_h3vo6"]
+[sub_resource type="ViewportTexture" id="ViewportTexture_ncsuo"]
 viewport_path = NodePath("Products/MMM2l/ShelfTag/SubViewport")
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ncsuo"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_xoup2"]
 resource_name = "m_product_tag_viewport_area"
 cull_mode = 2
 shading_mode = 0
 albedo_color = Color(0.9063318, 0.9063318, 0.9063318, 1)
-albedo_texture = SubResource("ViewportTexture_h3vo6")
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_xoup2"]
-resource_local_to_scene = true
-size = Vector3(0.72999996, 0.19999999, 0.46000004)
+albedo_texture = SubResource("ViewportTexture_ncsuo")
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_e8ue7"]
 resource_local_to_scene = true
-size = Vector3(0.8178373, 0.2515969, 0.62)
+size = Vector3(0.72999996, 0.19999999, 0.46000004)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_vnfye"]
+resource_local_to_scene = true
+size = Vector3(0.8178373, 0.2515969, 0.62)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_oa5ak"]
 resource_local_to_scene = true
 size = Vector3(0.56, 0.22999999, 0.44)
 
@@ -218,28 +218,26 @@ transform = Transform3D(-0.26514333, 0, 0.9642091, 0, 1, 0, -0.9642091, 0, -0.26
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -6.274043, 3.225093, -0.55056775)
 
 [node name="Skeleton3D" parent="ControllRoom/Scientist2/Armature" parent_id_path=PackedInt32Array(236618382, 585476435) index="0" unique_id=515238266]
-bones/0/position = Vector3(0, 0.3933059, 0.21917458)
-bones/0/rotation = Quaternion(-0.028723698, 3.0818576e-19, 1.2047731e-17, 0.99958736)
-bones/1/rotation = Quaternion(-0.066485584, 4.0271914e-19, 1.13083034e-17, 0.9977874)
-bones/3/rotation = Quaternion(0.08844084, -3.4861003e-14, 2.1085933e-08, 0.9960814)
-bones/4/position = Vector3(-0.27453855, 0.48728392, -0.0045775077)
-bones/4/rotation = Quaternion(0.009683728, -0.19727229, 0.9714475, 0.13145177)
-bones/5/rotation = Quaternion(-0.30563563, 0.019504253, 0.052492328, 0.95050037)
-bones/6/rotation = Quaternion(-0.3193221, 0.59153533, -0.022648176, 0.7400044)
-bones/7/position = Vector3(0.27453855, 0.48728392, -0.0045775077)
-bones/7/rotation = Quaternion(-0.10670088, -0.18878527, 0.9708387, -0.10221255)
-bones/8/rotation = Quaternion(-0.3111713, 0.006300032, -0.10676374, 0.94431686)
-bones/9/rotation = Quaternion(-0.33011633, -0.59266084, -0.053925373, 0.73271316)
-bones/10/rotation = Quaternion(0.021336833, -0.65209365, 0.74383694, 0.1450013)
-bones/10/scale = Vector3(0.9999826, 1.0000032, 0.9999935)
-bones/11/rotation = Quaternion(0.8042311, 0.0014978556, 0.16475293, 0.5710225)
-bones/12/rotation = Quaternion(-0.749634, 0.06998307, -0.09589431, 0.6511187)
-bones/12/scale = Vector3(0.9999885, 0.99999803, 1.0000057)
-bones/13/rotation = Quaternion(-0.021336852, -0.65209365, 0.74383694, -0.1450013)
-bones/13/scale = Vector3(0.99998254, 1.0000032, 0.9999935)
-bones/14/rotation = Quaternion(0.8042311, -0.00149785, -0.16475293, 0.5710225)
-bones/15/rotation = Quaternion(-0.749634, -0.06998307, 0.09589431, 0.6511187)
-bones/15/scale = Vector3(0.99998856, 0.99999815, 1.0000057)
+bones/0/rotation = Quaternion(0.025572151, 0, 0, 0.999673)
+bones/1/rotation = Quaternion(-0.015551604, 0, 0, 0.99987906)
+bones/2/rotation = Quaternion(-0.13068068, 1.1818703e-07, -1.557835e-08, 0.9914245)
+bones/3/rotation = Quaternion(0.110640466, -2.5022622e-14, 2.6378737e-08, 0.9938605)
+bones/4/rotation = Quaternion(0.02210752, 0.084997654, 0.9439818, 0.31809586)
+bones/5/rotation = Quaternion(-0.14423136, 0.00022060436, 0.032007936, 0.9890262)
+bones/6/rotation = Quaternion(-0.052163113, -0.031390984, 0.17021029, 0.98352534)
+bones/7/rotation = Quaternion(-0.02210752, 0.084997654, 0.9439818, -0.31809586)
+bones/8/rotation = Quaternion(-0.14423136, -0.00022060436, -0.032007936, 0.9890262)
+bones/9/rotation = Quaternion(-0.052163113, 0.031390984, -0.17021029, 0.98352534)
+bones/10/rotation = Quaternion(-0.0044929218, -0.0285922, 0.99800813, 0.056054894)
+bones/10/scale = Vector3(0.99999434, 0.99999994, 0.99999845)
+bones/11/rotation = Quaternion(0.18132728, 0.0025742962, 0.037146367, 0.98271763)
+bones/12/rotation = Quaternion(-0.6645255, 0.020071466, -0.042631388, 0.7457785)
+bones/12/scale = Vector3(1, 1, 0.99999994)
+bones/13/rotation = Quaternion(0.0044929218, -0.0285922, 0.99800813, -0.056054894)
+bones/13/scale = Vector3(0.99999434, 0.99999994, 0.99999845)
+bones/14/rotation = Quaternion(0.18132728, -0.0025742962, -0.037146367, 0.98271763)
+bones/15/rotation = Quaternion(-0.6645255, -0.020071466, 0.042631388, 0.7457785)
+bones/15/scale = Vector3(1, 1, 0.99999994)
 
 [node name="HairMesh" parent="ControllRoom/Scientist2/Armature/Skeleton3D" index="1" unique_id=425235279]
 mesh = ExtResource("16_2yjsf")
@@ -249,7 +247,7 @@ blend_shapes/Blink = 0.0
 mesh = null
 
 [node name="BoneAttachment3D" parent="ControllRoom/Scientist2/Armature/Skeleton3D" index="8" unique_id=2097321840]
-transform = Transform3D(-0.32325006, -0.3616288, 0.8744905, -0.88583475, -0.20942783, -0.41404828, 0.33287463, -0.90849566, -0.2526459, 0.38791147, 0.5321952, -0.18212461)
+transform = Transform3D(-0.9720185, 0.22838396, 0.054960325, -0.23490395, -0.9450367, -0.22743213, -2.30968e-06, -0.23397869, 0.9722416, 0.6547757, 0.872392, 0.013530605)
 
 [node name="BagMesh" parent="ControllRoom/Scientist2/Armature/Skeleton3D/BoneAttachment3D" index="0" unique_id=218936392]
 visible = false
@@ -523,7 +521,7 @@ quantity = 40
 
 [node name="CollisionShape3D" parent="Products/Grapefruit/Area3D" parent_id_path=PackedInt32Array(517944403, 1400837386) index="0" unique_id=211993197]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.46875384, 0.047093473, 0.26785934)
-shape = SubResource("BoxShape3D_qniew")
+shape = SubResource("BoxShape3D_wfx4s")
 
 [node name="AIShopperPoint" parent="Products/Grapefruit" index="4" unique_id=2005891054]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0.3296762, 0, 0.9532709)
@@ -546,7 +544,7 @@ quantity = 40
 
 [node name="CollisionShape3D" parent="Products/PearGreen/Area3D" parent_id_path=PackedInt32Array(1704744020, 1400837386) index="0" unique_id=211993197]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.33451915, 0.05152878, 0.18872663)
-shape = SubResource("BoxShape3D_wfx4s")
+shape = SubResource("BoxShape3D_b1d5y")
 
 [node name="AIShopperPoint" parent="Products/PearGreen" index="4" unique_id=2005891054]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0.4073322, 0, 0.77871084)
@@ -569,7 +567,7 @@ quantity = 40
 
 [node name="CollisionShape3D" parent="Products/AppleRed/Area3D" parent_id_path=PackedInt32Array(1658817678, 1400837386) index="0" unique_id=211993197]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.39882722, 0.047458213, 0.22790128)
-shape = SubResource("BoxShape3D_b1d5y")
+shape = SubResource("BoxShape3D_pnpds")
 
 [node name="AIShopperPoint" parent="Products/AppleRed" index="4" unique_id=2005891054]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0.5, 0, 0.7107258)
@@ -591,7 +589,7 @@ quantity = 24
 
 [node name="CollisionShape3D" parent="Products/RootBeer2l/Area3D" parent_id_path=PackedInt32Array(275677061, 1400837386) index="0" unique_id=211993197]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.32847446, 0.16534878, 0.19708467)
-shape = SubResource("BoxShape3D_pnpds")
+shape = SubResource("BoxShape3D_yf0w6")
 
 [node name="AIShopperPoint" parent="Products/RootBeer2l" index="4" unique_id=2005891054]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0.25392902, 0, 0.65014815)
@@ -611,7 +609,7 @@ quantity = 20
 
 [node name="CollisionShape3D" parent="Products/Flour/Area3D" parent_id_path=PackedInt32Array(2122782085, 1400837386) index="0" unique_id=211993197]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.44002, 0.15, 0.18)
-shape = SubResource("BoxShape3D_yf0w6")
+shape = SubResource("BoxShape3D_l1nuf")
 
 [node name="AIShopperPoint" parent="Products/Flour" index="4" unique_id=2005891054]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0.48887217, 0, 0.6429057)
@@ -631,7 +629,7 @@ quantity = 25
 
 [node name="CollisionShape3D" parent="Products/Cereal/Area3D" parent_id_path=PackedInt32Array(1933099740, 1400837386) index="0" unique_id=211993197]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.52, 0.17, 0.2)
-shape = SubResource("BoxShape3D_l1nuf")
+shape = SubResource("BoxShape3D_iqo4q")
 
 [node name="AIShopperPoint" parent="Products/Cereal" index="4" unique_id=2005891054]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0.21126962, 0, 0.7028372)
@@ -653,7 +651,7 @@ quantity = 24
 
 [node name="CollisionShape3D" parent="Products/MMM2l/Area3D" parent_id_path=PackedInt32Array(1279328223, 1400837386) index="0" unique_id=211993197]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.32847446, 0.16534878, 0.19708467)
-shape = SubResource("BoxShape3D_iqo4q")
+shape = SubResource("BoxShape3D_h3vo6")
 
 [node name="AIShopperPoint" parent="Products/MMM2l" index="4" unique_id=2005891054]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0.30836335, 0, 0.69910026)
@@ -662,7 +660,7 @@ transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0.30
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.50382835, -0.0162926, 0.482)
 
 [node name="TagMesh" parent="Products/MMM2l/ShelfTag" index="0" unique_id=925913828]
-surface_material_override/1 = SubResource("StandardMaterial3D_ncsuo")
+surface_material_override/1 = SubResource("StandardMaterial3D_xoup2")
 
 [node name="ProductName" parent="Products/MMM2l/ShelfTag/SubViewport/PanelContainer/MarginContainer/VBoxContainer" parent_id_path=PackedInt32Array(1279328223, 1652248112, 44910100) index="0" unique_id=920593429]
 theme_override_font_sizes/font_size = 40
@@ -686,7 +684,7 @@ quantity = 20
 
 [node name="CollisionShape3D" parent="Products/Sugar/Area3D" parent_id_path=PackedInt32Array(292968835, 1400837386) index="0" unique_id=211993197]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.29999998, 0.099999994, 0.18)
-shape = SubResource("BoxShape3D_xoup2")
+shape = SubResource("BoxShape3D_e8ue7")
 
 [node name="AIShopperPoint" parent="Products/Sugar" index="4" unique_id=2005891054]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0.5, 0, 0.63976073)
@@ -708,7 +706,7 @@ quantity = 24
 
 [node name="CollisionShape3D" parent="Products/Bread/Area3D" parent_id_path=PackedInt32Array(1980748762, 1400837386) index="0" unique_id=211993197]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.34909886, 0.12579845, 0.16000001)
-shape = SubResource("BoxShape3D_e8ue7")
+shape = SubResource("BoxShape3D_vnfye")
 
 [node name="AIShopperPoint" parent="Products/Bread" index="4" unique_id=2005891054]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0.07428014, 0, 0.65323955)
@@ -730,7 +728,7 @@ quantity = 40
 
 [node name="CollisionShape3D" parent="Products/PeasCan/Area3D" parent_id_path=PackedInt32Array(2029613110, 1400837386) index="0" unique_id=211993197]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.24, 0.114999995, 0.17999999)
-shape = SubResource("BoxShape3D_vnfye")
+shape = SubResource("BoxShape3D_oa5ak")
 
 [node name="AIShopperPoint" parent="Products/PeasCan" index="4" unique_id=2005891054]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0.36802554, 0, 0.6636112)
