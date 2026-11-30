@@ -8,6 +8,6 @@
 [node name="console" unique_id=1816314064 instance=ExtResource("1_wkd13")]
 script = ExtResource("2_0m3rh")
 
-[node name="area51_console" parent="." index="0" unique_id=1719086475]
+[node name="area51_console" parent="." index="0" unique_id=1760306700]
 surface_material_override/1 = ExtResource("2_wkd13")
 surface_material_override/2 = ExtResource("4_xfsgf")
