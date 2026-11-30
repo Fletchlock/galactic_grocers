@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://b7ori1kmas8b0"]
 
 [ext_resource type="ArrayMesh" uid="uid://bcgndeubx0xwm" path="res://assets/models/characters/scientist/npc_scientist_scientist.res" id="1_a6qmr"]
+[ext_resource type="Script" uid="uid://f5v3t6em53wg" path="res://scripts/npc/npc_scientist.gd" id="1_e7b7x"]
 [ext_resource type="ArrayMesh" uid="uid://bm3ll7gcak5ux" path="res://assets/models/characters/scientist/npc_scientist_hair_chromedome.res" id="2_e7b7x"]
 [ext_resource type="ArrayMesh" uid="uid://d25kh360g1tjb" path="res://assets/models/characters/scientist/npc_scientist_labcoat.res" id="3_g51n7"]
 [ext_resource type="ArrayMesh" uid="uid://bxpb83bf1fjai" path="res://assets/models/characters/scientist/npc_scientist_glasses.res" id="4_4aq4r"]
@@ -91,9 +92,10 @@ properties/6/replication_mode = 1
 [sub_resource type="SphereShape3D" id="SphereShape3D_mmktf"]
 radius = 0.5971316
 
-[node name="Shopper AI" type="CharacterBody3D" unique_id=810827079]
+[node name="NPC Scientist" type="CharacterBody3D" unique_id=810827079]
 collision_layer = 8
 collision_mask = 9
+script = ExtResource("1_e7b7x")
 
 [node name="NavigationAgent3D" type="NavigationAgent3D" parent="." unique_id=131252810]
 path_desired_distance = 0.5
