@@ -1,0 +1,109 @@
+[gd_scene format=3 uid="uid://depdt3xlicb7q"]
+
+[ext_resource type="Script" uid="uid://clrrxsl3lmr2b" path="res://scripts/carts/restock_cart.gd" id="1_6gjqd"]
+[ext_resource type="ArrayMesh" uid="uid://1l8u1hsjpap" path="res://assets/models/carts/stock_cart_stock_cart.res" id="2_11mcm"]
+[ext_resource type="PackedScene" uid="uid://bxjmqjgdxccmu" path="res://scenes/objects/restock_box_slot.tscn" id="3_11mcm"]
+
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_i4yyv"]
+friction = 0.15
+bounce = 0.15
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_6aigx"]
+size = Vector3(0.6483154, 0.023406982, 1.248291)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_6gjqd"]
+size = Vector3(0.6483154, 0.91869736, 0.17675781)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_15jub"]
+size = Vector3(0.5790224, 1.0184852, 0.10198325)
+
+[sub_resource type="SceneReplicationConfig" id="SceneReplicationConfig_2ap80"]
+properties/0/path = NodePath(".:position")
+properties/0/spawn = true
+properties/0/replication_mode = 1
+properties/1/path = NodePath(".:rotation")
+properties/1/spawn = true
+properties/1/replication_mode = 1
+properties/2/path = NodePath(".:is_being_pushed")
+properties/2/spawn = true
+properties/2/replication_mode = 1
+properties/3/path = NodePath(".:linear_velocity")
+properties/3/spawn = true
+properties/3/replication_mode = 1
+properties/4/path = NodePath(".:angular_velocity")
+properties/4/spawn = true
+properties/4/replication_mode = 1
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_6aigx"]
+radius = 0.038085938
+height = 0.7480469
+
+[node name="RestockCart" type="RigidBody3D" unique_id=1722978453]
+collision_layer = 2
+collision_mask = 3
+mass = 3.0
+physics_material_override = SubResource("PhysicsMaterial_i4yyv")
+center_of_mass_mode = 1
+linear_damp = 0.6
+angular_damp = 0.58
+script = ExtResource("1_6gjqd")
+
+[node name="CartMesh" type="MeshInstance3D" parent="." unique_id=427118471]
+mesh = ExtResource("2_11mcm")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=425638029]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.1035156e-05, 0.09971619, -0.5892334)
+shape = SubResource("BoxShape3D_6aigx")
+
+[node name="CollisionShape3D4" type="CollisionShape3D" parent="." unique_id=590458866]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.1035156e-05, 0.5583668, -0.01928711)
+shape = SubResource("BoxShape3D_6gjqd")
+
+[node name="HandlePoint" type="Marker3D" parent="." unique_id=1447353661]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.0448142, 0.0410389)
+
+[node name="InteractionArea" type="Area3D" parent="." unique_id=1100853670 groups=["interactable_items"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.0442417, 0.04431644)
+collision_layer = 256
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="InteractionArea" unique_id=803431923]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.010335088, -0.16958159, -0.007575497)
+shape = SubResource("BoxShape3D_15jub")
+
+[node name="MultiplayerSynchronizer" type="MultiplayerSynchronizer" parent="." unique_id=582863137]
+replication_config = SubResource("SceneReplicationConfig_2ap80")
+
+[node name="LeftHandTarget" type="Node3D" parent="." unique_id=449325245]
+transform = Transform3D(-0.3078411, -0.02693258, -0.9510563, 0.9474375, 0.08289009, -0.30901694, 0.08715579, -0.99619466, -4.157199e-08, -0.25, 1.02, 0.17)
+
+[node name="RightHandTarget" type="Node3D" parent="." unique_id=1096158907]
+transform = Transform3D(-0.373181, -0.03264908, 0.9271836, -0.9236556, -0.08080945, -0.37460637, 0.08715578, -0.9961946, 4.0528487e-08, 0.25, 1.02, 0.17)
+
+[node name="CollisionShape3D2" type="CollisionShape3D" parent="." unique_id=96710179]
+transform = Transform3D(-4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, 0, 1, 0, 0.03910306, -1.1047475)
+shape = SubResource("CapsuleShape3D_6aigx")
+
+[node name="CollisionShape3D3" type="CollisionShape3D" parent="." unique_id=1735642137]
+transform = Transform3D(-4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, 0, 1, 0.0087890625, 0.03910306, 0.0074014366)
+shape = SubResource("CapsuleShape3D_6aigx")
+
+[node name="BoxSlots" type="Node3D" parent="." unique_id=578181705]
+
+[node name="Slot01" parent="BoxSlots" unique_id=89360756 instance=ExtResource("3_11mcm")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.111, -0.375)
+
+[node name="Slot02" parent="BoxSlots" unique_id=1035623757 instance=ExtResource("3_11mcm")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.11141967, -0.8854377)
+
+[node name="Slot03" parent="BoxSlots" unique_id=209323994 instance=ExtResource("3_11mcm")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.611, -0.375)
+
+[node name="Slot04" parent="BoxSlots" unique_id=216027852 instance=ExtResource("3_11mcm")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.611, -0.885)
+
+[node name="Slot05" parent="BoxSlots" unique_id=1297973536 instance=ExtResource("3_11mcm")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.111, -0.375)
+
+[node name="Slot06" parent="BoxSlots" unique_id=150794378 instance=ExtResource("3_11mcm")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.111, -0.885)
