@@ -8,6 +8,9 @@ signal stock_order_result(success: bool, message: String)
 # Product resource path -> quantity requested.
 var pending_orders: Dictionary = {}
 
+# Starter stock awaiting available cargo space.
+var waiting_starter_stock: Dictionary = {}
+
 # Preserves the order in which products were added.
 var pending_order_paths: Array[String] = []
 
@@ -32,16 +35,7 @@ const MORNING_DELIVERY_END: int = 9
 const RESTOCK_BOX_SCENE: PackedScene = preload(
 	"res://scenes/items/restock_box.tscn"
 )
-const DELIVERY_START_HOUR: int = 10
 const DELIVERY_BOX_CAPACITY: int = 400
-const DELIVERY_SPAWN_POINT_PATH: NodePath = NodePath(
-	"/root/Main/ThirdPersonLevel/Deliveries/DeliverySpawnPoint"
-)
-
-@export_group("Delivery Stacking")
-@export_range(1, 20, 1) var delivery_stack_height: int = 4
-@export var delivery_horizontal_spacing: float = 0.12
-@export var delivery_vertical_spacing: float = 0.25
 
 
 func _ready() -> void:
@@ -142,6 +136,12 @@ func get_pending_quantity(product_path: String) -> int:
 	return int(pending_orders.get(product_path, 0))
 
 
+func _get_deliveries() -> Node3D:
+	return get_tree().root.get_node_or_null(
+		"Main/Game/ThirdPersonLevel/Deliveries"
+	) as Node3D
+
+
 func get_pending_order_cost() -> float:
 	var total_cost: float = 0.0
 
@@ -225,9 +225,6 @@ func _on_clock_updated(
 	if not DayManager.clock_running:
 		return
 
-	if placed_orders.is_empty():
-		return
-
 	var current_time: int = (
 		day * 1440
 		+ hour * 60
@@ -235,12 +232,9 @@ func _on_clock_updated(
 	)
 
 	var orders_changed: bool = false
+	var index: int = 0
 
-	for index: int in range(
-		placed_orders.size() - 1,
-		-1,
-		-1
-	):
+	while index < placed_orders.size():
 		var order: Dictionary = placed_orders[index]
 
 		var delivery_time: int = (
@@ -250,11 +244,14 @@ func _on_clock_updated(
 		)
 
 		if current_time < delivery_time:
+			index += 1
 			continue
 
-		var delivered: bool = _spawn_delivery(order)
+		var previous_remaining: Dictionary = (
+			order["remaining_products"].duplicate(true)
+		)
 
-		orders_changed = true
+		var delivered: bool = _spawn_delivery(order)
 
 		if delivered:
 			print(
@@ -263,9 +260,18 @@ func _on_clock_updated(
 			)
 
 			placed_orders.remove_at(index)
+			orders_changed = true
+			continue
+
+		if previous_remaining != order["remaining_products"]:
+			orders_changed = true
+
+		index += 1
 
 	if orders_changed:
 		_sync_placed_orders.rpc(placed_orders)
+
+	_process_waiting_starter_stock()
 
 
 func place_pending_order() -> bool:
@@ -557,32 +563,30 @@ func _request_stock_order_state() -> void:
 
 
 func _spawn_delivery(order: Dictionary) -> bool:
-	var level: Node = get_tree().root.get_node_or_null(
-		"Main/Game/ThirdPersonLevel"
-	)
-
-	if level == null:
+	if not multiplayer.is_server():
 		return false
 
-	var deliveries: Node3D = level.get_node_or_null(
-		"Deliveries"
-	) as Node3D
+	var deliveries: Node3D = _get_deliveries()
 
 	if deliveries == null:
 		return false
 
-	var spawn_point: Marker3D = deliveries.get_node_or_null(
-		"DeliverySpawnPoint"
-	) as Marker3D
+	var cargo_area: DeliveryCargoArea = (
+		deliveries.get_node_or_null("DeliveryCargoArea")
+		as DeliveryCargoArea
+	)
 
-	var spawner: MultiplayerSpawner = deliveries.get_node_or_null(
-		"MultiplayerSpawner"
-	) as MultiplayerSpawner
+	var spawner: MultiplayerSpawner = (
+		deliveries.get_node_or_null("MultiplayerSpawner")
+		as MultiplayerSpawner
+	)
 
-	if spawn_point == null or spawner == null:
+	if cargo_area == null or spawner == null:
 		return false
 
-	var remaining_products: Dictionary = order["remaining_products"]
+	var remaining_products: Dictionary = (
+		order["remaining_products"]
+	)
 
 	for product_path: String in remaining_products.keys():
 		var remaining_quantity: int = int(
@@ -595,21 +599,13 @@ func _spawn_delivery(order: Dictionary) -> bool:
 				DELIVERY_BOX_CAPACITY
 			)
 
-			var box_transform: Transform3D = (
-				_get_free_delivery_transform(
-					deliveries,
-					spawn_point
-				)
-			)
-
-			var spawned_box: Node = spawner.spawn({
-				"product_path": product_path,
-				"quantity": box_quantity,
-				"position": box_transform.origin,
-				"rotation": box_transform.basis.get_euler()
-			})
-
-			if spawned_box == null:
+			if not _spawn_box_in_cargo(
+				deliveries,
+				cargo_area,
+				spawner,
+				product_path,
+				box_quantity
+			):
 				return false
 
 			remaining_quantity -= box_quantity
@@ -623,63 +619,40 @@ func _spawn_delivery(order: Dictionary) -> bool:
 	return remaining_products.is_empty()
 
 
-func _get_free_delivery_transform(
+func _spawn_box_in_cargo(
 	deliveries: Node3D,
-	spawn_point: Marker3D
-) -> Transform3D:
-	var box_index: int = 0
+	cargo_area: DeliveryCargoArea,
+	spawner: MultiplayerSpawner,
+	product_path: String,
+	quantity: int
+) -> bool:
+	if not multiplayer.is_server():
+		return false
 
-	var box_width: float = 0.5
-	var box_height: float = 0.5
+	var slot_index: int = cargo_area.get_free_slot_index(
+		deliveries
+	)
 
-	while true:
-		var stack_column: int = floori(
-			float(box_index) / float(delivery_stack_height)
-		)
+	if slot_index < 0:
+		return false
 
-		var stack_row: int = box_index % delivery_stack_height
+	var global_box_transform: Transform3D = (
+		cargo_area.get_slot_transform(slot_index)
+	)
 
-		var local_offset: Vector3 = Vector3(
-			float(stack_column) * (
-				box_width + delivery_horizontal_spacing
-			),
-			float(stack_row) * (
-				box_height + delivery_vertical_spacing
-			),
-			0.0
-		)
+	var local_box_transform: Transform3D = (
+		deliveries.global_transform.affine_inverse()
+		* global_box_transform
+	)
 
-		var box_transform: Transform3D = (
-			spawn_point.global_transform
-			* Transform3D(Basis.IDENTITY, local_offset)
-		)
+	var spawned_box: Node = spawner.spawn({
+		"product_path": product_path,
+		"quantity": quantity,
+		"position": local_box_transform.origin,
+		"rotation": local_box_transform.basis.get_euler()
+	})
 
-		var occupied: bool = false
-
-		for child: Node in deliveries.get_children():
-			if not child is RestockBox:
-				continue
-
-			var box: RestockBox = child as RestockBox
-
-			if box.is_queued_for_deletion():
-				continue
-
-			if box.global_position.distance_to(
-				box_transform.origin
-			) < 0.1:
-				occupied = true
-				break
-
-		if not occupied:
-			return (
-				deliveries.global_transform.affine_inverse()
-				* box_transform
-			)
-
-		box_index += 1
-
-	return Transform3D.IDENTITY
+	return spawned_box != null
 
 
 func _create_delivery_box(data: Variant) -> Node:
@@ -794,14 +767,19 @@ func get_save_data() -> Dictionary:
 		"pending_orders": pending_orders.duplicate(true),
 		"pending_order_paths": pending_order_paths.duplicate(),
 		"placed_orders": placed_orders.duplicate(true),
-		"next_order_id": next_order_id
+		"next_order_id": next_order_id,
+		"waiting_starter_stock": waiting_starter_stock.duplicate(true)
 	}
 
 
 func load_save_data(data: Dictionary) -> void:
 	if not multiplayer.is_server():
 		return
-
+		
+	waiting_starter_stock = (
+		data.get("waiting_starter_stock", {}) as Dictionary
+	).duplicate(true)
+	
 	pending_orders = (
 		data.get("pending_orders", {}) as Dictionary
 	).duplicate(true)
@@ -868,6 +846,7 @@ func reset_stock_orders() -> void:
 	pending_orders.clear()
 	pending_order_paths.clear()
 	placed_orders.clear()
+	waiting_starter_stock.clear()
 
 	next_order_id = 1
 
@@ -891,44 +870,70 @@ func spawn_unlock_starter_stock(product_path: String) -> void:
 	if product == null:
 		return
 
-	var level: Node = get_tree().root.get_node_or_null(
-		"Main/Game/ThirdPersonLevel"
+	waiting_starter_stock[product_path] = (
+		int(waiting_starter_stock.get(product_path, 0))
+		+ 10
 	)
 
-	if level == null:
-		push_warning("Starter stock: Level not found.")
+	_process_waiting_starter_stock()
+
+
+func _process_waiting_starter_stock() -> void:
+	if not multiplayer.is_server():
 		return
 
-	var deliveries: Node3D = level.get_node_or_null(
-		"Deliveries"
-	) as Node3D
+	if waiting_starter_stock.is_empty():
+		return
+
+	var deliveries: Node3D = _get_deliveries()
 
 	if deliveries == null:
 		return
 
-	var spawn_point: Marker3D = deliveries.get_node_or_null(
-		"DeliverySpawnPoint"
-	) as Marker3D
-
-	var spawner: MultiplayerSpawner = deliveries.get_node_or_null(
-		"MultiplayerSpawner"
-	) as MultiplayerSpawner
-
-	if spawn_point == null or spawner == null:
-		return
-
-	var local_transform: Transform3D = (
-		_get_free_delivery_transform(
-			deliveries,
-			spawn_point
-		)
+	var cargo_area: DeliveryCargoArea = (
+		deliveries.get_node_or_null("DeliveryCargoArea")
+		as DeliveryCargoArea
 	)
 
-	spawner.spawn({
-		"product_path": product_path,
-		"quantity": 10,
-		"position": local_transform.origin,
-		"rotation": local_transform.basis.get_euler()
-	})
+	var spawner: MultiplayerSpawner = (
+		deliveries.get_node_or_null("MultiplayerSpawner")
+		as MultiplayerSpawner
+	)
 
-	print("STARTER STOCK SPAWNED: ", product.display_name, " x10")
+	if cargo_area == null or spawner == null:
+		return
+
+	for product_path: String in waiting_starter_stock.keys():
+		var remaining_quantity: int = int(
+			waiting_starter_stock[product_path]
+		)
+
+		while remaining_quantity > 0:
+			var box_quantity: int = mini(
+				remaining_quantity,
+				10
+			)
+
+			if not _spawn_box_in_cargo(
+				deliveries,
+				cargo_area,
+				spawner,
+				product_path,
+				box_quantity
+			):
+				return
+
+			remaining_quantity -= box_quantity
+
+			waiting_starter_stock[product_path] = (
+				remaining_quantity
+			)
+
+			print(
+				"STARTER STOCK DELIVERED: ",
+				product_path,
+				" x",
+				box_quantity
+			)
+
+		waiting_starter_stock.erase(product_path)
