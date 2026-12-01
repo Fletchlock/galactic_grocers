@@ -2019,8 +2019,11 @@ func _server_pickup_restock_box(
 	)
 
 
-@rpc("authority", "call_remote", "reliable")
+@rpc("any_peer", "call_remote", "reliable")
 func remove_placed_restock_box(box_path: NodePath) -> void:
+	if not _is_server_rpc():
+		return
+
 	var box: RestockBox = get_node_or_null(box_path) as RestockBox
 
 	if box != null:
