@@ -98,6 +98,15 @@ func _on_clock_updated(
 	if current_window != _last_ordering_window:
 		_last_ordering_window = current_window
 		_update_pending_summary()
+	
+	for order: Dictionary in StockOrderManager.placed_orders:
+		if (
+			int(order["delivery_day"]) == _day
+			and int(order["delivery_hour"]) == _hour
+			and int(order["delivery_minute"]) == _minute
+		):
+			_refresh_display()
+			break
 
 
 func _on_stock_order_result(
@@ -222,9 +231,16 @@ func _build_placed_orders_display() -> void:
 			Color(0.9, 0.9, 0.9)
 		)
 
-		var products: Dictionary = order["products"]
+		var products: Dictionary = order["remaining_products"]
 
 		_add_product_grid(products)
+
+		if products != order["products"]:
+			var delivery_status: Label = _add_detail_label(
+				"PARTIALLY DELIVERED - STOCK REMAINING"
+			)
+
+			delivery_status.modulate = Color(1.0, 0.8, 0.4)
 
 		var placed_time: String = _format_time(
 			int(order["placed_hour"]),
@@ -249,6 +265,25 @@ func _build_placed_orders_display() -> void:
 		var detail_label: Label = _add_detail_label(details)
 
 		detail_label.modulate = Color(0.65, 1.0, 0.75)
+		
+		var current_time: int = (
+			DayManager.current_day * 1440
+			+ DayManager.current_hour * 60
+			+ DayManager.current_minute
+		)
+
+		var scheduled_time: int = (
+			int(order["delivery_day"]) * 1440
+			+ int(order["delivery_hour"]) * 60
+			+ int(order["delivery_minute"])
+		)
+
+		if current_time >= scheduled_time:
+			var waiting_label: Label = _add_detail_label(
+				"DELIVERY PENDING - CHECK CARGO AREA"
+			)
+
+			waiting_label.modulate = Color(1.0, 0.8, 0.4)
 
 		if index < orders.size() - 1:
 			order_content.add_child(HSeparator.new())
