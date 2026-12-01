@@ -152,7 +152,7 @@ func _show_scanner_prompt(
 
 
 				if missing >= scanner.MIN_ORDER_QUANTITY:
-					prompt_text = "[E] Place Order %d %s (Scroll +/-)" % [
+					prompt_text = "Place Order %d %s (Scroll +/-)" % [
 						missing,
 						product_data.display_name
 					]

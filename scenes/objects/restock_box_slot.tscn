@@ -1,0 +1,24 @@
+[gd_scene format=3 uid="uid://bxjmqjgdxccmu"]
+
+[ext_resource type="Script" uid="uid://drvxnaf8s5keb" path="res://scripts/objects/restock_box_slot.gd" id="1_dkixg"]
+[ext_resource type="Material" uid="uid://nkex32kwnc0n" path="res://assets/materials/outline_alpha.tres" id="2_8mlhh"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_6aigx"]
+size = Vector3(0.6, 0.5, 0.5)
+
+[node name="RestockBoxSlot" type="Node3D" unique_id=89360756]
+script = ExtResource("1_dkixg")
+outline_material = ExtResource("2_8mlhh")
+
+[node name="BoxPosition" type="Marker3D" parent="." unique_id=419914318]
+
+[node name="Area3D" type="Area3D" parent="." unique_id=2116735141]
+collision_layer = 256
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Area3D" unique_id=1805086394]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 0)
+shape = SubResource("BoxShape3D_6aigx")
+
+[node name="MeshOutline" type="Node3D" parent="Area3D" unique_id=64593338]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.06, 0)

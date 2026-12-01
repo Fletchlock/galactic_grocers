@@ -655,6 +655,63 @@ func _spawn_box_in_cargo(
 	return spawned_box != null
 
 
+func spawn_box_in_slot(
+	product_path: String,
+	quantity: int,
+	slot: RestockBoxSlot
+) -> bool:
+	if not multiplayer.is_server():
+		return false
+
+	if not is_instance_valid(slot):
+		return false
+
+	if not slot.is_node_ready():
+		return false
+
+	if slot.is_occupied():
+		return false
+
+	if quantity <= 0 or quantity > DELIVERY_BOX_CAPACITY:
+		return false
+
+	if not ResourceLoader.exists(product_path):
+		return false
+
+	var product: ProductData = load(product_path) as ProductData
+
+	if product == null:
+		return false
+
+	var deliveries: Node3D = _get_deliveries()
+
+	if deliveries == null:
+		return false
+
+	var spawner: MultiplayerSpawner = (
+		deliveries.get_node_or_null("MultiplayerSpawner")
+		as MultiplayerSpawner
+	)
+
+	if spawner == null:
+		return false
+
+	var local_box_transform: Transform3D = (
+		deliveries.global_transform.affine_inverse()
+		* slot.box_position.global_transform
+	)
+
+	var spawned_box: Node = spawner.spawn({
+		"product_path": product_path,
+		"quantity": quantity,
+		"position": local_box_transform.origin,
+		"rotation": local_box_transform.basis.get_euler(),
+		"storage_slot_path": str(slot.get_path())
+	})
+
+	return spawned_box != null
+
+
 func _create_delivery_box(data: Variant) -> Node:
 	var product_path: String = str(data["product_path"])
 	var quantity: int = int(data["quantity"])
@@ -665,12 +722,18 @@ func _create_delivery_box(data: Variant) -> Node:
 	if product == null:
 		return null
 
-	var box: RestockBox = RESTOCK_BOX_SCENE.instantiate() as RestockBox
+	var box: RestockBox = (
+		RESTOCK_BOX_SCENE.instantiate() as RestockBox
+	)
 
 	box.product_data = product
 	box.quantity = quantity
 	box.position = position
 	box.rotation = data["rotation"]
+
+	box.storage_slot_path = NodePath(
+		str(data.get("storage_slot_path", ""))
+	)
 
 	return box
 
@@ -697,24 +760,16 @@ func restore_saved_boxes() -> void:
 	if StoreManager.restock_boxes.is_empty():
 		return
 
-	var level: Node = get_tree().root.get_node_or_null(
-		"Main/Game/ThirdPersonLevel"
-	)
-
-	if level == null:
-		push_warning("Cannot restore restock boxes: store level not found.")
-		return
-
-	var deliveries: Node3D = level.get_node_or_null(
-		"Deliveries"
-	) as Node3D
+	var deliveries: Node3D = _get_deliveries()
 
 	if deliveries == null:
+		push_warning("Cannot restore restock boxes: Deliveries not found.")
 		return
 
-	var spawner: MultiplayerSpawner = deliveries.get_node_or_null(
-		"MultiplayerSpawner"
-	) as MultiplayerSpawner
+	var spawner: MultiplayerSpawner = (
+		deliveries.get_node_or_null("MultiplayerSpawner")
+		as MultiplayerSpawner
+	)
 
 	if spawner == null:
 		return
@@ -722,6 +777,35 @@ func restore_saved_boxes() -> void:
 	var restored_count: int = 0
 
 	for box_data: Dictionary in StoreManager.restock_boxes:
+		var product_path: String = str(box_data["product_path"])
+		var quantity: int = int(box_data["quantity"])
+
+		var slot_path: NodePath = NodePath(
+			str(box_data.get("storage_slot_path", ""))
+		)
+
+		# Restore boxes to their assigned slots first.
+		if not slot_path.is_empty():
+			var slot: RestockBoxSlot = (
+				get_node_or_null(slot_path) as RestockBoxSlot
+			)
+
+			if slot != null:
+				if spawn_box_in_slot(
+					product_path,
+					quantity,
+					slot
+				):
+					restored_count += 1
+					continue
+
+			push_warning(
+				"Unable to restore assigned storage slot: %s"
+				% str(slot_path)
+			)
+
+		# Ordinary delivery boxes, or boxes whose original
+		# storage slots no longer exist.
 		var position_data: Array = box_data["position"]
 		var rotation_data: Array = box_data["rotation"]
 
@@ -737,10 +821,8 @@ func restore_saved_boxes() -> void:
 			float(rotation_data[2])
 		)
 
-		var global_basis: Basis = Basis.from_euler(global_rotation)
-
 		var global_box_transform: Transform3D = Transform3D(
-			global_basis,
+			Basis.from_euler(global_rotation),
 			global_position
 		)
 
@@ -749,14 +831,15 @@ func restore_saved_boxes() -> void:
 			* global_box_transform
 		)
 
-		spawner.spawn({
-			"product_path": str(box_data["product_path"]),
-			"quantity": int(box_data["quantity"]),
+		var spawned_box: Node = spawner.spawn({
+			"product_path": product_path,
+			"quantity": quantity,
 			"position": local_box_transform.origin,
 			"rotation": local_box_transform.basis.get_euler()
 		})
 
-		restored_count += 1
+		if spawned_box != null:
+			restored_count += 1
 
 	print("RESTOCK BOXES RESTORED: ", restored_count)
 

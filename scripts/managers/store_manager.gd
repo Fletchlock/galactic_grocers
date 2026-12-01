@@ -154,6 +154,9 @@ func capture_restock_boxes() -> void:
 			continue
 
 		var box: RestockBox = node as RestockBox
+		
+		if box.is_queued_for_deletion():
+			continue
 
 		if not is_instance_valid(box.product_data):
 			continue
@@ -170,6 +173,7 @@ func capture_restock_boxes() -> void:
 		restock_boxes.append({
 			"product_path": product_path,
 			"quantity": box.quantity,
+			"storage_slot_path": str(box.storage_slot_path),
 			"position": [
 				box.global_position.x,
 				box.global_position.y,

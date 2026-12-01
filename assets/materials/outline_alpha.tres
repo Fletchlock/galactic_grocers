@@ -1,0 +1,15 @@
+[gd_resource type="StandardMaterial3D" format=3 uid="uid://nkex32kwnc0n"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_fumkw"]
+cull_mode = 1
+shading_mode = 0
+albedo_color = Color(0, 0, 0, 1)
+grow = true
+grow_amount = 0.005
+
+[resource]
+next_pass = SubResource("StandardMaterial3D_fumkw")
+transparency = 1
+cull_mode = 1
+shading_mode = 0
+albedo_color = Color(0.2784314, 0.8509804, 0.9607843, 0.47058824)

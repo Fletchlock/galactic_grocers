@@ -9,6 +9,9 @@ class_name RestockBox
 @export var product_data: ProductData
 @export_range(1, 400, 1) var quantity: int = 10
 
+# Empty for ordinary delivery boxes.
+var storage_slot_path: NodePath = NodePath("")
+
 @onready var box_mesh: MeshInstance3D = $BoxMesh
 @onready var mesh_outline: Node3D = $Area3D/MeshOutline
 
@@ -28,6 +31,8 @@ func _ready() -> void:
 	# Only register actual world boxes.
 	if get_parent() != null and get_parent().name == "Deliveries":
 		add_to_group("restock_boxes")
+
+		_register_storage_slot()
 
 
 func _create_outline() -> void:
@@ -68,7 +73,39 @@ func _update_label() -> void:
 	quantity_label.text = "QTY: %d" % quantity
 
 
-func get_interaction_prompt_for_player(player: CharacterBody3D) -> String:
+func _register_storage_slot() -> void:
+	if storage_slot_path.is_empty():
+		return
+
+	var slot: Node = get_node_or_null(storage_slot_path)
+
+	if slot == null:
+		push_warning("Restock box: storage slot not found.")
+		return
+
+	if not slot.is_node_ready():
+		_register_storage_slot.call_deferred()
+		return
+
+	if not slot.has_method("register_box"):
+		return
+
+	if not slot.register_box(self):
+		push_warning("Restock box: unable to register storage slot.")
+
+
+func get_interaction_prompt_for_player(
+	player: CharacterBody3D
+) -> String:
+	if not is_instance_valid(player):
+		return ""
+
+	if player.get("held_restock_box") != null:
+		if not storage_slot_path.is_empty():
+			return "Slot Occupied"
+
+		return ""
+
 	if player.has_method("is_holding_equipment"):
 		if player.is_holding_equipment():
 			return ""
@@ -77,7 +114,7 @@ func get_interaction_prompt_for_player(player: CharacterBody3D) -> String:
 
 
 func get_interaction_prompt_position(_collision_shape: CollisionShape3D) -> Vector3:
-	return global_position + Vector3.UP * 0.35
+	return global_position + Vector3.UP * 0.25
 
 
 func request_interact(player: CharacterBody3D) -> void:
