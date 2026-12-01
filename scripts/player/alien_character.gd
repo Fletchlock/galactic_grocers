@@ -1975,7 +1975,13 @@ func _server_pickup_restock_box(
 	if box == null:
 		push_warning("Restock pickup: box not found: %s" % box_path)
 		return
+	
+	if box.is_queued_for_deletion():
+		return
 
+	if box.quantity <= 0:
+		return
+	
 	if box.product_data == null:
 		return
 
@@ -2044,7 +2050,6 @@ func receive_restock_box(
 	_receive_restock_box(product_path, box_quantity)
 
 
-
 func _receive_restock_box(
 	product_path: String,
 	box_quantity: int
@@ -2071,6 +2076,124 @@ func _receive_restock_box(
 	network_holding_restock_box = true
 	network_restock_box_product_path = product_path
 	network_restock_box_quantity = box_quantity
+
+
+func request_store_restock_box(
+	slot: RestockBoxSlot
+) -> void:
+	if not is_multiplayer_authority():
+		return
+
+	if not is_instance_valid(slot):
+		return
+
+	if held_restock_box == null:
+		return
+
+	var slot_path: NodePath = slot.get_path()
+
+	if multiplayer.is_server():
+		_server_store_restock_box(
+			slot_path,
+			get_multiplayer_authority()
+		)
+	else:
+		request_store_restock_box_rpc.rpc_id(
+			1,
+			slot_path
+		)
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func request_store_restock_box_rpc(
+	slot_path: NodePath
+) -> void:
+	var requesting_peer_id: int = (
+		multiplayer.get_remote_sender_id()
+	)
+
+	if not _is_valid_server_request(requesting_peer_id):
+		return
+
+	_server_store_restock_box(
+		slot_path,
+		requesting_peer_id
+	)
+
+
+func _server_store_restock_box(
+	slot_path: NodePath,
+	requesting_peer_id: int
+) -> void:
+	if not _is_valid_server_request(requesting_peer_id):
+		return
+
+	if DayManager.is_player_punched_out(requesting_peer_id):
+		return
+
+	if server_restock_product_path.is_empty():
+		return
+
+	if server_restock_quantity <= 0:
+		return
+
+	var slot: RestockBoxSlot = (
+		get_node_or_null(slot_path) as RestockBoxSlot
+	)
+
+	if slot == null:
+		return
+
+	if not slot.is_node_ready():
+		return
+
+	if slot.is_occupied():
+		return
+
+	var slot_collision_shape: CollisionShape3D = slot.interaction_shape
+	var slot_box_shape: BoxShape3D = slot_collision_shape.shape as BoxShape3D
+
+	if slot_box_shape == null:
+		return
+
+	var raycast_origin: Vector3 = interact_raycast_3d.global_position
+
+	var slot_local_origin: Vector3 = (
+		slot_collision_shape.to_local(raycast_origin)
+	)
+
+	var slot_half_size: Vector3 = slot_box_shape.size * 0.5
+
+	var slot_closest_point: Vector3 = slot_local_origin.clamp(
+		-slot_half_size,
+		slot_half_size
+	)
+
+	var slot_distance: float = raycast_origin.distance_to(
+		slot_collision_shape.to_global(slot_closest_point)
+	)
+
+	if slot_distance > slot.interaction_distance:
+		return
+
+	var success: bool = slot.server_store_box(
+		server_restock_product_path,
+		server_restock_quantity
+	)
+
+	if not success:
+		return
+
+	# Clear the carried box only after successful placement.
+	server_restock_product_path = ""
+	server_restock_quantity = 0
+
+	if requesting_peer_id == multiplayer.get_unique_id():
+		_clear_held_restock_box()
+	else:
+		clear_held_restock_box.rpc_id(
+			requesting_peer_id
+		)
 
 
 # ============================================================

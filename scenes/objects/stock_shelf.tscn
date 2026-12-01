@@ -1,6 +1,7 @@
-[gd_scene format=3 uid="uid://wux8apii0p47"]
+[gd_scene format=3 uid="uid://cs2w7ychgtfqx"]
 
 [ext_resource type="ArrayMesh" uid="uid://wexrv0g0nqse" path="res://assets/models/shelves/Stock_Delivery_Shelf_Cube_022.res" id="1_583tr"]
+[ext_resource type="PackedScene" uid="uid://bxjmqjgdxccmu" path="res://scenes/objects/restock_box_slot.tscn" id="2_23uro"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_6aigx"]
 size = Vector3(4.1845703, 2.440216, 0.7727051)
@@ -10,10 +11,82 @@ size = Vector3(4.1845703, 2.440216, 0.7727051)
 [node name="ShelfMesh" type="MeshInstance3D" parent="." unique_id=309403378]
 mesh = ExtResource("1_583tr")
 
-[node name="Area3D" type="Area3D" parent="." unique_id=85800768]
+[node name="StaticBody3D" type="StaticBody3D" parent="." unique_id=1347208280]
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Area3D" unique_id=940570125]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="StaticBody3D" unique_id=940570125]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.099121, 1.3192902, 0.0040283203)
 shape = SubResource("BoxShape3D_6aigx")
 
 [node name="BoxSlots" type="Node3D" parent="." unique_id=1899113964]
+
+[node name="Slot01" parent="BoxSlots" unique_id=89360756 instance=ExtResource("2_23uro")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.45, 0.2, 0)
+
+[node name="Slot02" parent="BoxSlots" unique_id=1204307819 instance=ExtResource("2_23uro")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.11, 0.2, 0)
+
+[node name="Slot03" parent="BoxSlots" unique_id=875452377 instance=ExtResource("2_23uro")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.77, 0.2, 0)
+
+[node name="Slot04" parent="BoxSlots" unique_id=280565620 instance=ExtResource("2_23uro")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.4295177, 0.2, 0)
+
+[node name="Slot05" parent="BoxSlots" unique_id=918554974 instance=ExtResource("2_23uro")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.09, 0.2, 0)
+
+[node name="Slot06" parent="BoxSlots" unique_id=868191025 instance=ExtResource("2_23uro")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.75, 0.2, 0)
+
+[node name="Slot07" parent="BoxSlots" unique_id=145328853 instance=ExtResource("2_23uro")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.45, 0.95027006, 0)
+
+[node name="Slot08" parent="BoxSlots" unique_id=571506564 instance=ExtResource("2_23uro")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.11, 0.95027006, 0)
+
+[node name="Slot09" parent="BoxSlots" unique_id=448961651 instance=ExtResource("2_23uro")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.77, 0.95027006, 0)
+
+[node name="Slot10" parent="BoxSlots" unique_id=1159649065 instance=ExtResource("2_23uro")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.4295177, 0.95027006, 0)
+
+[node name="Slot11" parent="BoxSlots" unique_id=34458773 instance=ExtResource("2_23uro")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.09, 0.95027006, 0)
+
+[node name="Slot12" parent="BoxSlots" unique_id=463426551 instance=ExtResource("2_23uro")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.75, 0.95027006, 0)
+
+[node name="Slot13" parent="BoxSlots" unique_id=1414624661 instance=ExtResource("2_23uro")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.45, 1.700147, 0)
+
+[node name="Slot14" parent="BoxSlots" unique_id=921808430 instance=ExtResource("2_23uro")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.11, 1.700147, 0)
+
+[node name="Slot15" parent="BoxSlots" unique_id=1929044473 instance=ExtResource("2_23uro")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.77, 1.700147, 0)
+
+[node name="Slot16" parent="BoxSlots" unique_id=863092065 instance=ExtResource("2_23uro")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.4295177, 1.700147, 0)
+
+[node name="Slot17" parent="BoxSlots" unique_id=833818421 instance=ExtResource("2_23uro")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.09, 1.700147, 0)
+
+[node name="Slot18" parent="BoxSlots" unique_id=822039496 instance=ExtResource("2_23uro")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.75, 1.700147, 0)
+
+[node name="Slot19" parent="BoxSlots" unique_id=1063016623 instance=ExtResource("2_23uro")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.45, 2.4501407, 0)
+
+[node name="Slot20" parent="BoxSlots" unique_id=157456629 instance=ExtResource("2_23uro")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.11, 2.4501407, 0)
+
+[node name="Slot21" parent="BoxSlots" unique_id=1606741692 instance=ExtResource("2_23uro")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.77, 2.4501407, 0)
+
+[node name="Slot22" parent="BoxSlots" unique_id=713917874 instance=ExtResource("2_23uro")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.4295177, 2.4501407, 0)
+
+[node name="Slot23" parent="BoxSlots" unique_id=1160350014 instance=ExtResource("2_23uro")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.09, 2.4501407, 0)
+
+[node name="Slot24" parent="BoxSlots" unique_id=933061864 instance=ExtResource("2_23uro")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.75, 2.4501407, 0)

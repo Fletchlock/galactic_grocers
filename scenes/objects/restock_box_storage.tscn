@@ -1,0 +1,21 @@
+[gd_scene format=3 uid="uid://wux8apii0p47"]
+
+[ext_resource type="ArrayMesh" uid="uid://wexrv0g0nqse" path="res://assets/models/shelves/Stock_Delivery_Shelf_Cube_022.res" id="1_hyig5"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_6aigx"]
+size = Vector3(4.1845703, 2.440216, 0.7727051)
+
+[node name="RestockBoxStorage" type="Node3D" unique_id=316489231]
+
+[node name="ShelfMesh" type="MeshInstance3D" parent="." unique_id=309403378]
+mesh = ExtResource("1_hyig5")
+
+[node name="Area3D" type="Area3D" parent="." unique_id=85800768]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Area3D" unique_id=940570125]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.099121, 1.3192902, 0.0040283203)
+shape = SubResource("BoxShape3D_6aigx")
+
+[node name="MeshOutline" type="Node3D" parent="Area3D" unique_id=883784766]
+
+[node name="BoxSlots" type="Node3D" parent="." unique_id=1899113964]
