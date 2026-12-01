@@ -160,6 +160,28 @@ func get_pending_order_cost() -> float:
 	return total_cost
 
 
+func get_current_window_order_index() -> int:
+	var current_day: int = DayManager.current_day
+	var morning_window: bool = (
+		DayManager.current_hour < ORDER_CUTOFF_HOUR
+	)
+
+	for index: int in range(placed_orders.size()):
+		var order: Dictionary = placed_orders[index]
+
+		if int(order["placed_day"]) != current_day:
+			continue
+
+		var order_morning_window: bool = (
+			int(order["placed_hour"]) < ORDER_CUTOFF_HOUR
+		)
+
+		if morning_window == order_morning_window:
+			return index
+
+	return -1
+
+
 func is_ordering_window_open() -> bool:
 	return (
 		DayManager.clock_running
@@ -285,6 +307,28 @@ func place_pending_order() -> bool:
 	if not StoreManager.spend_cash(total_cost):
 		return false
 
+	# Look for an existing order in this ordering window.
+	var existing_index: int = get_current_window_order_index()
+
+	if existing_index >= 0:
+		_add_to_placed_order(existing_index, total_cost)
+	else:
+		_create_placed_order(total_cost)
+
+	pending_orders.clear()
+	pending_order_paths.clear()
+
+	_sync_pending_orders.rpc(
+		pending_orders,
+		pending_order_paths
+	)
+
+	_sync_placed_orders.rpc(placed_orders)
+
+	return true
+
+
+func _create_placed_order(total_cost: float) -> void:
 	var delivery_time: Dictionary = _calculate_delivery_time()
 
 	var order: Dictionary = {
@@ -308,17 +352,43 @@ func place_pending_order() -> bool:
 
 	print("STOCK ORDER PLACED: ", order)
 
-	pending_orders.clear()
-	pending_order_paths.clear()
 
-	_sync_pending_orders.rpc(
-		pending_orders,
-		pending_order_paths
+func _add_to_placed_order(
+	index: int,
+	additional_cost: float
+) -> void:
+	var order: Dictionary = placed_orders[index]
+
+	var products: Dictionary = order["products"]
+	var remaining_products: Dictionary = order["remaining_products"]
+
+	for product_path: String in pending_orders:
+		var additional_quantity: int = int(
+			pending_orders[product_path]
+		)
+
+		products[product_path] = (
+			int(products.get(product_path, 0))
+			+ additional_quantity
+		)
+
+		remaining_products[product_path] = (
+			int(remaining_products.get(product_path, 0))
+			+ additional_quantity
+		)
+
+	order["total_cost"] = (
+		float(order["total_cost"]) + additional_cost
 	)
 
-	_sync_placed_orders.rpc(placed_orders)
+	placed_orders[index] = order
 
-	return true
+	print(
+		"STOCK ORDER UPDATED: #",
+		order["id"],
+		" | Products: ",
+		products
+	)
 
 
 func request_place_order() -> void:
@@ -345,9 +415,17 @@ func _server_place_order(peer_id: int) -> void:
 	if DayManager.is_player_punched_out(peer_id):
 		return
 
+	var adding_to_order: bool = (
+		get_current_window_order_index() >= 0
+	)
+
 	var success: bool = place_pending_order()
 
-	var message: String = "Stock order placed"
+	var message: String = (
+		"Stock order updated"
+		if adding_to_order
+		else "Stock order placed"
+	)
 
 	if not success:
 		message = "Unable to place stock order"

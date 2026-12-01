@@ -50,31 +50,37 @@ theme_override_constants/margin_bottom = 20
 
 [node name="VBoxContainer" type="VBoxContainer" parent="ScreenMesh/SubViewport/PanelContainer/MarginContainer" unique_id=1619732208]
 layout_mode = 2
-theme_override_constants/separation = 10
+theme_override_constants/separation = 6
 
-[node name="TitleLabel" type="Label" parent="ScreenMesh/SubViewport/PanelContainer/MarginContainer/VBoxContainer" unique_id=326512203]
+[node name="Header" type="HBoxContainer" parent="ScreenMesh/SubViewport/PanelContainer/MarginContainer/VBoxContainer" unique_id=1484964712]
 layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="TitleLabel" type="Label" parent="ScreenMesh/SubViewport/PanelContainer/MarginContainer/VBoxContainer/Header" unique_id=326512203]
+layout_mode = 2
+size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 34
 
-[node name="TimeLabel" type="Label" parent="ScreenMesh/SubViewport/PanelContainer/MarginContainer/VBoxContainer" unique_id=158801849]
+[node name="TimeLabel" type="Label" parent="ScreenMesh/SubViewport/PanelContainer/MarginContainer/VBoxContainer/Header" unique_id=158801849]
 layout_mode = 2
+size_flags_horizontal = 8
 theme_override_font_sizes/font_size = 22
 
 [node name="HSeparator" type="HSeparator" parent="ScreenMesh/SubViewport/PanelContainer/MarginContainer/VBoxContainer" unique_id=2038038562]
 layout_mode = 2
 
-[node name="PendingOrderLabel" type="Label" parent="ScreenMesh/SubViewport/PanelContainer/MarginContainer/VBoxContainer" unique_id=1166086269]
+[node name="OrderScroll" type="ScrollContainer" parent="ScreenMesh/SubViewport/PanelContainer/MarginContainer/VBoxContainer" unique_id=473252313]
 layout_mode = 2
-theme_override_font_sizes/font_size = 22
-autowrap_mode = 3
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="OrderContent" type="VBoxContainer" parent="ScreenMesh/SubViewport/PanelContainer/MarginContainer/VBoxContainer/OrderScroll" unique_id=575743135]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 6
 
 [node name="HSeparator2" type="HSeparator" parent="ScreenMesh/SubViewport/PanelContainer/MarginContainer/VBoxContainer" unique_id=1280762301]
 layout_mode = 2
-
-[node name="PlacedOrdersLabel" type="Label" parent="ScreenMesh/SubViewport/PanelContainer/MarginContainer/VBoxContainer" unique_id=1271043301]
-layout_mode = 2
-theme_override_font_sizes/font_size = 22
-autowrap_mode = 3
 
 [node name="StatusLabel" type="Label" parent="ScreenMesh/SubViewport/PanelContainer/MarginContainer/VBoxContainer" unique_id=595787260]
 layout_mode = 2
