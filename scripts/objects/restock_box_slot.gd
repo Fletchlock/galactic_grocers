@@ -8,6 +8,13 @@ class_name RestockBoxSlot
 @export var interaction_distance: float = 2.1
 @export var outline_material: Material
 
+@export_group("Stacking")
+@export var support_slot: RestockBoxSlot
+@export var upper_slot: RestockBoxSlot
+
+@export_group("Movement")
+@export var moving_slot: bool = false
+
 @export_group("Editor Preview")
 @export var show_preview: bool = true
 @export var preview_color: Color = Color(0.2, 0.7, 1.0, 0.25)
@@ -72,6 +79,28 @@ func is_occupied() -> bool:
 	return is_instance_valid(stored_box)
 
 
+func can_store_box() -> bool:
+	if is_occupied():
+		return false
+
+	if is_instance_valid(support_slot):
+		if not support_slot.is_occupied():
+			return false
+
+	return true
+
+
+func can_remove_box() -> bool:
+	if not is_occupied():
+		return false
+
+	if is_instance_valid(upper_slot):
+		if upper_slot.is_occupied():
+			return false
+
+	return true
+
+
 func register_box(box: Node3D) -> bool:
 	if not is_instance_valid(box):
 		return false
@@ -127,6 +156,9 @@ func get_interaction_prompt_for_player(
 	if player.get("held_restock_box") == null:
 		return ""
 
+	if not can_store_box():
+		return ""
+
 	return "Place Restock Box"
 
 
@@ -146,7 +178,7 @@ func request_interact(player: CharacterBody3D) -> void:
 	if not player.is_multiplayer_authority():
 		return
 
-	if is_occupied():
+	if not can_store_box():
 		return
 
 	if player.get("held_restock_box") == null:
@@ -173,7 +205,7 @@ func server_store_box(
 	if not multiplayer.is_server():
 		return false
 
-	if is_occupied():
+	if not can_store_box():
 		return false
 
 	return StockOrderManager.spawn_box_in_slot(
