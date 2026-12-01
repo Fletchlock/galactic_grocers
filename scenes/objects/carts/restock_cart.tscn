@@ -90,20 +90,34 @@ shape = SubResource("CapsuleShape3D_6aigx")
 
 [node name="BoxSlots" type="Node3D" parent="." unique_id=578181705]
 
-[node name="Slot01" parent="BoxSlots" unique_id=89360756 instance=ExtResource("3_11mcm")]
+[node name="Slot01" parent="BoxSlots" unique_id=89360756 node_paths=PackedStringArray("upper_slot") instance=ExtResource("3_11mcm")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.111, -0.375)
+upper_slot = NodePath("../Slot03")
+moving_slot = true
 
-[node name="Slot02" parent="BoxSlots" unique_id=1035623757 instance=ExtResource("3_11mcm")]
+[node name="Slot02" parent="BoxSlots" unique_id=1035623757 node_paths=PackedStringArray("upper_slot") instance=ExtResource("3_11mcm")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.11141967, -0.8854377)
+upper_slot = NodePath("../Slot04")
+moving_slot = true
 
-[node name="Slot03" parent="BoxSlots" unique_id=209323994 instance=ExtResource("3_11mcm")]
+[node name="Slot03" parent="BoxSlots" unique_id=209323994 node_paths=PackedStringArray("support_slot", "upper_slot") instance=ExtResource("3_11mcm")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.611, -0.375)
+support_slot = NodePath("../Slot01")
+upper_slot = NodePath("../Slot05")
+moving_slot = true
 
-[node name="Slot04" parent="BoxSlots" unique_id=216027852 instance=ExtResource("3_11mcm")]
+[node name="Slot04" parent="BoxSlots" unique_id=216027852 node_paths=PackedStringArray("support_slot", "upper_slot") instance=ExtResource("3_11mcm")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.611, -0.885)
+support_slot = NodePath("../Slot02")
+upper_slot = NodePath("../Slot06")
+moving_slot = true
 
-[node name="Slot05" parent="BoxSlots" unique_id=1297973536 instance=ExtResource("3_11mcm")]
+[node name="Slot05" parent="BoxSlots" unique_id=1297973536 node_paths=PackedStringArray("support_slot") instance=ExtResource("3_11mcm")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.111, -0.375)
+support_slot = NodePath("../Slot03")
+moving_slot = true
 
-[node name="Slot06" parent="BoxSlots" unique_id=150794378 instance=ExtResource("3_11mcm")]
+[node name="Slot06" parent="BoxSlots" unique_id=150794378 node_paths=PackedStringArray("support_slot") instance=ExtResource("3_11mcm")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.111, -0.885)
+support_slot = NodePath("../Slot04")
+moving_slot = true

@@ -1979,6 +1979,9 @@ func _server_pickup_restock_box(
 	if box.is_queued_for_deletion():
 		return
 
+	if not box.can_be_picked_up():
+		return
+
 	if box.quantity <= 0:
 		return
 	

@@ -11,6 +11,7 @@ class_name RestockBox
 
 # Empty for ordinary delivery boxes.
 var storage_slot_path: NodePath = NodePath("")
+var _assigned_storage_slot: RestockBoxSlot = null
 
 @onready var box_mesh: MeshInstance3D = $BoxMesh
 @onready var mesh_outline: Node3D = $Area3D/MeshOutline
@@ -24,6 +25,7 @@ var storage_slot_path: NodePath = NodePath("")
 
 
 func _ready() -> void:
+	set_physics_process(false)
 	_create_outline()
 	_setup_label_materials()
 	_update_label()
@@ -33,6 +35,16 @@ func _ready() -> void:
 		add_to_group("restock_boxes")
 
 		_register_storage_slot()
+
+
+func _physics_process(_delta: float) -> void:
+	if not is_instance_valid(_assigned_storage_slot):
+		set_physics_process(false)
+		return
+
+	global_transform = (
+		_assigned_storage_slot.box_position.global_transform
+	)
 
 
 func _create_outline() -> void:
@@ -77,21 +89,46 @@ func _register_storage_slot() -> void:
 	if storage_slot_path.is_empty():
 		return
 
-	var slot: Node = get_node_or_null(storage_slot_path)
+	var assigned_slot: RestockBoxSlot = (
+		get_node_or_null(storage_slot_path)
+		as RestockBoxSlot
+	)
 
-	if slot == null:
+	if assigned_slot == null:
 		push_warning("Restock box: storage slot not found.")
 		return
 
-	if not slot.is_node_ready():
+	if not assigned_slot.is_node_ready():
 		_register_storage_slot.call_deferred()
 		return
 
-	if not slot.has_method("register_box"):
+	if not assigned_slot.register_box(self):
+		push_warning("Restock box: unable to register storage slot.")
 		return
 
-	if not slot.register_box(self):
-		push_warning("Restock box: unable to register storage slot.")
+	_assigned_storage_slot = assigned_slot
+
+	global_transform = assigned_slot.box_position.global_transform
+
+	reset_physics_interpolation()
+
+	if assigned_slot.moving_slot:
+		set_physics_process(true)
+
+
+func can_be_picked_up() -> bool:
+	if storage_slot_path.is_empty():
+		return true
+
+	var assigned_slot: RestockBoxSlot = (
+		get_node_or_null(storage_slot_path)
+		as RestockBoxSlot
+	)
+
+	if assigned_slot == null:
+		return true
+
+	return assigned_slot.can_remove_box()
 
 
 func get_interaction_prompt_for_player(
@@ -110,6 +147,9 @@ func get_interaction_prompt_for_player(
 		if player.is_holding_equipment():
 			return ""
 
+	if not can_be_picked_up():
+		return "Remove Box Above First"
+
 	return "Pick Up Restock Box"
 
 
@@ -122,6 +162,9 @@ func request_interact(player: CharacterBody3D) -> void:
 		return
 
 	if not player.has_method("try_pickup_restock_box"):
+		return
+
+	if not can_be_picked_up():
 		return
 
 	player.try_pickup_restock_box(self)
