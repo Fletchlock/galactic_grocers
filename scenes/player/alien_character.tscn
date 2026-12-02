@@ -240,6 +240,9 @@ properties/14/replication_mode = 1
 properties/15/path = NodePath(".:network_is_using_checkout")
 properties/15/spawn = true
 properties/15/replication_mode = 1
+properties/16/path = NodePath(".:network_is_scanning")
+properties/16/spawn = true
+properties/16/replication_mode = 1
 
 [sub_resource type="SphereShape3D" id="SphereShape3D_qgfk6"]
 radius = 0.57096505
@@ -545,6 +548,7 @@ parameters/conditions/is_falling = false
 parameters/conditions/is_grounded = false
 parameters/conditions/is_not_using_checkout = false
 parameters/conditions/is_using_checkout = false
+parameters/CheckoutState/ScanBlend/blend_amount = 0.0
 parameters/CrouchingState/BlendSpace1D/blend_position = 0.0
 parameters/CrouchingState/TimeScale/scale = 1.0
 parameters/FallingState/TimeScale/scale = 1.5

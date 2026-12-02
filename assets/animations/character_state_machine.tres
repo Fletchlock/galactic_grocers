@@ -1,13 +1,22 @@
 [gd_resource type="AnimationNodeStateMachine" format=3 uid="uid://k24dl8h4178k"]
 
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_pttyk"]
+animation = &"player_anims/checkout_scanning"
+
 [sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_xrlsb"]
 animation = &"player_anims/checkout_idle"
 
+[sub_resource type="AnimationNodeBlend2" id="AnimationNodeBlend2_y4gsw"]
+
 [sub_resource type="AnimationNodeBlendTree" id="AnimationNodeBlendTree_pttyk"]
-nodes/output/position = Vector2(720, 112)
+nodes/output/position = Vector2(784, 144)
 nodes/Animation/node = SubResource("AnimationNodeAnimation_xrlsb")
-nodes/Animation/position = Vector2(336, 160)
-node_connections = [&"output", 0, &"Animation"]
+nodes/Animation/position = Vector2(144, 96)
+nodes/ScanBlend/node = SubResource("AnimationNodeBlend2_y4gsw")
+nodes/ScanBlend/position = Vector2(544, 128)
+"nodes/Animation 2/node" = SubResource("AnimationNodeAnimation_pttyk")
+"nodes/Animation 2/position" = Vector2(144, 272)
+node_connections = [&"output", 0, &"ScanBlend", &"ScanBlend", 0, &"Animation", &"ScanBlend", 1, &"Animation 2"]
 
 [sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_4tmgi"]
 animation = &"player_anims/crouch_idle"
