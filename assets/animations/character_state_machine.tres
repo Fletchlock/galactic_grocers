@@ -145,12 +145,12 @@ advance_condition = &"is_grounded"
 [sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_6vuci"]
 xfade_time = 0.2
 advance_mode = 2
-advance_expression = "is_using_checkout"
+advance_condition = &"is_using_checkout"
 
 [sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_jxxpm"]
 xfade_time = 0.2
 advance_mode = 2
-advance_expression = "is_not_using_checkout"
+advance_condition = &"is_not_using_checkout"
 
 [resource]
 states/CheckoutState/node = SubResource("AnimationNodeBlendTree_pttyk")

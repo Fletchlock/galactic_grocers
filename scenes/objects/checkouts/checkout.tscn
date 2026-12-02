@@ -43,7 +43,7 @@ content_margin_bottom = 10.0
 bg_color = Color(0.08924944, 0.2548345, 0.50531375, 1)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_vdxeb"]
-size = Vector3(0.8942566, 1.5804901, 2.000702)
+size = Vector3(0.8942566, 0.8727646, 2.000702)
 
 [node name="Checkout" type="Node3D" unique_id=2036172686]
 script = ExtResource("1_ibuna")
@@ -246,11 +246,10 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.1504781, 0, 1)
 
 [node name="CashierArea" type="Area3D" parent="Cashier" unique_id=1868757980]
 collision_layer = 0
-collision_mask = 2
 monitorable = false
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Cashier/CashierArea" unique_id=1661100724]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.05467224, 0.7911606, -0.0028839111)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.05467224, 0.43729782, -0.0028839111)
 shape = SubResource("BoxShape3D_vdxeb")
 
 [node name="CashierPoint" type="Marker3D" parent="Cashier" unique_id=1207041329]
