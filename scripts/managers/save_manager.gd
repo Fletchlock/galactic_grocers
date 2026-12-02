@@ -297,6 +297,21 @@ func _apply_scale(scale_id: int) -> void:
 	Scales.selected_scale = Scales.SCALE_OPTIONS[scale_id]["ratios"]
 
 
+func reset_local_scale_for_selected_slot() -> void:
+	var config := ConfigFile.new()
+	var error := config.load(LOCAL_SCALE_SETTINGS_PATH)
+
+	if error == OK:
+		config.set_value("scale_slots", str(selected_slot), 1)
+		error = config.save(LOCAL_SCALE_SETTINGS_PATH)
+
+		if error != OK:
+			push_warning("Could not reset local scale setting.")
+
+	_apply_scale(1)
+
+
+
 func load_players_for_lobby() -> bool:
 	var save_path: String = get_slot_path(selected_slot)
 
