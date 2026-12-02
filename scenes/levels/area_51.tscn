@@ -270,7 +270,7 @@ transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -8.5
 [node name="file_cabinet2" parent="ControllRoom" unique_id=1419559186 groups=["level_geo"] instance=ExtResource("6_4ardf")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -8.574398, 3.2000012, 0.104900226)
 
-[node name="file_cabinet" parent="ControllRoom/file_cabinet2" index="0" unique_id=748174405]
+[node name="file_cabinet" parent="ControllRoom/file_cabinet2" index="0" unique_id=1595825599]
 surface_material_override/0 = SubResource("StandardMaterial3D_aiqdr")
 
 [node name="file_cabinet3" parent="ControllRoom" unique_id=1755326655 groups=["level_geo"] instance=ExtResource("6_4ardf")]
@@ -282,7 +282,7 @@ transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -8.5
 [node name="file_cabinet4" parent="ControllRoom" unique_id=1790561106 groups=["level_geo"] instance=ExtResource("6_4ardf")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.48137, 3.2000012, -7.477749)
 
-[node name="file_cabinet" parent="ControllRoom/file_cabinet4" index="0" unique_id=748174405]
+[node name="file_cabinet" parent="ControllRoom/file_cabinet4" index="0" unique_id=1595825599]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.09385204, 0, -0.23518896)
 surface_material_override/0 = SubResource("StandardMaterial3D_aiqdr")
 
