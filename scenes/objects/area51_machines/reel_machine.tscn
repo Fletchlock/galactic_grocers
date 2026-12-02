@@ -16,14 +16,14 @@ script = ExtResource("2_kncnl")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.74938965, 0.008865356)
 shape = SubResource("BoxShape3D_6aigx")
 
-[node name="Skeleton3D" parent="reel_machine_armature" parent_id_path=PackedInt32Array(1576616990) index="0" unique_id=63205121]
+[node name="Skeleton3D" parent="reel_machine_armature" parent_id_path=PackedInt32Array(1002608293) index="0" unique_id=1219290948]
 bones/0/rotation = Quaternion(0, 0.7071068, 0.7071068, 0)
 bones/1/rotation = Quaternion(0, 0.7071068, 0.7071068, 0)
 
-[node name="screen_machine" parent="." index="2" unique_id=1684068092]
+[node name="screen_machine" parent="." index="2" unique_id=625850914]
 visible = false
 
-[node name="AnimationPlayer" parent="." index="3" unique_id=1096274667]
+[node name="AnimationPlayer" parent="." index="3" unique_id=1350166875]
 autoplay = &"reel_spin"
 
 [node name="AudioStreamPlayer3D" type="AudioStreamPlayer3D" parent="." index="4" unique_id=1419507825]
