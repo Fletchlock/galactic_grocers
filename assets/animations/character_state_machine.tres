@@ -174,4 +174,4 @@ states/MovementState/node = SubResource("AnimationNodeBlendTree_td4dg")
 states/MovementState/position = Vector2(218.528, -21.827684)
 states/Start/position = Vector2(-49.600006, -20.529224)
 transitions = ["Start", "MovementState", SubResource("AnimationNodeStateMachineTransition_05rbj"), "MovementState", "FallingState", SubResource("AnimationNodeStateMachineTransition_uc1cf"), "FallingState", "MovementState", SubResource("AnimationNodeStateMachineTransition_iynnv"), "MovementState", "CrouchingState", SubResource("AnimationNodeStateMachineTransition_4tmgi"), "CrouchingState", "MovementState", SubResource("AnimationNodeStateMachineTransition_o6irr"), "CrouchingState", "FallingState", SubResource("AnimationNodeStateMachineTransition_cxyl5"), "FallingState", "CrouchingState", SubResource("AnimationNodeStateMachineTransition_uxeqb"), "MovementState", "CheckoutState", SubResource("AnimationNodeStateMachineTransition_6vuci"), "CheckoutState", "MovementState", SubResource("AnimationNodeStateMachineTransition_jxxpm")]
-graph_offset = Vector2(-192.23245, -143.71535)
+graph_offset = Vector2(-226, -296.46155)
