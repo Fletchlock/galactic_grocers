@@ -105,6 +105,11 @@ var checkout_mouse_sensitivity: float = 1.4
 @export_group("Spill Cleaning")
 @export var spill_cleaning_distance: float = 3.0
 
+@export_group("Checkout Animation")
+@export var checkout_blend_speed: float = 5.0
+
+var _smoothed_checkout_blend: float = 0.0
+
 # ============================================================
 # NETWORK REPLICATION
 # ============================================================
@@ -125,6 +130,7 @@ var checkout_mouse_sensitivity: float = 1.4
 @export var network_is_crouching: bool = false
 @export var network_is_pushing_cart: bool = false
 @export var network_is_using_checkout: bool = false
+@export var network_is_scanning: bool = false
 
 # Held product.
 @export var network_holding_item: bool = false
@@ -880,7 +886,8 @@ func _schedule_next_blink() -> void:
 func _update_equipment_ik(delta: float) -> void:
 	player_equipment.update_hand_targets(
 		delta,
-		network_is_crouching
+		network_is_crouching,
+		_smoothed_checkout_blend
 	)
 
 	player_equipment.update_mop_right_hand_target(delta)
@@ -1654,6 +1661,24 @@ func set_anim_tree() -> void:
 		"parameters/conditions/is_not_using_checkout",
 		not network_is_using_checkout
 	)
+	if is_multiplayer_authority():
+		_update_checkout_scanning_state()
+
+	var checkout_blend_target: float = (
+		1.0 if network_is_scanning else 0.0
+	)
+
+	_smoothed_checkout_blend = move_toward(
+		_smoothed_checkout_blend,
+		checkout_blend_target,
+		checkout_blend_speed * dt
+	)
+
+	anim_tree.set(
+		"parameters/CheckoutState/ScanBlend/blend_amount",
+		_smoothed_checkout_blend
+	)
+	
 
 func _update_network_position() -> void:
 
@@ -3196,3 +3221,16 @@ func _update_alien_visibility() -> void:
 		should_show = not _first_person or inspection_camera_active
 
 	_set_alien_visible(should_show)
+
+
+# ============================================================
+# SCANNING HELPER FUNCTIONS
+# ============================================================
+
+func _update_checkout_scanning_state() -> void:
+	network_is_scanning = (
+		checkout_mode_active
+		and held_item != null
+		and held_item_origin == ItemOrigin.CHECKOUT_GRID
+		and checkout_scanned_product_path != held_item.resource_path
+	)

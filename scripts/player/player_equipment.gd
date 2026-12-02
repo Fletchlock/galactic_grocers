@@ -20,6 +20,9 @@ var right_equipment: Node = null
 @export var crouch_hand_offset: float = -0.35
 @export var crouch_hand_lerp_speed: float = 10.0
 
+@export_group("Checkout Hand Targets")
+@export var checkout_hand_offset: Vector3 = Vector3(-0.2, -0.15, 0.0)
+
 @onready var held_item_target: Node3D = $"../Armature/HeldItemTarget"
 @onready var held_item_hand_target: Node3D = $"../Armature/HeldItemHandTarget"
 @onready var held_box_hand_target_left: Node3D = $"../Armature/HeldBoxHandTargetLeft"
@@ -105,23 +108,31 @@ func _ready() -> void:
 	mop_right_hand_blend_target.global_transform = held_item_hand_target.global_transform
 
 # Hand Target Functions
-func update_hand_targets(delta: float, is_crouching: bool) -> void:
+func update_hand_targets(
+	delta: float,
+	is_crouching: bool,
+	checkout_blend: float = 0.0
+) -> void:
 	var offset: Vector3 = Vector3.ZERO
 
 	if is_crouching:
 		offset.y = crouch_hand_offset
+
+	var checkout_offset: Vector3 = (
+		checkout_hand_offset * checkout_blend
+	)
 
 	var weight: float = 1.0 - exp(
 		-crouch_hand_lerp_speed * delta
 	)
 
 	held_item_target.position = held_item_target.position.lerp(
-		standing_item_target_position + offset,
+		standing_item_target_position + offset + checkout_offset,
 		weight
 	)
 
 	held_item_hand_target.position = held_item_hand_target.position.lerp(
-		standing_hand_target_position + offset,
+		standing_hand_target_position + offset + checkout_offset,
 		weight
 	)
 
