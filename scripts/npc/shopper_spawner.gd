@@ -7,12 +7,12 @@ extends Node3D
 @export var spawn_points: Array[Marker3D]
 
 @export_group("Base Traffic")
-@export var spawn_interval_min: float = 60.0
-@export var spawn_interval_max: float = 80.0
-@export var minimum_spawn_interval: float = 20.0
+@export var spawn_interval_min: float = 40.0
+@export var spawn_interval_max: float = 60.0
+@export var minimum_spawn_interval: float = 15.0
 
 @export_group("Day Scaling")
-@export var day_growth_rate: float = 0.12
+@export var day_growth_rate: float = 0.10
 @export var max_day_traffic_multiplier: float = 1.8
 
 @export_group("Player Scaling")
