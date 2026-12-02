@@ -17,6 +17,9 @@ class_name PlayerData
 @export var unlocked_cosmetics: Array[String] = []
 @export var purchased_cosmetics: Array[String] = []
 
+# Other personal settings
+@export_range(0, 6) var selected_scale_id: int = 1
+
 
 func get_save_data() -> Dictionary:
 	return {
@@ -25,7 +28,8 @@ func get_save_data() -> Dictionary:
 		"reputation": reputation,
 		"money": money,
 		"unlocked_cosmetics": unlocked_cosmetics.duplicate(),
-		"purchased_cosmetics": purchased_cosmetics.duplicate()
+		"purchased_cosmetics": purchased_cosmetics.duplicate(),
+		"selected_scale_id": selected_scale_id
 	}
 
 
@@ -44,6 +48,12 @@ func load_save_data(data: Dictionary) -> void:
 
 	var appearance_dict: Dictionary = data.get("appearance", {})
 	_load_appearance_save_data(appearance_dict)
+
+	selected_scale_id = clampi(
+		int(data.get("selected_scale_id", 1)),
+		0,
+		6
+	)
 
 
 func _get_appearance_save_data() -> Dictionary:

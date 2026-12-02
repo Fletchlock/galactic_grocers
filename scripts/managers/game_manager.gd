@@ -97,6 +97,7 @@ func start_game() -> void:
 			print("GameManager: Starting NEW GAME.")
 			
 			SaveManager.reset_creation_date_on_save = true
+			SaveManager.reset_local_scale_for_selected_slot()
 			StoreManager.reset_store()
 			StockOrderManager.reset_stock_orders()
 			ReputationManager.reset_reputation()
@@ -157,6 +158,7 @@ func start_multiplayer_game_rpc() -> void:
 	print("GameManager: Host started the game.")
 
 	set_game_state(GameState.PLAYING)
+	SaveManager.reset_local_scale_for_selected_slot()
 	LevelManager.load_level("res://scenes/levels/third_person_level.tscn")
 
 func set_game_state(new_state: GameState) -> void:
