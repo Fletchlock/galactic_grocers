@@ -10,7 +10,7 @@
 [ext_resource type="Animation" uid="uid://b3cjw3sjf6hta" path="res://assets/animations/grab_mid.res" id="6_5klam"]
 [ext_resource type="Animation" uid="uid://cnmn04t2gvgpg" path="res://assets/animations/grab_low.res" id="6_lxpa7"]
 [ext_resource type="Animation" uid="uid://clwr0lny1mac0" path="res://assets/models/characters/scientist/animations/idle_to_sit.res" id="9_nqkg5"]
-[ext_resource type="Animation" uid="uid://cl1kx5y6m86u0" path="res://assets/models/characters/scientist/animations/sitting_idle.res" id="11_0guol"]
+[ext_resource type="Animation" uid="uid://b48042hibd3td" path="res://assets/models/characters/scientist/animations/sitting_idle.res" id="11_0guol"]
 
 [sub_resource type="Animation" id="Animation_ofxof"]
 resource_name = "Walk"

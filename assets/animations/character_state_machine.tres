@@ -60,6 +60,7 @@ animation = &"player_anims/run"
 
 [sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_e45vn"]
 animation = &"player_anims/Walk"
+play_mode = 1
 
 [sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_6v20i"]
 animation = &"player_anims/run"
@@ -91,7 +92,6 @@ filters = ["Armature/Skeleton3D:hand.L", "Armature/Skeleton3D:hand.R"]
 [sub_resource type="AnimationNodeTimeScale" id="AnimationNodeTimeScale_y4gsw"]
 
 [sub_resource type="AnimationNodeBlendTree" id="AnimationNodeBlendTree_td4dg"]
-graph_offset = Vector2(-11.236377, 9.490893)
 nodes/output/position = Vector2(992, 112)
 nodes/BlendSpace1D/node = SubResource("AnimationNodeBlendSpace1D_pttyk")
 nodes/BlendSpace1D/position = Vector2(240, 96)

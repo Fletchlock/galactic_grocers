@@ -220,39 +220,14 @@ transform = Transform3D(-0.26514333, 0, 0.9642091, 0, 1, 0, -0.9642091, 0, -0.26
 [node name="Scientist2" parent="ControllRoom" unique_id=236618382 instance=ExtResource("15_5fjxb")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -6.274043, 3.225093, -0.55056775)
 
-[node name="Skeleton3D" parent="ControllRoom/Scientist2/Armature" parent_id_path=PackedInt32Array(236618382, 585476435) index="0" unique_id=515238266]
-bones/0/rotation = Quaternion(0.025572151, 0, 0, 0.999673)
-bones/1/rotation = Quaternion(-0.015551604, 0, 0, 0.99987906)
-bones/2/rotation = Quaternion(-0.13068068, 1.1818703e-07, -1.557835e-08, 0.9914245)
-bones/3/rotation = Quaternion(0.110640466, -2.5022622e-14, 2.6378737e-08, 0.9938605)
-bones/4/rotation = Quaternion(0.02210752, 0.084997654, 0.9439818, 0.31809586)
-bones/5/rotation = Quaternion(-0.14423136, 0.00022060436, 0.032007936, 0.9890262)
-bones/6/rotation = Quaternion(-0.052163113, -0.031390984, 0.17021029, 0.98352534)
-bones/7/rotation = Quaternion(-0.02210752, 0.084997654, 0.9439818, -0.31809586)
-bones/8/rotation = Quaternion(-0.14423136, -0.00022060436, -0.032007936, 0.9890262)
-bones/9/rotation = Quaternion(-0.052163113, 0.031390984, -0.17021029, 0.98352534)
-bones/10/rotation = Quaternion(-0.0044929218, -0.0285922, 0.99800813, 0.056054894)
-bones/10/scale = Vector3(0.99999434, 0.99999994, 0.99999845)
-bones/11/rotation = Quaternion(0.18132728, 0.0025742962, 0.037146367, 0.98271763)
-bones/12/rotation = Quaternion(-0.6645255, 0.020071466, -0.042631388, 0.7457785)
-bones/12/scale = Vector3(1, 1, 0.99999994)
-bones/13/rotation = Quaternion(0.0044929218, -0.0285922, 0.99800813, -0.056054894)
-bones/13/scale = Vector3(0.99999434, 0.99999994, 0.99999845)
-bones/14/rotation = Quaternion(0.18132728, -0.0025742962, -0.037146367, 0.98271763)
-bones/15/rotation = Quaternion(-0.6645255, -0.020071466, 0.042631388, 0.7457785)
-bones/15/scale = Vector3(1, 1, 0.99999994)
-
-[node name="HairMesh" parent="ControllRoom/Scientist2/Armature/Skeleton3D" index="1" unique_id=425235279]
+[node name="HairMesh" parent="ControllRoom/Scientist2/Armature/Skeleton3D" parent_id_path=PackedInt32Array(236618382, 515238266) index="1" unique_id=425235279]
 mesh = ExtResource("16_2yjsf")
 blend_shapes/Blink = 0.0
 
-[node name="GlassesMesh" parent="ControllRoom/Scientist2/Armature/Skeleton3D" index="3" unique_id=1990273559]
+[node name="GlassesMesh" parent="ControllRoom/Scientist2/Armature/Skeleton3D" parent_id_path=PackedInt32Array(236618382, 515238266) index="3" unique_id=1990273559]
 mesh = null
 
-[node name="BoneAttachment3D" parent="ControllRoom/Scientist2/Armature/Skeleton3D" index="8" unique_id=2097321840]
-transform = Transform3D(-0.9720185, 0.22838396, 0.054960325, -0.23490395, -0.9450367, -0.22743213, -2.30968e-06, -0.23397869, 0.9722416, 0.6547757, 0.872392, 0.013530605)
-
-[node name="BagMesh" parent="ControllRoom/Scientist2/Armature/Skeleton3D/BoneAttachment3D" index="0" unique_id=218936392]
+[node name="BagMesh" parent="ControllRoom/Scientist2/Armature/Skeleton3D/BoneAttachment3D" parent_id_path=PackedInt32Array(236618382, 2097321840) index="0" unique_id=218936392]
 visible = false
 
 [node name="AnimationPlayer" parent="ControllRoom/Scientist2" index="4" unique_id=733871888]
@@ -270,7 +245,7 @@ transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -8.5
 [node name="file_cabinet2" parent="ControllRoom" unique_id=1419559186 groups=["level_geo"] instance=ExtResource("6_4ardf")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -8.574398, 3.2000012, 0.104900226)
 
-[node name="file_cabinet" parent="ControllRoom/file_cabinet2" index="0" unique_id=1595825599]
+[node name="file_cabinet" parent="ControllRoom/file_cabinet2" index="0" unique_id=1420552496]
 surface_material_override/0 = SubResource("StandardMaterial3D_aiqdr")
 
 [node name="file_cabinet3" parent="ControllRoom" unique_id=1755326655 groups=["level_geo"] instance=ExtResource("6_4ardf")]
@@ -282,7 +257,7 @@ transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -8.5
 [node name="file_cabinet4" parent="ControllRoom" unique_id=1790561106 groups=["level_geo"] instance=ExtResource("6_4ardf")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.48137, 3.2000012, -7.477749)
 
-[node name="file_cabinet" parent="ControllRoom/file_cabinet4" index="0" unique_id=1595825599]
+[node name="file_cabinet" parent="ControllRoom/file_cabinet4" index="0" unique_id=1420552496]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.09385204, 0, -0.23518896)
 surface_material_override/0 = SubResource("StandardMaterial3D_aiqdr")
 
