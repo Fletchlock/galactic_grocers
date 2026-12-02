@@ -9,7 +9,7 @@ friction = 0.15
 bounce = 0.15
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_6aigx"]
-size = Vector3(0.6483154, 0.023406982, 1.248291)
+size = Vector3(0.6483154, 0.026668549, 1.2540283)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_6gjqd"]
 size = Vector3(0.6483154, 0.91869736, 0.17675781)
@@ -35,8 +35,8 @@ properties/4/spawn = true
 properties/4/replication_mode = 1
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_6aigx"]
-radius = 0.038085938
-height = 0.7480469
+radius = 0.041503906
+height = 0.7266846
 
 [node name="RestockCart" type="RigidBody3D" unique_id=1722978453]
 collision_layer = 2
@@ -44,6 +44,7 @@ collision_mask = 3
 mass = 3.0
 physics_material_override = SubResource("PhysicsMaterial_i4yyv")
 center_of_mass_mode = 1
+center_of_mass = Vector3(0, 0, -0.25)
 linear_damp = 0.6
 angular_damp = 0.58
 script = ExtResource("1_6gjqd")
@@ -52,7 +53,7 @@ script = ExtResource("1_6gjqd")
 mesh = ExtResource("2_11mcm")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=425638029]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.1035156e-05, 0.09971619, -0.5892334)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.1035156e-05, 0.099695206, -0.59210205)
 shape = SubResource("BoxShape3D_6aigx")
 
 [node name="CollisionShape3D4" type="CollisionShape3D" parent="." unique_id=590458866]
@@ -81,11 +82,11 @@ transform = Transform3D(-0.3078411, -0.02693258, -0.9510563, 0.9474375, 0.082890
 transform = Transform3D(-0.373181, -0.03264908, 0.9271836, -0.9236556, -0.08080945, -0.37460637, 0.08715578, -0.9961946, 4.0528487e-08, 0.25, 1.02, 0.17)
 
 [node name="CollisionShape3D2" type="CollisionShape3D" parent="." unique_id=96710179]
-transform = Transform3D(-4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, 0, 1, 0, 0.03910306, -1.1047475)
+transform = Transform3D(-4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, 0, 1, 0.00024414063, 0.041328557, -1.1064167)
 shape = SubResource("CapsuleShape3D_6aigx")
 
 [node name="CollisionShape3D3" type="CollisionShape3D" parent="." unique_id=1735642137]
-transform = Transform3D(-4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, 0, 1, 0.0087890625, 0.03910306, 0.0074014366)
+transform = Transform3D(-4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, 0, 1, -6.1035156e-05, 0.040772185, 0.00016854703)
 shape = SubResource("CapsuleShape3D_6aigx")
 
 [node name="BoxSlots" type="Node3D" parent="." unique_id=578181705]

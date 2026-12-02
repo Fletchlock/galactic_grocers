@@ -42,7 +42,9 @@ func _ready() -> void:
 
 	if Engine.is_editor_hint():
 		return
-
+	
+	add_to_group("restock_box_slots")
+	
 	_create_outline()
 	_update_interaction_state()
 
