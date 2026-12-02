@@ -77,6 +77,7 @@ var lip_material: StandardMaterial3D
 
 @export_group("Head Options")
 @export var head_meshes: Array[Mesh] = []
+@export var head_uses_skin_color: Array[bool] = []
 
 @export_group("Top Options")
 @export var top_meshes: Array[Mesh] = []
@@ -375,10 +376,19 @@ func _update_head_material() -> void:
 	if head == null or head.mesh == null:
 		return
 
-	if skin_material == null:
+	if head.mesh.get_surface_count() == 0:
 		return
 
-	head.set_surface_override_material(0, skin_material)
+	var index: int = head_meshes.find(head.mesh)
+	var use_skin_color: bool = true
+
+	if index >= 0 and index < head_uses_skin_color.size():
+		use_skin_color = head_uses_skin_color[index]
+
+	if use_skin_color and skin_material != null:
+		head.set_surface_override_material(0, skin_material)
+	else:
+		head.set_surface_override_material(0, null)
 
 
 func set_skin_pattern(index: int) -> void:
