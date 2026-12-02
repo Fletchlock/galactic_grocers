@@ -15,6 +15,9 @@ var product_quantities: Dictionary = {}
 # Physical restock boxes
 var restock_boxes: Array[Dictionary] = []
 
+# Physical restock carts
+var restock_carts: Dictionary = {}
+
 
 func reset_store() -> void:
 	if not multiplayer.is_server():
@@ -27,6 +30,7 @@ func reset_store() -> void:
 
 	product_quantities.clear()
 	restock_boxes.clear()
+	restock_carts.clear()
 
 
 func get_save_data() -> Dictionary:
@@ -36,7 +40,8 @@ func get_save_data() -> Dictionary:
 		"total_shoppers": total_shoppers,
 		"last_purchase": last_purchase,
 		"product_quantities": product_quantities.duplicate(true),
-		"restock_boxes": restock_boxes.duplicate(true)
+		"restock_boxes": restock_boxes.duplicate(true),
+		"restock_carts": restock_carts.duplicate(true)
 	}
 
 
@@ -58,6 +63,9 @@ func load_save_data(data: Dictionary) -> void:
 	for box_data: Dictionary in data.get("restock_boxes", []):
 		restock_boxes.append(box_data.duplicate(true))
 
+	restock_carts = (
+		data.get("restock_carts", {}) as Dictionary
+	).duplicate(true)
 
 
 func record_sale(amount: float) -> void:
@@ -187,3 +195,87 @@ func capture_restock_boxes() -> void:
 		})
 
 	print("RESTOCK BOXES CAPTURED: ", restock_boxes.size())
+
+
+func capture_restock_carts() -> void:
+	if not multiplayer.is_server():
+		return
+
+	restock_carts.clear()
+
+	for node: Node in get_tree().get_nodes_in_group(
+		"restock_carts"
+	):
+		var restock_cart: RestockCart = node as RestockCart
+
+		if not is_instance_valid(restock_cart):
+			continue
+
+		if restock_cart.is_queued_for_deletion():
+			continue
+
+		restock_carts[str(restock_cart.get_path())] = {
+			"position": [
+				restock_cart.global_position.x,
+				restock_cart.global_position.y,
+				restock_cart.global_position.z
+			],
+			"rotation": [
+				restock_cart.global_rotation.x,
+				restock_cart.global_rotation.y,
+				restock_cart.global_rotation.z
+			]
+		}
+
+	print("RESTOCK CARTS CAPTURED: ", restock_carts.size())
+	
+	
+func restore_restock_carts() -> void:
+	if not multiplayer.is_server():
+		return
+
+	var restored_count: int = 0
+
+	for cart_path: String in restock_carts:
+		var restock_cart: RestockCart = (
+			get_node_or_null(NodePath(cart_path))
+			as RestockCart
+		)
+
+		if not is_instance_valid(restock_cart):
+			push_warning(
+				"Unable to restore restock cart: %s"
+				% cart_path
+			)
+			continue
+
+		var cart_data: Dictionary = restock_carts[cart_path]
+
+		var position_data: Array = cart_data["position"]
+		var rotation_data: Array = cart_data["rotation"]
+
+		var restored_position: Vector3 = Vector3(
+			float(position_data[0]),
+			float(position_data[1]),
+			float(position_data[2])
+		)
+
+		var restored_rotation: Vector3 = Vector3(
+			float(rotation_data[0]),
+			float(rotation_data[1]),
+			float(rotation_data[2])
+		)
+
+		restock_cart.global_transform = Transform3D(
+			Basis.from_euler(restored_rotation),
+			restored_position
+		)
+
+		restock_cart.linear_velocity = Vector3.ZERO
+		restock_cart.angular_velocity = Vector3.ZERO
+
+		restock_cart.reset_physics_interpolation()
+
+		restored_count += 1
+
+	print("RESTOCK CARTS RESTORED: ", restored_count)
