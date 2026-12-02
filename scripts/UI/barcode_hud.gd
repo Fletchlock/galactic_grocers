@@ -82,8 +82,8 @@ func update_display(new_product_code: String) -> void:
 
 		var arrow := TextureRect.new()
 		arrow.custom_minimum_size = Vector2(48, 48)
-		arrow.size = Vector2(500, 500)
-		arrow.position = Vector2(-226, 300) # Start just below its slot
+		arrow.size = Vector2(350, 350)
+		arrow.position = Vector2(-126, 300) # Start just below its slot
 		arrow.modulate.a = 0.0
 		arrow.expand_mode = TextureRect.EXPAND_FIT_WIDTH_PROPORTIONAL
 		arrow.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
