@@ -19,6 +19,8 @@ const CHECKOUT_OUTLINE_MATERIAL: Material = preload(
 @onready var bag_point: Marker3D = $BagPoint
 @onready var bag_mesh: MeshInstance3D = $BagGrid/BagMesh
 @onready var checkout_instructions: CanvasLayer = $CheckoutInstructions
+@onready var cashier_area: Area3D = $Cashier/CashierArea
+@onready var cashier_point: Marker3D = $Cashier/CashierPoint
 
 # AI Checkout Scanner
 @onready var scan_area: Area3D = $ScanArea
@@ -124,30 +126,30 @@ func _process(delta: float) -> void:
 		_process_snake_game(delta)
 
 
+func is_player_in_cashier_area(player: CharacterBody3D) -> bool:
+	if not is_instance_valid(player):
+		return false
+
+	return cashier_area.overlaps_body(player)
+
+
 func get_interaction_prompt(player: CharacterBody3D) -> String:
-
-	if player == null:
+	if not is_player_in_cashier_area(player):
 		return ""
 
-	if player.held_item == null:
-
-		if player.is_holding_equipment():
-			return ""
-
-		return "[E] Use Checkout"
-
-	if not player.network_holding_item:
+	if player.is_holding_equipment():
 		return ""
 
-	if player.held_item_origin != player.ItemOrigin.CHECKOUT_GRID:
+	if scanner_user_peer_id != 0:
 		return ""
 
-	var product: ProductData = player.held_item as ProductData
-
-	if product == null:
+	if player.network_is_pushing_cart:
 		return ""
 
-	return ""
+	if player.network_is_crouching:
+		return ""
+
+	return "Use Checkout"
 
 
 func interact(player: CharacterBody3D) -> void:
@@ -155,7 +157,7 @@ func interact(player: CharacterBody3D) -> void:
 		return
 
 	if player.held_item == null:
-		if not player.is_holding_equipment():
+		if not get_interaction_prompt(player).is_empty():
 			player.enter_checkout_mode(self)
 		return
 
@@ -963,19 +965,23 @@ func _server_request_scanner_access(
 		return
 
 	if player == null or peer_id <= 0:
-		# Players must have empty hands to enter checkout mode.
-		if (
-			player.network_holding_item
-			or player.held_item != null
-			or player.is_holding_equipment()
-		):
-			return
+		return
 
-	# The scanner is already occupied by another player.
+	if not is_player_in_cashier_area(player):
+		return
+
 	if (
-		scanner_user_peer_id != 0
-		and scanner_user_peer_id != peer_id
+		player.network_holding_item
+		or player.network_holding_restock_box
+		or player.network_holding_restock_scanner
+		or player.network_holding_mop
+		or player.network_is_pushing_cart
+		or player.network_is_crouching
+		or player.is_holding_equipment()
 	):
+		return
+
+	if scanner_user_peer_id != 0:
 		return
 
 	scanner_user_peer_id = peer_id

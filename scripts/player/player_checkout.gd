@@ -11,6 +11,19 @@ const CHECKOUT_POINTER_TEXTURE: Texture2D = preload(
 	"res://assets/images/hand_pointer_32px.png"
 )
 
+
+# ============================================================
+# EXPORTED CONFIGURATION
+# ============================================================
+
+@export_group("Cashier Positioning")
+@export var cashier_move_duration: float = 0.35
+
+var cashier_move_elapsed: float = 0.0
+var cashier_start_position: Vector3 = Vector3.ZERO
+var cashier_start_rotation: float = 0.0
+
+
 # ============================================================
 # NODE REFERENCES
 # ============================================================
@@ -112,6 +125,7 @@ func activate_checkout_mode(checkout: Checkout) -> void:
 
 	_save_previous_player_state()
 	_apply_checkout_player_state()
+	_begin_cashier_positioning()
 
 	# Initialize the virtual checkout pointer.
 	initialize_cursor()
@@ -147,7 +161,8 @@ func exit_checkout_mode() -> void:
 		checkout_to_release.hide_checkout_instructions()
 
 	checkout_mode_active = false
-
+	player.network_is_using_checkout = false
+	
 	# Match the player's view to the checkout camera.
 	_restore_player_view_direction(checkout_to_release)
 
@@ -162,6 +177,50 @@ func exit_checkout_mode() -> void:
 	# Release the scanner so another player can use it.
 	if is_instance_valid(checkout_to_release):
 		checkout_to_release.release_scanner_access(player)
+
+
+# ============================================================
+# CASHIER POSITIONING
+# ============================================================
+
+func _begin_cashier_positioning() -> void:
+	cashier_move_elapsed = 0.0
+	cashier_start_position = player.global_position
+	cashier_start_rotation = player.armature_node.global_rotation.y
+
+	player.velocity = Vector3.ZERO
+	player.network_is_using_checkout = true
+
+
+func update_cashier_position(delta: float) -> void:
+	if not is_instance_valid(active_checkout):
+		return
+
+	var target: Marker3D = active_checkout.cashier_point
+
+	cashier_move_elapsed += delta
+
+	var weight: float = clampf(
+		cashier_move_elapsed / maxf(cashier_move_duration, 0.001),
+		0.0,
+		1.0
+	)
+
+	weight = smoothstep(0.0, 1.0, weight)
+
+	player.global_position = cashier_start_position.lerp(
+		target.global_position,
+		weight
+	)
+
+	player.global_rotation.y = lerp_angle(
+		cashier_start_rotation,
+		target.global_rotation.y,
+		weight
+	)
+
+	player.armature_node.rotation.y = 0.0
+	player.velocity = Vector3.ZERO
 
 
 # ============================================================
