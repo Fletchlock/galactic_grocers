@@ -140,8 +140,9 @@ func start_game() -> void:
 
 	await get_tree().process_frame
 
-	# Only restore saved boxes when continuing.
+	# Restore physical store inventory when continuing.
 	if game_start_mode == GameStartMode.CONTINUE_GAME:
+		StoreManager.restore_restock_carts()
 		StockOrderManager.restore_saved_boxes()
 
 	DayManager.start_day()

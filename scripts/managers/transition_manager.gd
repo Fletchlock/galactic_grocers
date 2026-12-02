@@ -56,7 +56,9 @@ func start_minigame(scene_path: String) -> void:
 		push_error("TRANSITION: Unregistered minigame: " + scene_path)
 		return
 
+	StoreManager.capture_restock_carts()
 	StoreManager.capture_restock_boxes()
+
 	_begin_coordinated_transition(scene_path)
 
 
@@ -237,4 +239,5 @@ func _finish_transition(id: int) -> void:
 		# Restore inventory after returning to the store.
 		if LevelManager.current_level != null:
 			if LevelManager.current_level.name == "ThirdPersonLevel":
+				StoreManager.restore_restock_carts()
 				StockOrderManager.restore_saved_boxes()

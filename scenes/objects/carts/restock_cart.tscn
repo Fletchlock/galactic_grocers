@@ -12,7 +12,7 @@ bounce = 0.15
 size = Vector3(0.6483154, 0.026668549, 1.2540283)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_6gjqd"]
-size = Vector3(0.6483154, 0.91869736, 0.17675781)
+size = Vector3(0.6483154, 0.91869736, 0.087890625)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_15jub"]
 size = Vector3(0.5790224, 0.38939995, 0.10198325)
@@ -35,7 +35,7 @@ properties/4/spawn = true
 properties/4/replication_mode = 1
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_6aigx"]
-radius = 0.041503906
+radius = 0.040527344
 height = 0.7266846
 
 [node name="RestockCart" type="RigidBody3D" unique_id=1722978453]
@@ -57,7 +57,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.1035156e-05, 0.099695206, 
 shape = SubResource("BoxShape3D_6aigx")
 
 [node name="CollisionShape3D4" type="CollisionShape3D" parent="." unique_id=590458866]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.1035156e-05, 0.5583668, -0.01928711)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.1035156e-05, 0.5583668, -0.0637207)
 shape = SubResource("BoxShape3D_6gjqd")
 
 [node name="HandlePoint" type="Marker3D" parent="." unique_id=1447353661]

@@ -2,6 +2,10 @@ extends "res://scripts/carts/push_cart.gd"
 class_name RestockCart
 
 
+func _ready() -> void:
+	add_to_group("restock_carts")
+
+
 # ============================================================
 # INTERACTION PROMPT
 # ============================================================
