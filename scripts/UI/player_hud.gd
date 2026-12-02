@@ -67,13 +67,14 @@ func toggle_player_hud() -> void:
 
 func _on_scale_selected(id: int) -> void:
 	print("Scale menu ID: ", id)
-	for scale_data in Scales.SCALE_OPTIONS:
-		if scale_data["id"] == id:
-			Scales.selected_scale_id = id
-			Scales.selected_scale = scale_data["ratios"]
-			_update_scale_checkmark()
-			_play_scale_preview()
-			return
+
+	if id < 0 or id >= Scales.SCALE_OPTIONS.size():
+		return
+
+	SaveManager.save_local_scale_for_selected_slot(id)
+	_update_scale_checkmark()
+	_play_scale_preview()
+
 
 	Scales.selected_scale_id = id
 	_update_scale_checkmark()

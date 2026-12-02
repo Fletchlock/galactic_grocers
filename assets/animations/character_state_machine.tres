@@ -109,6 +109,7 @@ filters = ["Armature/Skeleton3D:hand.L", "Armature/Skeleton3D:hand.R"]
 [sub_resource type="AnimationNodeTimeScale" id="AnimationNodeTimeScale_y4gsw"]
 
 [sub_resource type="AnimationNodeBlendTree" id="AnimationNodeBlendTree_td4dg"]
+graph_offset = Vector2(-328.2403, -26.291582)
 nodes/output/position = Vector2(992, 112)
 nodes/BlendSpace1D/node = SubResource("AnimationNodeBlendSpace1D_pttyk")
 nodes/BlendSpace1D/position = Vector2(240, 96)

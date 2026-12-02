@@ -8,6 +8,7 @@ const SAVE_VERSION: int = 1
 const MAX_SAVE_SLOTS: int = 5
 const SAVE_PATH: String = LEGACY_SAVE_PATH
 const SAVE_ENCRYPTION_KEY_HEX: String = "27248985251193d115ad1c8dc8ca62ee65c83baba2429b2805a7838b372c7df0"
+const LOCAL_SCALE_SETTINGS_PATH := "user://scale_settings.cfg"
 
 var selected_slot: int = 1
 var reset_creation_date_on_save: bool = false
@@ -29,6 +30,8 @@ func _ready() -> void:
 
 		if saved_slot >= 1 and saved_slot <= MAX_SAVE_SLOTS:
 			selected_slot = saved_slot
+
+	load_local_scale_for_selected_slot()
 
 
 func remember_last_played_slot() -> void:
@@ -56,6 +59,7 @@ func select_slot(slot: int) -> bool:
 		clear_players()
 
 	selected_slot = slot
+	load_local_scale_for_selected_slot()
 	return true
 
 
@@ -253,6 +257,44 @@ func load_game() -> bool:
 	)
 
 	return true
+
+
+func load_local_scale_for_selected_slot() -> void:
+	var config := ConfigFile.new()
+	var error := config.load(LOCAL_SCALE_SETTINGS_PATH)
+
+	var scale_id := 1 # Default to Ionian if no preference is saved.
+	if error == OK:
+		scale_id = int(
+			config.get_value("scale_slots", str(selected_slot), 1)
+		)
+
+	_apply_scale(scale_id)
+
+
+func save_local_scale_for_selected_slot(scale_id: int) -> void:
+	var config := ConfigFile.new()
+	var error := config.load(LOCAL_SCALE_SETTINGS_PATH)
+
+	# A missing settings file is fine; start a new one.
+	if error != OK and error != ERR_FILE_NOT_FOUND:
+		push_warning("Could not read local scale settings.")
+
+	scale_id = clampi(scale_id, 0, Scales.SCALE_OPTIONS.size() - 1)
+	config.set_value("scale_slots", str(selected_slot), scale_id)
+
+	error = config.save(LOCAL_SCALE_SETTINGS_PATH)
+	if error != OK:
+		push_warning("Could not save local scale settings.")
+		return
+
+	_apply_scale(scale_id)
+
+
+func _apply_scale(scale_id: int) -> void:
+	scale_id = clampi(scale_id, 0, Scales.SCALE_OPTIONS.size() - 1)
+	Scales.selected_scale_id = scale_id
+	Scales.selected_scale = Scales.SCALE_OPTIONS[scale_id]["ratios"]
 
 
 func load_players_for_lobby() -> bool:
