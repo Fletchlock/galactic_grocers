@@ -43,8 +43,8 @@ var available_products: Array[ProductData] = []
 @export_range(1, 24) var order_end_hour: int = 21
 
 @export_group("Base Order Traffic")
-@export var order_interval_min: float = 60.0
-@export var order_interval_max: float = 90.0
+@export var order_interval_min: float = 40.0
+@export var order_interval_max: float = 70.0
 @export var minimum_order_gap: float = 20.0
 @export var completion_recovery: float = 60.0
 

@@ -15,7 +15,7 @@ size = Vector3(0.6483154, 0.023406982, 1.248291)
 size = Vector3(0.6483154, 0.91869736, 0.17675781)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_15jub"]
-size = Vector3(0.5790224, 1.0184852, 0.10198325)
+size = Vector3(0.5790224, 0.38939995, 0.10198325)
 
 [sub_resource type="SceneReplicationConfig" id="SceneReplicationConfig_2ap80"]
 properties/0/path = NodePath(".:position")
@@ -68,7 +68,7 @@ collision_layer = 256
 collision_mask = 0
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="InteractionArea" unique_id=803431923]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.010335088, -0.16958159, -0.007575497)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.010335088, -0.06790352, -0.007575497)
 shape = SubResource("BoxShape3D_15jub")
 
 [node name="MultiplayerSynchronizer" type="MultiplayerSynchronizer" parent="." unique_id=582863137]

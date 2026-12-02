@@ -116,6 +116,9 @@ func register_box(box: Node3D) -> bool:
 	)
 
 	_update_interaction_state()
+	
+	if is_instance_valid(upper_slot):
+		upper_slot._update_interaction_state()
 
 	return true
 
@@ -128,12 +131,13 @@ func _on_box_removed(box: Node3D) -> void:
 
 	_update_interaction_state()
 
+	if is_instance_valid(upper_slot):
+		upper_slot._update_interaction_state()
 
 func _update_interaction_state() -> void:
-	# An occupied slot uses the box's own interaction area.
 	interaction_shape.set_deferred(
 		"disabled",
-		is_occupied()
+		not can_store_box()
 	)
 
 	mesh_outline.hide()

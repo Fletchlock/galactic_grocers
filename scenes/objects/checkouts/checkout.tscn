@@ -17,7 +17,7 @@
 size = Vector3(0.6973034, 0.487508, 0.88288224)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_36puo"]
-size = Vector3(0.22708854, 0.43623805, 0.46698487)
+size = Vector3(0.25323957, 0.43623805, 0.51475644)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_6aigx"]
 size = Vector3(0.31628418, 0.06137085, 0.7788086)
@@ -88,11 +88,12 @@ metadata/_custom_type_script = "uid://cjpcpdqhqpcgo"
 collision_layer = 257
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="BagGrid/InteractionArea" unique_id=1370761931]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0014513433, 0.2178253, 9.393692e-05)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0002540648, 0.2178253, -0.00032627583)
 shape = SubResource("BoxShape3D_36puo")
 debug_color = Color(0.9847451, 0.4989375, 0.4725191, 1)
 
 [node name="BagMesh" type="MeshInstance3D" parent="BagGrid" unique_id=1686555808]
+transform = Transform3D(1.1, 0, 0, 0, 1, 0, 0, 0, 1.1, 0, 0, 0)
 mesh = ExtResource("4_36puo")
 
 [node name="BagPoint" type="Marker3D" parent="." unique_id=1567782599]
