@@ -39,12 +39,14 @@ func _process(_delta: float) -> void:
 
 	if not player_character.is_multiplayer_authority():
 		return
-
+	
+	_update_storage_slot_exceptions()
+	
+	interact_raycast_3d.force_raycast_update()
+	
 	if not is_colliding():
 		_clear_interaction()
 		return
-
-	interact_raycast_3d.force_raycast_update()
 
 	var collider: Node3D = get_collider() as Node3D
 
@@ -419,3 +421,21 @@ func _clear_scanner_order_selection(scanner: Node3D) -> void:
 
 	if scanner.order_selection_active:
 		scanner.cancel_order_selection()
+
+func _update_storage_slot_exceptions() -> void:
+	var carrying_box: bool = (
+		player_character.get("held_restock_box") != null
+	)
+
+	for node: Node in get_tree().get_nodes_in_group(
+		"restock_box_slots"
+	):
+		var storage_slot: RestockBoxSlot = node as RestockBoxSlot
+
+		if not is_instance_valid(storage_slot):
+			continue
+
+		if carrying_box:
+			remove_exception(storage_slot.interaction_area)
+		else:
+			add_exception(storage_slot.interaction_area)
