@@ -1,5 +1,14 @@
 [gd_resource type="AnimationNodeStateMachine" format=3 uid="uid://k24dl8h4178k"]
 
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_xrlsb"]
+animation = &"player_anims/checkout_idle"
+
+[sub_resource type="AnimationNodeBlendTree" id="AnimationNodeBlendTree_pttyk"]
+nodes/output/position = Vector2(720, 112)
+nodes/Animation/node = SubResource("AnimationNodeAnimation_xrlsb")
+nodes/Animation/position = Vector2(336, 160)
+node_connections = [&"output", 0, &"Animation"]
+
 [sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_4tmgi"]
 animation = &"player_anims/crouch_idle"
 
@@ -38,7 +47,6 @@ animation = &"player_anims/falling"
 [sub_resource type="AnimationNodeTimeScale" id="AnimationNodeTimeScale_ev8jc"]
 
 [sub_resource type="AnimationNodeBlendTree" id="AnimationNodeBlendTree_l2khc"]
-graph_offset = Vector2(-95.966995, 43.480988)
 nodes/output/position = Vector2(928, 112)
 nodes/Animation/node = SubResource("AnimationNodeAnimation_w60e8")
 nodes/Animation/position = Vector2(336, 128)
@@ -134,14 +142,26 @@ advance_condition = &"is_falling"
 advance_mode = 2
 advance_condition = &"is_grounded"
 
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_6vuci"]
+xfade_time = 0.2
+advance_mode = 2
+advance_expression = "is_using_checkout"
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_jxxpm"]
+xfade_time = 0.2
+advance_mode = 2
+advance_expression = "is_not_using_checkout"
+
 [resource]
+states/CheckoutState/node = SubResource("AnimationNodeBlendTree_pttyk")
+states/CheckoutState/position = Vector2(464.4, -23.712738)
 states/CrouchingState/node = SubResource("AnimationNodeBlendTree_jxxpm")
-states/CrouchingState/position = Vector2(561.0088, 140.73846)
+states/CrouchingState/position = Vector2(582.4418, 200.73846)
 states/End/position = Vector2(1044.8, -23.325539)
 states/FallingState/node = SubResource("AnimationNodeBlendTree_l2khc")
-states/FallingState/position = Vector2(561.04706, -135.56923)
+states/FallingState/position = Vector2(577.04706, -208.36923)
 states/MovementState/node = SubResource("AnimationNodeBlendTree_td4dg")
 states/MovementState/position = Vector2(218.528, -21.827684)
 states/Start/position = Vector2(-49.600006, -20.529224)
-transitions = ["Start", "MovementState", SubResource("AnimationNodeStateMachineTransition_05rbj"), "MovementState", "FallingState", SubResource("AnimationNodeStateMachineTransition_uc1cf"), "FallingState", "MovementState", SubResource("AnimationNodeStateMachineTransition_iynnv"), "MovementState", "CrouchingState", SubResource("AnimationNodeStateMachineTransition_4tmgi"), "CrouchingState", "MovementState", SubResource("AnimationNodeStateMachineTransition_o6irr"), "CrouchingState", "FallingState", SubResource("AnimationNodeStateMachineTransition_cxyl5"), "FallingState", "CrouchingState", SubResource("AnimationNodeStateMachineTransition_uxeqb")]
-graph_offset = Vector2(-260, -223.46153)
+transitions = ["Start", "MovementState", SubResource("AnimationNodeStateMachineTransition_05rbj"), "MovementState", "FallingState", SubResource("AnimationNodeStateMachineTransition_uc1cf"), "FallingState", "MovementState", SubResource("AnimationNodeStateMachineTransition_iynnv"), "MovementState", "CrouchingState", SubResource("AnimationNodeStateMachineTransition_4tmgi"), "CrouchingState", "MovementState", SubResource("AnimationNodeStateMachineTransition_o6irr"), "CrouchingState", "FallingState", SubResource("AnimationNodeStateMachineTransition_cxyl5"), "FallingState", "CrouchingState", SubResource("AnimationNodeStateMachineTransition_uxeqb"), "MovementState", "CheckoutState", SubResource("AnimationNodeStateMachineTransition_6vuci"), "CheckoutState", "MovementState", SubResource("AnimationNodeStateMachineTransition_jxxpm")]
+graph_offset = Vector2(-216, -284.46155)

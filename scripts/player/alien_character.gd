@@ -124,6 +124,7 @@ var checkout_mouse_sensitivity: float = 1.4
 @export var network_is_grounded: bool = true
 @export var network_is_crouching: bool = false
 @export var network_is_pushing_cart: bool = false
+@export var network_is_using_checkout: bool = false
 
 # Held product.
 @export var network_holding_item: bool = false
@@ -921,6 +922,10 @@ func _physics_process(delta: float) -> void:
 		_process_remote_player()
 		return
 
+	if checkout_mode_active:
+		_process_cashier_physics(delta)
+		return
+
 	_update_spill_cleaning(delta)
 
 	_update_camera_look(delta)
@@ -950,6 +955,23 @@ func _process_remote_player() -> void:
 	_update_remote_equipment_visuals()
 	_record_network_state()
 	_update_network_position()
+
+
+func _process_cashier_physics(delta: float) -> void:
+	player_checkout.update_cashier_position(delta)
+
+	velocity = Vector3.ZERO
+	network_anim_blend = 0.0
+	network_is_falling = false
+	network_is_grounded = true
+	network_on_moving_platform = false
+
+	network_position = global_position
+	network_velocity = Vector3.ZERO
+	network_rotation_y = armature_node.global_rotation.y
+
+	set_anim_tree()
+	_update_network_held_item_state()
 
 
 func _record_network_state() -> void:
@@ -1622,7 +1644,16 @@ func set_anim_tree() -> void:
 		"parameters/conditions/is_crouching",
 		network_is_crouching
 	)
+	
+	anim_tree.set(
+		"parameters/conditions/is_using_checkout",
+		network_is_using_checkout
+	)
 
+	anim_tree.set(
+		"parameters/conditions/is_not_using_checkout",
+		not network_is_using_checkout
+	)
 
 func _update_network_position() -> void:
 
@@ -1769,6 +1800,18 @@ func _update_network_position() -> void:
 
 
 func update_idle_look(delta: float) -> void:
+	# Disables headlook when using checkout
+	if network_is_using_checkout:
+		look_target = null
+
+		look_at_modifier.influence = move_toward(
+			look_at_modifier.influence,
+			0.0,
+			look_speed * delta
+		)
+
+		return	
+	
 	var grounded: bool = network_is_grounded
 
 	if is_multiplayer_authority():
