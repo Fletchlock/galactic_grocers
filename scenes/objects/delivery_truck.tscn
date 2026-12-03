@@ -4,6 +4,7 @@
 [ext_resource type="Texture2D" uid="uid://dcqxcl8wgxviu" path="res://assets/models/objects/delivery_truck_ItemGradient.png" id="2_5331b"]
 [ext_resource type="PackedScene" uid="uid://bbiv4n8nt5kyi" path="res://assets/models/objects/delivery_truck_door_baked.glb" id="2_fu584"]
 [ext_resource type="Animation" uid="uid://b43ht2sdg2bco" path="res://assets/models/objects/truck_wheel_rotation.res" id="4_3rncn"]
+[ext_resource type="PackedScene" uid="uid://ba5tl3t7umi12" path="res://scenes/objects/delivery_cargo_area.tscn" id="5_3rncn"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_6aigx"]
 size = Vector3(3.0062904, 1.1561091, 5.943165)
@@ -187,5 +188,9 @@ libraries/ = SubResource("AnimationLibrary_roobj")
 [node name="MultiplayerSynchronizer" type="MultiplayerSynchronizer" parent="." unique_id=639788337]
 root_path = NodePath("")
 replication_config = SubResource("SceneReplicationConfig_e3mcj")
+
+[node name="DeliveryCargoArea" parent="." unique_id=2065019424 instance=ExtResource("5_3rncn")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0.946, 1.15, 4.595)
+grid_columns = 4
 
 [editable path="delivery_truck_door_baked"]
