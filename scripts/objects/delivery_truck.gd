@@ -7,6 +7,17 @@ extends Node3D
 @onready var door_animation_player: AnimationPlayer = $delivery_truck_door_baked/AnimationPlayer
 @onready var door_collision: CollisionShape3D = $AnimatableBody3D/DoorCollisionShape3D
 @onready var delivery_cargo_area: DeliveryCargoArea = $DeliveryCargoArea
+@onready var exhaust_smoke: GPUParticles3D = $ExhaustParticles/ParticleSmoke
+
+# LIGHTING
+@onready var headlight_left: SpotLight3D = $Lights/HeadlightLeft
+@onready var headlight_right: SpotLight3D = $Lights/HeadlightRight
+
+@onready var brake_light_left: OmniLight3D = $Lights/BrakelightLeft
+@onready var brake_light_right: OmniLight3D = $Lights/BrakelightRight
+
+@onready var headlight_left_mesh: MeshInstance3D = $Lights/HeadlightLeftMesh
+@onready var headlight_right_mesh: MeshInstance3D = $Lights/HeadlightRightMesh
 
 # AUDIO
 @onready var engine_start: AudioStreamPlayer3D = $Audio/EngineStart
@@ -20,6 +31,11 @@ extends Node3D
 @export var engine_driving_pitch: float = 1.15
 @export var engine_pitch_ramp_duration: float = 1.0
 
+@export_group("Lights")
+@export var tail_light_energy: float = 0.3
+@export var brake_light_energy: float = 1.5
+@export var brake_light_fade_duration: float = 0.5
+
 const DOOR_ANIMATION: String = "door_open"
 const WHEEL_ANIMATION: String = "truck_wheel_rotation"
 const MOVEMENT_THRESHOLD: float = 0.01
@@ -32,11 +48,13 @@ var _engine_loop_volume: float = -5.0
 var _engine_start_volume: float = 0.0
 var _engine_crossfade_tween: Tween
 var _engine_pitch_tween: Tween
+var _brake_light_tween: Tween
 
 func _ready() -> void:
 	_previous_position = global_position
 	_engine_start_volume = engine_start.volume_db
 	_engine_loop_volume = engine_loop.volume_db
+	set_truck_lights(false)
 	if not door_animation_player.animation_finished.is_connected(_on_door_animation_finished):
 		door_animation_player.animation_finished.connect(_on_door_animation_finished)
 
@@ -147,6 +165,8 @@ func is_door_closed() -> bool:
 func play_engine_start() -> void:
 	stop_engine_audio()
 
+	exhaust_smoke.emitting = true
+
 	engine_start.volume_db = _engine_start_volume
 	engine_start.play()
 
@@ -189,6 +209,7 @@ func play_engine_loop() -> void:
 func fade_engine_loop() -> void:
 	_cancel_engine_fade()
 	_cancel_engine_crossfade()
+	exhaust_smoke.emitting = false
 
 	if not engine_loop.playing:
 		return
@@ -288,3 +309,62 @@ func _cancel_engine_pitch_tween() -> void:
 			_engine_pitch_tween.kill()
 
 	_engine_pitch_tween = null
+
+
+# ==================== Truck Lights ====================
+
+
+@rpc("authority", "call_local", "reliable")
+func set_truck_lights(enabled: bool) -> void:
+	_cancel_brake_light_tween()
+
+	headlight_left.visible = enabled
+	headlight_right.visible = enabled
+
+	headlight_left_mesh.visible = enabled
+	headlight_right_mesh.visible = enabled
+
+	brake_light_left.visible = enabled
+	brake_light_right.visible = enabled
+
+	if enabled:
+		brake_light_left.light_energy = brake_light_energy
+		brake_light_right.light_energy = brake_light_energy
+	else:
+		brake_light_left.light_energy = 0.0
+		brake_light_right.light_energy = 0.0
+
+
+@rpc("authority", "call_local", "reliable")
+func set_brake_lights(braking: bool) -> void:
+	_cancel_brake_light_tween()
+
+	if braking:
+		brake_light_left.light_energy = brake_light_energy
+		brake_light_right.light_energy = brake_light_energy
+		return
+
+	_brake_light_tween = create_tween()
+	_brake_light_tween.set_parallel(true)
+
+	_brake_light_tween.tween_property(
+		brake_light_left,
+		"light_energy",
+		tail_light_energy,
+		brake_light_fade_duration
+	)
+
+	_brake_light_tween.tween_property(
+		brake_light_right,
+		"light_energy",
+		tail_light_energy,
+		brake_light_fade_duration
+	)
+
+
+func _cancel_brake_light_tween() -> void:
+	if _brake_light_tween != null:
+		if _brake_light_tween.is_valid():
+			_brake_light_tween.kill()
+
+	_brake_light_tween = null
