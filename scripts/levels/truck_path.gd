@@ -11,6 +11,8 @@ enum TruckState {
 	IDLE,
 	ARRIVING,
 	PARKED,
+	WAITING_TO_DEPART,
+	CLOSING_DOOR,
 	DEPARTING
 }
 
@@ -76,6 +78,12 @@ func _physics_process(delta: float) -> void:
 		TruckState.ARRIVING:
 			_process_arrival(delta)
 
+		TruckState.WAITING_TO_DEPART:
+			_process_waiting_to_depart()
+
+		TruckState.CLOSING_DOOR:
+			_process_closing_door()
+
 		TruckState.DEPARTING:
 			_process_departure(delta)
 
@@ -109,13 +117,11 @@ func depart() -> void:
 	if current_state != TruckState.PARKED:
 		return
 
-	delivery_truck._set_door_open(false)
-
-	current_state = TruckState.DEPARTING
+	current_state = TruckState.WAITING_TO_DEPART
 
 	_broadcast_state(true)
 
-	print("DeliveryTruck: Departing")
+	print("DeliveryTruck: Waiting to depart")
 
 
 # Movement
@@ -147,6 +153,40 @@ func _process_departure(delta: float) -> void:
 		print("DeliveryTruck: Departed")
 
 		truck_departed.emit()
+
+
+func _process_waiting_to_depart() -> void:
+	if not delivery_truck.is_cargo_clear():
+		return
+
+	delivery_truck._set_door_open(false)
+
+	current_state = TruckState.CLOSING_DOOR
+
+	_broadcast_state(true)
+
+	print("DeliveryTruck: Closing door")
+
+
+func _process_closing_door() -> void:
+	if not delivery_truck.is_cargo_clear():
+		delivery_truck._set_door_open(true)
+
+		current_state = TruckState.WAITING_TO_DEPART
+
+		_broadcast_state(true)
+
+		print("DeliveryTruck: Cargo occupied, reopening door")
+		return
+
+	if not delivery_truck.is_door_closed():
+		return
+
+	current_state = TruckState.DEPARTING
+
+	_broadcast_state(true)
+
+	print("DeliveryTruck: Departing")
 
 
 # Client Movement

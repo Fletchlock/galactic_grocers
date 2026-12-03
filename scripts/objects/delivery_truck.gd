@@ -1,6 +1,8 @@
 extends Node3D
 
 
+@export var cargo_clear_area: Area3D
+
 @onready var animation_player: AnimationPlayer = $AnimationPlayer
 @onready var door_animation_player: AnimationPlayer = $delivery_truck_door_baked/AnimationPlayer
 
@@ -59,3 +61,20 @@ func _sync_door_state(open: bool) -> void:
 		door_animation_player.play(DOOR_ANIMATION)
 	else:
 		door_animation_player.play_backwards(DOOR_ANIMATION)
+
+
+# Departure Safety
+
+func is_cargo_clear() -> bool:
+	if not is_instance_valid(cargo_clear_area):
+		return false
+
+	for body: Node3D in cargo_clear_area.get_overlapping_bodies():
+		if body.is_in_group("player"):
+			return false
+
+	return true
+
+
+func is_door_closed() -> bool:
+	return not door_is_open and not door_animation_player.is_playing()
