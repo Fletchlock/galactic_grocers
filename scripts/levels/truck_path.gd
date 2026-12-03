@@ -22,6 +22,7 @@ enum TruckState {
 @export_group("Movement")
 @export var arrival_speed: float = 5.0
 @export var departure_speed: float = 5.0
+@export var brake_light_lead_time: float = 1.0
 
 @export_group("Networking")
 @export var sync_interval: float = 0.05
@@ -51,6 +52,8 @@ var _last_received_sequence: int = -1
 var _starting_for_departure: bool = false
 var _audio_state_timer: float = 0.0
 var _engine_crossfade_started: bool = false
+
+var _arrival_brakes_applied: bool = false
 
 func _ready() -> void:
 	if curve == null or curve.point_count < 2:
@@ -143,6 +146,10 @@ func start_delivery() -> void:
 	if current_state != TruckState.IDLE:
 		return
 
+	_arrival_brakes_applied = false
+
+	delivery_truck.set_truck_lights.rpc(true)
+
 	_start_engine(false)
 
 
@@ -165,6 +172,19 @@ func depart() -> void:
 # Movement
 
 func _process_arrival(delta: float) -> void:
+	var remaining_distance: float = absf(
+		_stop_progress - path_follow.progress
+	)
+
+	var braking_distance: float = (
+		arrival_speed * brake_light_lead_time
+	)
+
+	if not _arrival_brakes_applied:
+		if remaining_distance <= braking_distance:
+			_arrival_brakes_applied = true
+			delivery_truck.set_brake_lights.rpc(true)
+
 	path_follow.progress = move_toward(
 		path_follow.progress,
 		_stop_progress,
@@ -198,7 +218,8 @@ func _process_departure(delta: float) -> void:
 
 	if is_equal_approx(path_follow.progress, _end_progress):
 		delivery_truck.stop_engine_audio.rpc()
-
+		delivery_truck.set_truck_lights.rpc(false)
+		
 		_reset_truck()
 
 		_broadcast_state(true)
@@ -319,10 +340,10 @@ func _apply_network_state(
 func _on_truck_arrived() -> void:
 	current_state = TruckState.PARKED
 	
+	delivery_truck.set_truck_lights.rpc(false)
 	delivery_truck.set_engine_driving_pitch.rpc(false)
 	delivery_truck.fade_engine_loop.rpc()
 	delivery_truck.play_horn.rpc()
-
 	delivery_truck.set_delivery_available(true)
 
 	StockOrderManager.process_due_deliveries()
@@ -397,6 +418,7 @@ func _process_starting_engine(delta: float) -> void:
 		print("DeliveryTruck: Arriving")
 
 	delivery_truck.set_engine_driving_pitch.rpc(true)
+	delivery_truck.set_brake_lights.rpc(false)
 
 	_broadcast_state(true)
 
@@ -411,6 +433,7 @@ func _start_departure_horn() -> void:
 		delivery_truck.get_horn_duration()
 	)
 
+	delivery_truck.set_truck_lights.rpc(true)
 	delivery_truck.play_horn.rpc()
 
 	_broadcast_state(true)
@@ -432,6 +455,7 @@ func _process_departure_horn(delta: float) -> void:
 func _cancel_departure() -> void:
 	delivery_truck.stop_engine_audio.rpc()
 	delivery_truck._set_door_open(true)
+	delivery_truck.set_truck_lights.rpc(false)
 
 	_audio_state_timer = 0.0
 	_starting_for_departure = false

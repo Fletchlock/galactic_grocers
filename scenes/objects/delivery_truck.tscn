@@ -8,6 +8,7 @@
 [ext_resource type="AudioStream" uid="uid://rqt3ouc81wlb" path="res://assets/sounds/truck_engine_start.wav" id="6_7vplc"]
 [ext_resource type="AudioStream" uid="uid://cfxjctfpl4llm" path="res://assets/sounds/truck_engine_idle_loop.wav" id="7_1disq"]
 [ext_resource type="AudioStream" uid="uid://3fwewhs4pjkb" path="res://assets/sounds/truck_honk_horn.wav" id="8_pty18"]
+[ext_resource type="PackedScene" uid="uid://d25eg67d66mf8" path="res://scenes/objects/particle_smoke.tscn" id="9_1disq"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_6aigx"]
 size = Vector3(3.0062904, 1.1561091, 5.943165)
@@ -82,6 +83,16 @@ _data = {
 }
 
 [sub_resource type="SceneReplicationConfig" id="SceneReplicationConfig_e3mcj"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_hd853"]
+albedo_color = Color(0.87848246, 0.9147806, 0.32283497, 1)
+emission_enabled = true
+emission = Color(0.9422452, 0.94957846, 0.6109533, 1)
+emission_energy_multiplier = 10.0
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_6aigx"]
+material = SubResource("StandardMaterial3D_hd853")
+size = Vector2(0.52, 0.15)
 
 [node name="DeliveryTruck" type="Node3D" unique_id=113087232 node_paths=PackedStringArray("cargo_clear_area")]
 script = ExtResource("1_e3mcj")
@@ -201,22 +212,72 @@ grid_columns = 4
 [node name="Audio" type="Node3D" parent="." unique_id=1332103320]
 
 [node name="EngineStart" type="AudioStreamPlayer3D" parent="Audio" unique_id=699918221]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.050357, -2.2147388)
 stream = ExtResource("6_7vplc")
 unit_size = 7.0
 max_distance = 60.0
 bus = &"SFX"
 
 [node name="EngineLoop" type="AudioStreamPlayer3D" parent="Audio" unique_id=499751984]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.050357, -2.2147388)
 stream = ExtResource("7_1disq")
 unit_size = 7.0
 max_distance = 60.0
 bus = &"SFX"
 
 [node name="Horn" type="AudioStreamPlayer3D" parent="Audio" unique_id=474969602]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.313091, -2.3031883)
 stream = ExtResource("8_pty18")
 volume_db = 5.0
 unit_size = 16.0
 max_distance = 100.0
 bus = &"SFX"
+
+[node name="ExhaustParticles" type="Node3D" parent="." unique_id=308244234]
+
+[node name="ParticleSmoke" parent="ExhaustParticles" unique_id=473360334 instance=ExtResource("9_1disq")]
+transform = Transform3D(0.5867139, 0.36709106, -0.72181076, -0.57987756, 0.8126317, -0.058065526, 0.5652511, 0.45262972, 0.68965036, 1.4869493, 0.7270086, 4.318544)
+emitting = false
+amount = 30
+lifetime = 3.5
+speed_scale = 1.2
+
+[node name="Lights" type="Node3D" parent="." unique_id=1918773900]
+
+[node name="HeadlightLeft" type="SpotLight3D" parent="Lights" unique_id=2068175144]
+transform = Transform3D(1, 0, 0, 0, 0.99033266, 0.13871276, 0, -0.13871276, 0.99033266, -1.1227489, 0.9631623, -3.1533797)
+light_color = Color(0.95974797, 0.9597915, 0.76363325, 1)
+light_energy = 5.0
+spot_range = 15.0
+spot_attenuation = 1.5
+spot_angle = 9.84
+
+[node name="HeadlightRight" type="SpotLight3D" parent="Lights" unique_id=1810844883]
+transform = Transform3D(1, 0, 0, 0, 0.99033266, 0.13871276, 0, -0.13871276, 0.99033266, 1.1355071, 0.9631623, -3.1533797)
+light_color = Color(0.95974797, 0.9597915, 0.76363325, 1)
+light_energy = 5.0
+spot_range = 15.0
+spot_attenuation = 1.5
+spot_angle = 9.84
+
+[node name="BrakelightLeft" type="OmniLight3D" parent="Lights" unique_id=749770217]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.9579153, 0.91223323, 5.018844)
+light_color = Color(0.7519646, 0.048168607, 0.3881953, 1)
+light_energy = 0.3
+omni_range = 2.5
+
+[node name="BrakelightRight" type="OmniLight3D" parent="Lights" unique_id=777521151]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.95489836, 0.91223323, 5.018844)
+light_color = Color(0.7519646, 0.048168607, 0.3881953, 1)
+light_energy = 0.3
+omni_range = 2.5
+
+[node name="HeadlightLeftMesh" type="MeshInstance3D" parent="Lights" unique_id=1946772412]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, -1.1121742, 0.9631623, -3.1613586)
+mesh = SubResource("PlaneMesh_6aigx")
+
+[node name="HeadlightRightMesh" type="MeshInstance3D" parent="Lights" unique_id=1398930133]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 1.112, 0.963, -3.161)
+mesh = SubResource("PlaneMesh_6aigx")
 
 [editable path="delivery_truck_door_baked"]
