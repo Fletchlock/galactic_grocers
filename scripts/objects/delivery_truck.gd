@@ -16,7 +16,9 @@ extends Node3D
 @export_group("Audio")
 @export var engine_fade_duration: float = 1.0
 @export var engine_crossfade_duration: float = 0.8
-
+@export var engine_idle_pitch: float = 1.0
+@export var engine_driving_pitch: float = 1.15
+@export var engine_pitch_ramp_duration: float = 1.0
 
 const DOOR_ANIMATION: String = "door_open"
 const WHEEL_ANIMATION: String = "truck_wheel_rotation"
@@ -29,6 +31,7 @@ var _engine_fade_tween: Tween
 var _engine_loop_volume: float = -5.0
 var _engine_start_volume: float = 0.0
 var _engine_crossfade_tween: Tween
+var _engine_pitch_tween: Tween
 
 func _ready() -> void:
 	_previous_position = global_position
@@ -150,7 +153,6 @@ func play_engine_start() -> void:
 
 @rpc("authority", "call_local", "reliable")
 func play_engine_loop() -> void:
-	print("ENGINE: Starting crossfade")
 	_cancel_engine_fade()
 	_cancel_engine_crossfade()
 
@@ -160,19 +162,23 @@ func play_engine_loop() -> void:
 	_engine_crossfade_tween = create_tween()
 	_engine_crossfade_tween.set_parallel(true)
 
-	_engine_crossfade_tween.tween_property(
-		engine_start,
-		"volume_linear",
-		0.0,
-		engine_crossfade_duration
-	)
-
+	# Bring the idle loop in early.
 	_engine_crossfade_tween.tween_property(
 		engine_loop,
 		"volume_linear",
 		db_to_linear(_engine_loop_volume),
-		engine_crossfade_duration
-	)
+		engine_crossfade_duration * 0.6
+	).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+
+	# Keep the starting sound audible for longer.
+	_engine_crossfade_tween.tween_property(
+		engine_start,
+		"volume_linear",
+		0.0,
+		engine_crossfade_duration * 0.6
+	).set_delay(
+		engine_crossfade_duration * 0.4
+	).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
 
 	_engine_crossfade_tween.chain().tween_callback(
 		_finish_engine_crossfade
@@ -210,12 +216,15 @@ func play_horn() -> void:
 func stop_engine_audio() -> void:
 	_cancel_engine_fade()
 	_cancel_engine_crossfade()
+	_cancel_engine_pitch_tween()
 
 	engine_start.stop()
 	engine_loop.stop()
 
 	engine_start.volume_db = _engine_start_volume
 	engine_loop.volume_db = _engine_loop_volume
+
+	engine_loop.pitch_scale = engine_idle_pitch
 
 
 func _cancel_engine_fade() -> void:
@@ -252,4 +261,30 @@ func _finish_engine_crossfade() -> void:
 	engine_start.stop()
 	engine_start.volume_db = _engine_start_volume
 	engine_loop.volume_db = _engine_loop_volume
-	print("ENGINE: Crossfade complete. Volume: ", engine_loop.volume_db)
+
+
+@rpc("authority", "call_local", "reliable")
+func set_engine_driving_pitch(driving: bool) -> void:
+	_cancel_engine_pitch_tween()
+
+	var target_pitch: float = (
+		engine_driving_pitch if driving
+		else engine_idle_pitch
+	)
+
+	_engine_pitch_tween = create_tween()
+
+	_engine_pitch_tween.tween_property(
+		engine_loop,
+		"pitch_scale",
+		target_pitch,
+		engine_pitch_ramp_duration
+	).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+
+
+func _cancel_engine_pitch_tween() -> void:
+	if _engine_pitch_tween != null:
+		if _engine_pitch_tween.is_valid():
+			_engine_pitch_tween.kill()
+
+	_engine_pitch_tween = null

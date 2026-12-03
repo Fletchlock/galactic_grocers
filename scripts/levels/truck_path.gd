@@ -318,7 +318,8 @@ func _apply_network_state(
 
 func _on_truck_arrived() -> void:
 	current_state = TruckState.PARKED
-
+	
+	delivery_truck.set_engine_driving_pitch.rpc(false)
 	delivery_truck.fade_engine_loop.rpc()
 	delivery_truck.play_horn.rpc()
 
@@ -394,6 +395,8 @@ func _process_starting_engine(delta: float) -> void:
 	else:
 		current_state = TruckState.ARRIVING
 		print("DeliveryTruck: Arriving")
+
+	delivery_truck.set_engine_driving_pitch.rpc(true)
 
 	_broadcast_state(true)
 
