@@ -88,8 +88,28 @@ func _on_door_animation_finished(anim_name: StringName) -> void:
 
 # Departure Safety
 
+func has_cargo_boxes() -> bool:
+	if not is_instance_valid(cargo_clear_area):
+		return true
+
+	for area: Area3D in cargo_clear_area.get_overlapping_areas():
+		var box: RestockBox = area.get_parent() as RestockBox
+
+		if box == null:
+			continue
+
+		if box.is_in_group("restock_boxes"):
+			if not box.is_queued_for_deletion():
+				return true
+
+	return false
+
+
 func is_cargo_clear() -> bool:
 	if not is_instance_valid(cargo_clear_area):
+		return false
+
+	if has_cargo_boxes():
 		return false
 
 	for body: Node3D in cargo_clear_area.get_overlapping_bodies():
