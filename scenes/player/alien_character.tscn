@@ -29,7 +29,7 @@
 [ext_resource type="ArrayMesh" uid="uid://bb6cm14i20mjg" path="res://assets/models/characters/alien/clothing mesh/alien_character_alien_shoes_02.res" id="13_u7qxw"]
 [ext_resource type="ArrayMesh" uid="uid://fqegt5bvflks" path="res://assets/models/characters/alien/clothing mesh/alien_helmets_alien_helmet_01.res" id="14_823jn"]
 [ext_resource type="ArrayMesh" uid="uid://bgnt0ieu18huh" path="res://assets/models/characters/alien/clothing mesh/alien_character_alien_shoes_03.res" id="14_h278e"]
-[ext_resource type="ArrayMesh" uid="uid://br6378bgiad1t" path="res://assets/models/characters/alien/clothing mesh/alien_helmets_alien_hat_01.res" id="15_u7qxw"]
+[ext_resource type="ArrayMesh" uid="uid://cig8chyrt67ks" path="res://assets/models/characters/alien/clothing mesh/alien_helmets_alien_hat_01.res" id="15_u7qxw"]
 [ext_resource type="Script" uid="uid://s1w7x23w0oek" path="res://scripts/player/player_checkout.gd" id="24_ijv2g"]
 [ext_resource type="Material" uid="uid://yf1v4oic3fut" path="res://assets/materials/alien_skin.tres" id="25_7mdse"]
 [ext_resource type="Script" uid="uid://csylbaceah12b" path="res://scripts/player/player_product_rotation.gd" id="25_m072t"]

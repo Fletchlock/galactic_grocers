@@ -336,6 +336,8 @@ size = Vector3(0.30395508, 0.14077044, 0.362854)
 [sub_resource type="BoxShape3D" id="BoxShape3D_a44bd"]
 size = Vector3(0.15701294, 0.3510437, 0.21118164)
 
+[sub_resource type="Curve3D" id="Curve3D_t08rh"]
+
 [node name="ThirdPersonLevel" type="Node3D" unique_id=1122241509]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.321, 0)
 script = ExtResource("1_c3yyn")
@@ -1576,7 +1578,14 @@ transform = Transform3D(1, 0, 0, 0, 0.99040276, 0.13821132, 0, -0.13821132, 0.99
 
 [node name="Deliveries" type="Node3D" parent="." unique_id=488423772]
 
-[node name="DeliveryTruck" parent="Deliveries" unique_id=366024847 instance=ExtResource("86_keq6l")]
+[node name="TruckPath" type="Path3D" parent="Deliveries" unique_id=1670710467]
+curve = SubResource("Curve3D_t08rh")
+
+[node name="TruckPathFollow" type="PathFollow3D" parent="Deliveries/TruckPath" unique_id=74328011]
+rotation_mode = 1
+loop = false
+
+[node name="DeliveryTruck" parent="Deliveries/TruckPath/TruckPathFollow" unique_id=366024847 instance=ExtResource("86_keq6l")]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 2.3435404, -1.3788818, 11.1467085)
 
 [node name="DeliveryCargoArea" parent="Deliveries" unique_id=2065019424 instance=ExtResource("78_qtxe7")]
@@ -1586,6 +1595,9 @@ stack_height = 2
 
 [node name="SpawnOrigin" parent="Deliveries/DeliveryCargoArea" index="0" unique_id=1591372995]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -0.41953206, 0, -0.1911459)
+
+[node name="DeliveryStop" type="Marker3D" parent="Deliveries" unique_id=873034442]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 2.3435404, -1.3788818, 11.1467085)
 
 [node name="MultiplayerSpawner" type="MultiplayerSpawner" parent="Deliveries" unique_id=1604925430]
 _spawnable_scenes = PackedStringArray("uid://c88mc0n2e36gd")
@@ -1669,6 +1681,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.861133, -1.3201431, 2.6262
 [editable path="ScannerHolder"]
 [editable path="ScannerHolder/RestockScanner"]
 [editable path="Mop"]
-[editable path="Deliveries/DeliveryTruck"]
-[editable path="Deliveries/DeliveryTruck/delivery_truck_door_baked"]
+[editable path="Deliveries/TruckPath/TruckPathFollow/DeliveryTruck"]
+[editable path="Deliveries/TruckPath/TruckPathFollow/DeliveryTruck/delivery_truck_door_baked"]
 [editable path="Deliveries/DeliveryCargoArea"]
