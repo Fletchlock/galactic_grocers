@@ -5,6 +5,9 @@
 [ext_resource type="PackedScene" uid="uid://bbiv4n8nt5kyi" path="res://assets/models/objects/delivery_truck_door_baked.glb" id="2_fu584"]
 [ext_resource type="Animation" uid="uid://b43ht2sdg2bco" path="res://assets/models/objects/truck_wheel_rotation.res" id="4_3rncn"]
 [ext_resource type="PackedScene" uid="uid://ba5tl3t7umi12" path="res://scenes/objects/delivery_cargo_area.tscn" id="5_3rncn"]
+[ext_resource type="AudioStream" uid="uid://rqt3ouc81wlb" path="res://assets/sounds/truck_engine_start.wav" id="6_7vplc"]
+[ext_resource type="AudioStream" uid="uid://cfxjctfpl4llm" path="res://assets/sounds/truck_engine_idle_loop.wav" id="7_1disq"]
+[ext_resource type="AudioStream" uid="uid://3fwewhs4pjkb" path="res://assets/sounds/truck_honk_horn.wav" id="8_pty18"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_6aigx"]
 size = Vector3(3.0062904, 1.1561091, 5.943165)
@@ -191,7 +194,27 @@ replication_config = SubResource("SceneReplicationConfig_e3mcj")
 
 [node name="DeliveryCargoArea" parent="." unique_id=2065019424 instance=ExtResource("5_3rncn")]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0.946, 1.15, 4.595)
-available = null
 grid_columns = 4
+
+[node name="Audio" type="Node3D" parent="." unique_id=1332103320]
+
+[node name="EngineStart" type="AudioStreamPlayer3D" parent="Audio" unique_id=699918221]
+stream = ExtResource("6_7vplc")
+unit_size = 8.0
+max_distance = 60.0
+bus = &"SFX"
+
+[node name="EngineLoop" type="AudioStreamPlayer3D" parent="Audio" unique_id=499751984]
+stream = ExtResource("7_1disq")
+volume_db = -5.0
+unit_size = 8.0
+max_distance = 60.0
+bus = &"SFX"
+
+[node name="Horn" type="AudioStreamPlayer3D" parent="Audio" unique_id=474969602]
+stream = ExtResource("8_pty18")
+unit_size = 15.0
+max_distance = 100.0
+bus = &"SFX"
 
 [editable path="delivery_truck_door_baked"]

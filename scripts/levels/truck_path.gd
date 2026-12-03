@@ -81,6 +81,9 @@ func _physics_process(delta: float) -> void:
 		TruckState.ARRIVING:
 			_process_arrival(delta)
 
+		TruckState.PARKED:
+			_process_parked()
+
 		TruckState.WAITING_TO_DEPART:
 			_process_waiting_to_depart()
 
@@ -164,6 +167,19 @@ func _process_arrival(delta: float) -> void:
 	if is_equal_approx(path_follow.progress, _stop_progress):
 		path_follow.progress = _stop_progress
 		_on_truck_arrived()
+
+
+func _process_parked() -> void:
+	if test_delivery:
+		return
+
+	if delivery_truck.door_animation_player.is_playing():
+		return
+
+	if delivery_truck.has_cargo_boxes():
+		return
+
+	depart()
 
 
 func _process_departure(delta: float) -> void:
@@ -298,8 +314,13 @@ func _apply_network_state(
 func _on_truck_arrived() -> void:
 	current_state = TruckState.PARKED
 
-	delivery_truck._set_door_open(true)
 	delivery_truck.set_delivery_available(true)
+
+	StockOrderManager.process_due_deliveries()
+
+	delivery_truck.set_delivery_available(false)
+
+	delivery_truck._set_door_open(true)
 
 	_broadcast_state(true)
 

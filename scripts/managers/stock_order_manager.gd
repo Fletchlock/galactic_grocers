@@ -77,6 +77,17 @@ func has_due_deliveries() -> bool:
 	return false
 
 
+func process_due_deliveries() -> void:
+	if not multiplayer.is_server():
+		return
+
+	_on_clock_updated(
+		DayManager.current_day,
+		DayManager.current_hour,
+		DayManager.current_minute
+	)
+
+
 func is_product_available_for_order(product_path: String) -> bool:
 	for node: Node in get_tree().get_nodes_in_group(
 		"product_displays"
