@@ -23,6 +23,7 @@ extends Node3D
 @onready var engine_start: AudioStreamPlayer3D = $Audio/EngineStart
 @onready var engine_loop: AudioStreamPlayer3D = $Audio/EngineLoop
 @onready var horn: AudioStreamPlayer3D = $Audio/Horn
+@onready var door_audio: AudioStreamPlayer3D = $Audio/Door
 
 @export_group("Audio")
 @export var engine_fade_duration: float = 1.0
@@ -105,6 +106,9 @@ func _sync_door_state(open: bool) -> void:
 	door_is_open = open
 
 	door_collision.set_deferred("disabled", true)
+
+	door_audio.stop()
+	door_audio.play()
 
 	if open:
 		door_animation_player.play(DOOR_ANIMATION)
