@@ -8,6 +8,13 @@ extends Node3D
 @onready var door_collision: CollisionShape3D = $AnimatableBody3D/DoorCollisionShape3D
 @onready var delivery_cargo_area: DeliveryCargoArea = $DeliveryCargoArea
 
+# AUDIO
+@onready var engine_start: AudioStreamPlayer3D = $Audio/EngineStart
+@onready var engine_loop: AudioStreamPlayer3D = $Audio/EngineLoop
+@onready var horn: AudioStreamPlayer3D = $Audio/Horn
+
+@export_group("Audio")
+@export var engine_fade_duration: float = 1.0
 
 const DOOR_ANIMATION: String = "door_open"
 const WHEEL_ANIMATION: String = "truck_wheel_rotation"
@@ -16,7 +23,8 @@ const MOVEMENT_THRESHOLD: float = 0.01
 
 var door_is_open: bool = false
 var _previous_position: Vector3 = Vector3.ZERO
-
+var _engine_fade_tween: Tween
+var _engine_loop_volume: float = -5.0
 
 func _ready() -> void:
 	_previous_position = global_position
@@ -30,7 +38,7 @@ func _physics_process(delta: float) -> void:
 	var is_moving: bool = movement_speed > MOVEMENT_THRESHOLD
 
 	_update_wheel_animation(is_moving)
-
+	_engine_loop_volume = engine_loop.volume_db
 	_previous_position = global_position
 
 
@@ -124,3 +132,80 @@ func is_cargo_clear() -> bool:
 
 func is_door_closed() -> bool:
 	return not door_is_open and not door_animation_player.is_playing()
+
+
+# ==================== Truck Audio ====================
+
+@rpc("authority", "call_local", "reliable")
+func play_engine_start() -> void:
+	stop_engine_audio()
+	engine_start.play()
+
+
+@rpc("authority", "call_local", "reliable")
+func play_engine_loop() -> void:
+	_cancel_engine_fade()
+
+	engine_start.stop()
+	engine_loop.volume_db = _engine_loop_volume
+
+	if not engine_loop.playing:
+		engine_loop.play()
+
+
+@rpc("authority", "call_local", "reliable")
+func fade_engine_loop() -> void:
+	_cancel_engine_fade()
+
+	if not engine_loop.playing:
+		return
+
+	_engine_fade_tween = create_tween()
+
+	_engine_fade_tween.tween_property(
+		engine_loop,
+		"volume_db",
+		-60.0,
+		engine_fade_duration
+	)
+
+	_engine_fade_tween.tween_callback(
+		engine_loop.stop
+	)
+
+
+@rpc("authority", "call_local", "reliable")
+func play_horn() -> void:
+	horn.play()
+
+
+@rpc("authority", "call_local", "reliable")
+func stop_engine_audio() -> void:
+	_cancel_engine_fade()
+
+	engine_start.stop()
+	engine_loop.stop()
+
+	engine_loop.volume_db = _engine_loop_volume
+
+
+func _cancel_engine_fade() -> void:
+	if _engine_fade_tween != null:
+		if _engine_fade_tween.is_valid():
+			_engine_fade_tween.kill()
+
+	_engine_fade_tween = null
+
+
+func get_engine_start_duration() -> float:
+	if engine_start.stream == null:
+		return 0.0
+
+	return engine_start.stream.get_length() / engine_start.pitch_scale
+
+
+func get_horn_duration() -> float:
+	if horn.stream == null:
+		return 0.0
+
+	return horn.stream.get_length() / horn.pitch_scale

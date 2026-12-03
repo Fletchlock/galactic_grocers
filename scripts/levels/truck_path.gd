@@ -13,7 +13,9 @@ enum TruckState {
 	PARKED,
 	WAITING_TO_DEPART,
 	CLOSING_DOOR,
-	DEPARTING
+	DEPARTING,
+	STARTING_ENGINE,
+	DEPARTURE_HORN
 }
 
 
@@ -46,6 +48,8 @@ var _sync_timer: float = 0.0
 var _sync_sequence: int = 0
 var _last_received_sequence: int = -1
 
+var _starting_for_departure: bool = false
+var _audio_state_timer: float = 0.0
 
 func _ready() -> void:
 	if curve == null or curve.point_count < 2:
@@ -78,6 +82,9 @@ func _physics_process(delta: float) -> void:
 		return
 
 	match current_state:
+		TruckState.STARTING_ENGINE:
+			_process_starting_engine(delta)
+
 		TruckState.ARRIVING:
 			_process_arrival(delta)
 
@@ -89,6 +96,9 @@ func _physics_process(delta: float) -> void:
 
 		TruckState.CLOSING_DOOR:
 			_process_closing_door()
+
+		TruckState.DEPARTURE_HORN:
+			_process_departure_horn(delta)
 
 		TruckState.DEPARTING:
 			_process_departure(delta)
@@ -132,11 +142,7 @@ func start_delivery() -> void:
 	if current_state != TruckState.IDLE:
 		return
 
-	current_state = TruckState.ARRIVING
-
-	_broadcast_state(true)
-
-	print("DeliveryTruck: Arriving")
+	_start_engine(false)
 
 
 func depart() -> void:
@@ -190,6 +196,8 @@ func _process_departure(delta: float) -> void:
 	)
 
 	if is_equal_approx(path_follow.progress, _end_progress):
+		delivery_truck.stop_engine_audio.rpc()
+
 		_reset_truck()
 
 		_broadcast_state(true)
@@ -226,11 +234,7 @@ func _process_closing_door() -> void:
 	if not delivery_truck.is_door_closed():
 		return
 
-	current_state = TruckState.DEPARTING
-
-	_broadcast_state(true)
-
-	print("DeliveryTruck: Departing")
+	_start_engine(true)
 
 
 # Client Movement
@@ -314,6 +318,9 @@ func _apply_network_state(
 func _on_truck_arrived() -> void:
 	current_state = TruckState.PARKED
 
+	delivery_truck.fade_engine_loop.rpc()
+	delivery_truck.play_horn.rpc()
+
 	delivery_truck.set_delivery_available(true)
 
 	StockOrderManager.process_due_deliveries()
@@ -341,3 +348,92 @@ func _reset_truck() -> void:
 	path_follow.reset_physics_interpolation()
 
 	current_state = TruckState.IDLE
+
+
+# ==================== Engine Starting ====================
+
+
+func _start_engine(for_departure: bool) -> void:
+	_starting_for_departure = for_departure
+
+	_audio_state_timer = (
+		delivery_truck.get_engine_start_duration()
+	)
+
+	current_state = TruckState.STARTING_ENGINE
+
+	delivery_truck.play_engine_start.rpc()
+
+	_broadcast_state(true)
+
+	print("DeliveryTruck: Starting engine")
+
+
+func _process_starting_engine(delta: float) -> void:
+	if _starting_for_departure:
+		if not delivery_truck.is_cargo_clear():
+			_cancel_departure()
+			return
+
+	_audio_state_timer -= delta
+
+	if _audio_state_timer > 0.0:
+		return
+
+	if _starting_for_departure:
+		_start_departure_horn()
+	else:
+		delivery_truck.play_engine_loop.rpc()
+
+		current_state = TruckState.ARRIVING
+
+		_broadcast_state(true)
+
+		print("DeliveryTruck: Arriving")
+
+
+# ==================== Departure Audio ====================
+
+
+func _start_departure_horn() -> void:
+	current_state = TruckState.DEPARTURE_HORN
+
+	_audio_state_timer = (
+		delivery_truck.get_horn_duration()
+	)
+
+	delivery_truck.play_engine_loop.rpc()
+	delivery_truck.play_horn.rpc()
+
+	_broadcast_state(true)
+
+
+func _process_departure_horn(delta: float) -> void:
+	if not delivery_truck.is_cargo_clear():
+		_cancel_departure()
+		return
+
+	_audio_state_timer -= delta
+
+	if _audio_state_timer > 0.0:
+		return
+
+	current_state = TruckState.DEPARTING
+
+	_broadcast_state(true)
+
+	print("DeliveryTruck: Departing")
+
+
+func _cancel_departure() -> void:
+	delivery_truck.stop_engine_audio.rpc()
+	delivery_truck._set_door_open(true)
+
+	_audio_state_timer = 0.0
+	_starting_for_departure = false
+
+	current_state = TruckState.WAITING_TO_DEPART
+
+	_broadcast_state(true)
+
+	print("DeliveryTruck: Departure interrupted")
