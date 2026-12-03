@@ -76,6 +76,7 @@
 [ext_resource type="PackedScene" uid="uid://v5ls3uv2nsxv" path="res://scenes/objects/doors/automatic_doors.tscn" id="67_k2133"]
 [ext_resource type="Script" uid="uid://drmkxk54e4h7x" path="res://scenes/levels/moon_controller.gd" id="68_mcoed"]
 [ext_resource type="PackedScene" uid="uid://7yrtf2ppw2p8" path="res://scenes/VFX/rain_effect.tscn" id="72_riim1"]
+[ext_resource type="Script" uid="uid://c77wp7j5m3fyi" path="res://scripts/levels/truck_path.gd" id="77_gxp05"]
 [ext_resource type="PackedScene" uid="uid://ba5tl3t7umi12" path="res://scenes/objects/delivery_cargo_area.tscn" id="78_qtxe7"]
 [ext_resource type="PackedScene" uid="uid://cs2w7ychgtfqx" path="res://scenes/objects/stock_shelf.tscn" id="79_qtxe7"]
 [ext_resource type="PackedScene" uid="uid://bnq50hel33ipw" path="res://scenes/objects/terminals/stock_order_terminal.tscn" id="80_5gipu"]
@@ -336,7 +337,12 @@ size = Vector3(0.30395508, 0.14077044, 0.362854)
 [sub_resource type="BoxShape3D" id="BoxShape3D_a44bd"]
 size = Vector3(0.15701294, 0.3510437, 0.21118164)
 
-[sub_resource type="Curve3D" id="Curve3D_t08rh"]
+[sub_resource type="Curve3D" id="Curve3D_vdxeb"]
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, 0.12442207, 0.00015723705, -9.652988, 0, 0, 0, 0, 0, 0, 0.31597137, 0.00015723705, -34.453884, 0.77835083, 0, 7.011711, -0.77835083, 0, -7.011711, -0.31207085, -8.690357e-05, -87.76379, 4.4514294, 0, 3.0993347, -4.4514294, 0, -3.0993347, -8.409958, 0.00015723705, -103.16647, 4.770811, 0, -2.7620926, -4.770811, 0, 2.7620926, -21.976007, 0.00015723705, -104.210014, 2.0955315, 0, -7.171364, -2.0955315, 0, 7.171364, -30.663155, 0.00015723705, -90.11474, 0, 0, 0, 0, 0, 0, -32.042, 0, -65.346, -2.1558952, 0, -6.228142, 2.1558952, 0, 6.228142, -29.370182, -8.690357e-05, -44.562706, -9.313485, 0, -3.9062538, 9.313485, 0, 3.9062538, -14.826655, 0.00015723705, -30.954926, -9.271698, 0, 7.5567017, 9.271698, 0, -7.5567017, 16.598707, 0.00015723705, -38.046204, -2.2352333, 0, 5.168972, 2.2352333, 0, -5.168972, 31.285051, 0.00015723705, -52.4292, 0, 0, 0, 0, 0, 0, 34.895035, 0.00015723705, -60.852596),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+}
+point_count = 12
 
 [node name="ThirdPersonLevel" type="Node3D" unique_id=1122241509]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.321, 0)
@@ -1579,17 +1585,22 @@ transform = Transform3D(1, 0, 0, 0, 0.99040276, 0.13821132, 0, -0.13821132, 0.99
 [node name="Deliveries" type="Node3D" parent="." unique_id=488423772]
 
 [node name="TruckPath" type="Path3D" parent="Deliveries" unique_id=1670710467]
-curve = SubResource("Curve3D_t08rh")
+transform = Transform3D(-4.3711385e-08, 0, 0.9999999, 0, 1, 0, -0.9999999, 0, -4.3711385e-08, 69.03168, -1.385, -20.986958)
+curve = SubResource("Curve3D_vdxeb")
+script = ExtResource("77_gxp05")
+test_delivery = true
 
 [node name="TruckPathFollow" type="PathFollow3D" parent="Deliveries/TruckPath" unique_id=74328011]
+transform = Transform3D(0.9998971, 0, -0.0077226893, 0, 1, 0, 0.0077226893, 0, 0.9998971, 0.12442207, 0.00015723705, -9.652988)
 rotation_mode = 1
 loop = false
 tilt_enabled = false
 
 [node name="DeliveryTruck" parent="Deliveries/TruckPath/TruckPathFollow" unique_id=366024847 instance=ExtResource("86_keq6l")]
+transform = Transform3D(0.99999994, 0, 0, 0, 1, 0, 0, 0, 0.99999994, 0, 0, 0)
 
 [node name="DeliveryStop" type="Marker3D" parent="Deliveries/TruckPath" unique_id=873034442]
-transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 2.3435404, -1.3788818, 11.1467085)
+transform = Transform3D(-0.99999994, 0, 1.5099579e-07, 0, 1, 0, -1.5099579e-07, 0, -0.99999994, -32.06098, 0, -66.8154)
 
 [node name="DeliveryCargoArea" parent="Deliveries" unique_id=2065019424 instance=ExtResource("78_qtxe7")]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -2.6911619, -0.23083651, 11.899099)
