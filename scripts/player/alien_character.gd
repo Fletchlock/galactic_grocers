@@ -3206,12 +3206,7 @@ func get_checkout_cursor_screen_position() -> Vector2:
 # ============================================================
 
 func _set_alien_visible(visible_state: bool) -> void:
-	body_mesh.visible = visible_state
-	alien_eyelashes.visible = visible_state
-	alien_head.visible = visible_state
-	alien_top.visible = visible_state
-	alien_bottom.visible = visible_state
-	alien_feet.visible = visible_state
+	$Armature.visible = visible_state
 
 
 func _update_alien_visibility() -> void:
