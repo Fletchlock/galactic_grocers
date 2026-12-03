@@ -2,6 +2,8 @@
 extends Node3D
 class_name DeliveryCargoArea
 
+@export_group("Delivery Control")
+@export var available: bool = true
 
 @export_group("Cargo Grid")
 @export_range(1, 20, 1) var grid_columns: int = 3
@@ -20,6 +22,17 @@ var _preview: MultiMeshInstance3D = null
 var _last_preview_settings: Array = []
 
 @onready var spawn_origin: Marker3D = $SpawnOrigin
+
+
+# ==================== Delivery Control ====================
+
+
+func set_available(value: bool) -> void:
+	available = value
+
+
+func is_available() -> bool:
+	return available
 
 
 # ==================== Grid ====================
@@ -73,6 +86,9 @@ func get_slot_transform(index: int) -> Transform3D:
 
 
 func get_free_slot_index(deliveries: Node3D) -> int:
+	if not is_available():
+		return -1
+
 	for index: int in range(get_capacity()):
 		if not is_slot_occupied(index, deliveries):
 			return index
@@ -147,6 +163,11 @@ func is_slot_occupied(
 
 func _ready() -> void:
 	set_process(Engine.is_editor_hint())
+
+	if Engine.is_editor_hint():
+		return
+
+	add_to_group("delivery_cargo_area")
 
 
 func _process(_delta: float) -> void:

@@ -6,6 +6,8 @@ extends Node3D
 @onready var animation_player: AnimationPlayer = $AnimationPlayer
 @onready var door_animation_player: AnimationPlayer = $delivery_truck_door_baked/AnimationPlayer
 @onready var door_collision: CollisionShape3D = $AnimatableBody3D/DoorCollisionShape3D
+@onready var delivery_cargo_area: DeliveryCargoArea = $DeliveryCargoArea
+
 
 const DOOR_ANIMATION: String = "door_open"
 const WHEEL_ANIMATION: String = "truck_wheel_rotation"
@@ -30,6 +32,15 @@ func _physics_process(delta: float) -> void:
 	_update_wheel_animation(is_moving)
 
 	_previous_position = global_position
+
+
+# Delivery Control
+
+func set_delivery_available(value: bool) -> void:
+	if not multiplayer.is_server():
+		return
+
+	delivery_cargo_area.set_available(value)
 
 
 # Wheel Animation
