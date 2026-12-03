@@ -1587,7 +1587,6 @@ transform = Transform3D(1, 0, 0, 0, 0.99040276, 0.13821132, 0, -0.13821132, 0.99
 transform = Transform3D(-4.3711385e-08, 0, 0.9999999, 0, 1, 0, -0.9999999, 0, -4.3711385e-08, 69.03168, -1.385, -20.986958)
 curve = SubResource("Curve3D_vdxeb")
 script = ExtResource("77_gxp05")
-test_delivery = true
 
 [node name="TruckPathFollow" type="PathFollow3D" parent="Deliveries/TruckPath" unique_id=74328011]
 transform = Transform3D(0.9998971, 0, -0.0077226893, 0, 1, 0, 0.0077226893, 0, 0.9998971, 0.12442207, 0.00015723705, -9.652988)
@@ -1596,6 +1595,9 @@ loop = false
 tilt_enabled = false
 
 [node name="DeliveryTruck" parent="Deliveries/TruckPath/TruckPathFollow" unique_id=113087232 instance=ExtResource("86_keq6l")]
+
+[node name="DeliveryCargoArea" parent="Deliveries/TruckPath/TruckPathFollow/DeliveryTruck" index="6" unique_id=2065019424]
+available = false
 
 [node name="DeliveryStop" type="Marker3D" parent="Deliveries/TruckPath" unique_id=873034442]
 transform = Transform3D(-0.99999994, 0, 1.5099579e-07, 0, 1, 0, -1.5099579e-07, 0, -0.99999994, -32.06098, 0, -66.8154)

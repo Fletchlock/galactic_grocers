@@ -51,6 +51,32 @@ func _ready() -> void:
 	get_tree().node_added.connect(_on_node_added)
 
 
+func has_due_deliveries() -> bool:
+	if not waiting_starter_stock.is_empty():
+		return true
+
+	var current_time: int = (
+		DayManager.current_day * 1440
+		+ DayManager.current_hour * 60
+		+ DayManager.current_minute
+	)
+
+	for order: Dictionary in placed_orders:
+		var delivery_time: int = (
+			int(order["delivery_day"]) * 1440
+			+ int(order["delivery_hour"]) * 60
+			+ int(order["delivery_minute"])
+		)
+
+		if current_time >= delivery_time:
+			var remaining: Dictionary = order["remaining_products"]
+
+			if not remaining.is_empty():
+				return true
+
+	return false
+
+
 func is_product_available_for_order(product_path: String) -> bool:
 	for node: Node in get_tree().get_nodes_in_group(
 		"product_displays"

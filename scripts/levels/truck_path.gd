@@ -63,7 +63,10 @@ func _ready() -> void:
 
 	if not multiplayer.is_server():
 		return
-
+	
+	if not DayManager.clock_updated.is_connected(_on_clock_updated):
+		DayManager.clock_updated.connect(_on_clock_updated)
+	
 	if test_delivery:
 		await get_tree().create_timer(test_start_delay).timeout
 		start_delivery()
@@ -94,6 +97,29 @@ func _physics_process(delta: float) -> void:
 		_broadcast_state(false)
 
 
+# Delivery Scheduling
+
+func _on_clock_updated(
+	_day: int,
+	_hour: int,
+	_minute: int
+) -> void:
+	if not multiplayer.is_server():
+		return
+
+	if test_delivery:
+		return
+
+	if not DayManager.clock_running:
+		return
+
+	if current_state != TruckState.IDLE:
+		return
+
+	if StockOrderManager.has_due_deliveries():
+		start_delivery()
+
+
 # Delivery Control
 
 func start_delivery() -> void:
@@ -116,6 +142,8 @@ func depart() -> void:
 
 	if current_state != TruckState.PARKED:
 		return
+
+	delivery_truck.set_delivery_available(false)
 
 	current_state = TruckState.WAITING_TO_DEPART
 
@@ -271,6 +299,7 @@ func _on_truck_arrived() -> void:
 	current_state = TruckState.PARKED
 
 	delivery_truck._set_door_open(true)
+	delivery_truck.set_delivery_available(true)
 
 	_broadcast_state(true)
 
@@ -286,7 +315,8 @@ func _on_truck_arrived() -> void:
 func _reset_truck() -> void:
 	path_follow.progress = 0.0
 	_network_progress = 0.0
-
+	
+	delivery_truck.set_delivery_available(false)
 	path_follow.reset_physics_interpolation()
 
 	current_state = TruckState.IDLE
