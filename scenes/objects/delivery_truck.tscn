@@ -191,6 +191,7 @@ replication_config = SubResource("SceneReplicationConfig_e3mcj")
 
 [node name="DeliveryCargoArea" parent="." unique_id=2065019424 instance=ExtResource("5_3rncn")]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0.946, 1.15, 4.595)
+available = null
 grid_columns = 4
 
 [editable path="delivery_truck_door_baked"]

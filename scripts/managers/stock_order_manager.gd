@@ -142,6 +142,23 @@ func _get_deliveries() -> Node3D:
 	) as Node3D
 
 
+func _get_delivery_cargo_area() -> DeliveryCargoArea:
+	for node: Node in get_tree().get_nodes_in_group(
+		"delivery_cargo_area"
+	):
+		var cargo_area: DeliveryCargoArea = (
+			node as DeliveryCargoArea
+		)
+
+		if cargo_area == null:
+			continue
+
+		if cargo_area.is_available():
+			return cargo_area
+
+	return null
+
+
 func get_pending_order_cost() -> float:
 	var total_cost: float = 0.0
 
@@ -571,10 +588,7 @@ func _spawn_delivery(order: Dictionary) -> bool:
 	if deliveries == null:
 		return false
 
-	var cargo_area: DeliveryCargoArea = (
-		deliveries.get_node_or_null("DeliveryCargoArea")
-		as DeliveryCargoArea
-	)
+	var cargo_area: DeliveryCargoArea = _get_delivery_cargo_area()
 
 	var spawner: MultiplayerSpawner = (
 		deliveries.get_node_or_null("MultiplayerSpawner")
@@ -973,10 +987,7 @@ func _process_waiting_starter_stock() -> void:
 	if deliveries == null:
 		return
 
-	var cargo_area: DeliveryCargoArea = (
-		deliveries.get_node_or_null("DeliveryCargoArea")
-		as DeliveryCargoArea
-	)
+	var cargo_area: DeliveryCargoArea = _get_delivery_cargo_area()
 
 	var spawner: MultiplayerSpawner = (
 		deliveries.get_node_or_null("MultiplayerSpawner")
