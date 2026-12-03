@@ -73,6 +73,10 @@ folder_colors={
 "res://scripts/": "blue"
 }
 
+[global_group]
+
+blocks_truck_departure="The delivery vehicle will check for this group inside its cargo area. If it is inside, it won't depart until it is removed. This prevents players losing their tools."
+
 [input]
 
 ui_accept={

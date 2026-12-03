@@ -39,7 +39,7 @@ properties/4/replication_mode = 1
 radius = 0.038085938
 height = 0.7480469
 
-[node name="cart_small" type="RigidBody3D" unique_id=1722978453]
+[node name="cart_small" type="RigidBody3D" unique_id=1722978453 groups=["blocks_truck_departure"]]
 collision_layer = 2
 collision_mask = 3
 mass = 3.0

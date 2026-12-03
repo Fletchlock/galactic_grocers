@@ -5,7 +5,7 @@ extends Node3D
 
 @onready var animation_player: AnimationPlayer = $AnimationPlayer
 @onready var door_animation_player: AnimationPlayer = $delivery_truck_door_baked/AnimationPlayer
-
+@onready var door_collision: CollisionShape3D = $AnimatableBody3D/DoorCollisionShape3D
 
 const DOOR_ANIMATION: String = "door_open"
 const WHEEL_ANIMATION: String = "truck_wheel_rotation"
@@ -18,6 +18,9 @@ var _previous_position: Vector3 = Vector3.ZERO
 
 func _ready() -> void:
 	_previous_position = global_position
+
+	if not door_animation_player.animation_finished.is_connected(_on_door_animation_finished):
+		door_animation_player.animation_finished.connect(_on_door_animation_finished)
 
 
 func _physics_process(delta: float) -> void:
@@ -57,10 +60,19 @@ func _set_door_open(open: bool) -> void:
 func _sync_door_state(open: bool) -> void:
 	door_is_open = open
 
+	door_collision.set_deferred("disabled", true)
+
 	if open:
 		door_animation_player.play(DOOR_ANIMATION)
 	else:
 		door_animation_player.play_backwards(DOOR_ANIMATION)
+
+
+func _on_door_animation_finished(anim_name: StringName) -> void:
+	if anim_name != DOOR_ANIMATION:
+		return
+
+	door_collision.set_deferred("disabled", door_is_open)
 
 
 # Departure Safety
@@ -71,6 +83,9 @@ func is_cargo_clear() -> bool:
 
 	for body: Node3D in cargo_clear_area.get_overlapping_bodies():
 		if body.is_in_group("player"):
+			return false
+
+		if body.is_in_group("blocks_truck_departure"):
 			return false
 
 	return true
