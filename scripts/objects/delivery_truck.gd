@@ -1,64 +1,50 @@
 extends Node3D
 
 
+@onready var animation_player: AnimationPlayer = $AnimationPlayer
 @onready var door_animation_player: AnimationPlayer = $delivery_truck_door_baked/AnimationPlayer
 
-@export var door_trigger: Area3D
 
 const DOOR_ANIMATION: String = "door_open"
+const WHEEL_ANIMATION: String = "truck_wheel_rotation"
+const MOVEMENT_THRESHOLD: float = 0.01
 
-var players_in_area: Array[Node3D] = []
+
 var door_is_open: bool = false
+var _previous_position: Vector3 = Vector3.ZERO
 
 
 func _ready() -> void:
-	if door_trigger == null:
-		push_error("DeliveryTruck: Door Trigger has not been assigned!")
-		return
-
-	if door_animation_player == null:
-		push_error("DeliveryTruck: Door Animation Player has not been assigned!")
-		return
-
-	if multiplayer.is_server():
-		if not door_trigger.body_entered.is_connected(_on_body_entered):
-			door_trigger.body_entered.connect(_on_body_entered)
-
-		if not door_trigger.body_exited.is_connected(_on_body_exited):
-			door_trigger.body_exited.connect(_on_body_exited)
+	_previous_position = global_position
 
 
-func _on_body_entered(body: Node3D) -> void:
-	if not multiplayer.is_server():
-		return
+func _physics_process(delta: float) -> void:
+	var movement_speed: float = global_position.distance_to(_previous_position) / delta
+	var is_moving: bool = movement_speed > MOVEMENT_THRESHOLD
 
-	if not body.is_in_group("player"):
-		return
+	_update_wheel_animation(is_moving)
 
-	if players_in_area.has(body):
-		return
-
-	players_in_area.append(body)
-
-	if not door_is_open:
-		_set_door_open(true)
+	_previous_position = global_position
 
 
-func _on_body_exited(body: Node3D) -> void:
-	if not multiplayer.is_server():
-		return
+# Wheel Animation
 
-	if not body.is_in_group("player"):
-		return
+func _update_wheel_animation(is_moving: bool) -> void:
+	if is_moving:
+		if not animation_player.is_playing():
+			animation_player.play(WHEEL_ANIMATION)
+	else:
+		if animation_player.is_playing():
+			animation_player.pause()
 
-	players_in_area.erase(body)
 
-	if players_in_area.is_empty() and door_is_open:
-		_set_door_open(false)
-
+# Door Animation
 
 func _set_door_open(open: bool) -> void:
 	if not multiplayer.is_server():
+		return
+
+	if door_is_open == open:
 		return
 
 	door_is_open = open
