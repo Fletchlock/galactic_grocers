@@ -109,6 +109,8 @@ func depart() -> void:
 	if current_state != TruckState.PARKED:
 		return
 
+	delivery_truck._set_door_open(false)
+
 	current_state = TruckState.DEPARTING
 
 	_broadcast_state(true)
@@ -227,6 +229,8 @@ func _apply_network_state(
 
 func _on_truck_arrived() -> void:
 	current_state = TruckState.PARKED
+
+	delivery_truck._set_door_open(true)
 
 	_broadcast_state(true)
 
