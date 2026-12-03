@@ -23,6 +23,9 @@ size = Vector3(2.8851967, 0.069084644, 5.9919376)
 [sub_resource type="BoxShape3D" id="BoxShape3D_5331b"]
 size = Vector3(2.8925705, 0.58340365, 0.04931605)
 
+[sub_resource type="BoxShape3D" id="BoxShape3D_hd853"]
+size = Vector3(2.8944092, 2.3074646, 0.09993744)
+
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_vnban"]
 resource_name = "m_truck.001"
 cull_mode = 2
@@ -112,6 +115,10 @@ debug_color = Color(0.78431374, 0.019607844, 0.84705883, 0.827451)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.0051460266, 3.7491956, 4.975721)
 shape = SubResource("BoxShape3D_5331b")
 debug_color = Color(0.78431374, 0.019607844, 0.84705883, 0.827451)
+
+[node name="DoorCollisionShape3D" type="CollisionShape3D" parent="AnimatableBody3D" unique_id=1192234835]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0015258789, 2.2968714, 4.9557)
+shape = SubResource("BoxShape3D_hd853")
 
 [node name="Armature_001" type="Node3D" parent="." unique_id=1989638514]
 
