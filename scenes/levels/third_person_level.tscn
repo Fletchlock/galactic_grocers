@@ -1584,8 +1584,11 @@ curve = SubResource("Curve3D_t08rh")
 [node name="TruckPathFollow" type="PathFollow3D" parent="Deliveries/TruckPath" unique_id=74328011]
 rotation_mode = 1
 loop = false
+tilt_enabled = false
 
 [node name="DeliveryTruck" parent="Deliveries/TruckPath/TruckPathFollow" unique_id=366024847 instance=ExtResource("86_keq6l")]
+
+[node name="DeliveryStop" type="Marker3D" parent="Deliveries/TruckPath" unique_id=873034442]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 2.3435404, -1.3788818, 11.1467085)
 
 [node name="DeliveryCargoArea" parent="Deliveries" unique_id=2065019424 instance=ExtResource("78_qtxe7")]
@@ -1595,9 +1598,6 @@ stack_height = 2
 
 [node name="SpawnOrigin" parent="Deliveries/DeliveryCargoArea" index="0" unique_id=1591372995]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -0.41953206, 0, -0.1911459)
-
-[node name="DeliveryStop" type="Marker3D" parent="Deliveries" unique_id=873034442]
-transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 2.3435404, -1.3788818, 11.1467085)
 
 [node name="MultiplayerSpawner" type="MultiplayerSpawner" parent="Deliveries" unique_id=1604925430]
 _spawnable_scenes = PackedStringArray("uid://c88mc0n2e36gd")
