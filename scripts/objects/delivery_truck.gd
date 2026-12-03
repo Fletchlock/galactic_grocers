@@ -15,6 +15,8 @@ extends Node3D
 
 @export_group("Audio")
 @export var engine_fade_duration: float = 1.0
+@export var engine_crossfade_duration: float = 0.8
+
 
 const DOOR_ANIMATION: String = "door_open"
 const WHEEL_ANIMATION: String = "truck_wheel_rotation"
@@ -25,10 +27,13 @@ var door_is_open: bool = false
 var _previous_position: Vector3 = Vector3.ZERO
 var _engine_fade_tween: Tween
 var _engine_loop_volume: float = -5.0
+var _engine_start_volume: float = 0.0
+var _engine_crossfade_tween: Tween
 
 func _ready() -> void:
 	_previous_position = global_position
-
+	_engine_start_volume = engine_start.volume_db
+	_engine_loop_volume = engine_loop.volume_db
 	if not door_animation_player.animation_finished.is_connected(_on_door_animation_finished):
 		door_animation_player.animation_finished.connect(_on_door_animation_finished)
 
@@ -38,7 +43,6 @@ func _physics_process(delta: float) -> void:
 	var is_moving: bool = movement_speed > MOVEMENT_THRESHOLD
 
 	_update_wheel_animation(is_moving)
-	_engine_loop_volume = engine_loop.volume_db
 	_previous_position = global_position
 
 
@@ -139,23 +143,46 @@ func is_door_closed() -> bool:
 @rpc("authority", "call_local", "reliable")
 func play_engine_start() -> void:
 	stop_engine_audio()
+
+	engine_start.volume_db = _engine_start_volume
 	engine_start.play()
 
 
 @rpc("authority", "call_local", "reliable")
 func play_engine_loop() -> void:
+	print("ENGINE: Starting crossfade")
 	_cancel_engine_fade()
+	_cancel_engine_crossfade()
 
-	engine_start.stop()
-	engine_loop.volume_db = _engine_loop_volume
+	engine_loop.volume_linear = 0.0
+	engine_loop.play()
 
-	if not engine_loop.playing:
-		engine_loop.play()
+	_engine_crossfade_tween = create_tween()
+	_engine_crossfade_tween.set_parallel(true)
+
+	_engine_crossfade_tween.tween_property(
+		engine_start,
+		"volume_linear",
+		0.0,
+		engine_crossfade_duration
+	)
+
+	_engine_crossfade_tween.tween_property(
+		engine_loop,
+		"volume_linear",
+		db_to_linear(_engine_loop_volume),
+		engine_crossfade_duration
+	)
+
+	_engine_crossfade_tween.chain().tween_callback(
+		_finish_engine_crossfade
+	)
 
 
 @rpc("authority", "call_local", "reliable")
 func fade_engine_loop() -> void:
 	_cancel_engine_fade()
+	_cancel_engine_crossfade()
 
 	if not engine_loop.playing:
 		return
@@ -182,10 +209,12 @@ func play_horn() -> void:
 @rpc("authority", "call_local", "reliable")
 func stop_engine_audio() -> void:
 	_cancel_engine_fade()
+	_cancel_engine_crossfade()
 
 	engine_start.stop()
 	engine_loop.stop()
 
+	engine_start.volume_db = _engine_start_volume
 	engine_loop.volume_db = _engine_loop_volume
 
 
@@ -195,6 +224,14 @@ func _cancel_engine_fade() -> void:
 			_engine_fade_tween.kill()
 
 	_engine_fade_tween = null
+
+
+func _cancel_engine_crossfade() -> void:
+	if _engine_crossfade_tween != null:
+		if _engine_crossfade_tween.is_valid():
+			_engine_crossfade_tween.kill()
+
+	_engine_crossfade_tween = null
 
 
 func get_engine_start_duration() -> float:
@@ -209,3 +246,10 @@ func get_horn_duration() -> float:
 		return 0.0
 
 	return horn.stream.get_length() / horn.pitch_scale
+
+
+func _finish_engine_crossfade() -> void:
+	engine_start.stop()
+	engine_start.volume_db = _engine_start_volume
+	engine_loop.volume_db = _engine_loop_volume
+	print("ENGINE: Crossfade complete. Volume: ", engine_loop.volume_db)

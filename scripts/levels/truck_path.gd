@@ -50,6 +50,7 @@ var _last_received_sequence: int = -1
 
 var _starting_for_departure: bool = false
 var _audio_state_timer: float = 0.0
+var _engine_crossfade_started: bool = false
 
 func _ready() -> void:
 	if curve == null or curve.point_count < 2:
@@ -234,7 +235,7 @@ func _process_closing_door() -> void:
 	if not delivery_truck.is_door_closed():
 		return
 
-	_start_engine(true)
+	_start_departure_horn()
 
 
 # Client Movement
@@ -355,6 +356,7 @@ func _reset_truck() -> void:
 
 func _start_engine(for_departure: bool) -> void:
 	_starting_for_departure = for_departure
+	_engine_crossfade_started = false
 
 	_audio_state_timer = (
 		delivery_truck.get_engine_start_duration()
@@ -377,19 +379,23 @@ func _process_starting_engine(delta: float) -> void:
 
 	_audio_state_timer -= delta
 
+	if not _engine_crossfade_started:
+		if _audio_state_timer <= delivery_truck.engine_crossfade_duration:
+			_engine_crossfade_started = true
+
+			delivery_truck.play_engine_loop.rpc()
+
 	if _audio_state_timer > 0.0:
 		return
 
 	if _starting_for_departure:
-		_start_departure_horn()
+		current_state = TruckState.DEPARTING
+		print("DeliveryTruck: Departing")
 	else:
-		delivery_truck.play_engine_loop.rpc()
-
 		current_state = TruckState.ARRIVING
-
-		_broadcast_state(true)
-
 		print("DeliveryTruck: Arriving")
+
+	_broadcast_state(true)
 
 
 # ==================== Departure Audio ====================
@@ -402,7 +408,6 @@ func _start_departure_horn() -> void:
 		delivery_truck.get_horn_duration()
 	)
 
-	delivery_truck.play_engine_loop.rpc()
 	delivery_truck.play_horn.rpc()
 
 	_broadcast_state(true)
@@ -418,11 +423,7 @@ func _process_departure_horn(delta: float) -> void:
 	if _audio_state_timer > 0.0:
 		return
 
-	current_state = TruckState.DEPARTING
-
-	_broadcast_state(true)
-
-	print("DeliveryTruck: Departing")
+	_start_engine(true)
 
 
 func _cancel_departure() -> void:
