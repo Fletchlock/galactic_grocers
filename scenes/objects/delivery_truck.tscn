@@ -86,6 +86,7 @@ _data = {
 [node name="DeliveryTruck" type="Node3D" unique_id=113087232 node_paths=PackedStringArray("cargo_clear_area")]
 script = ExtResource("1_e3mcj")
 cargo_clear_area = NodePath("CargoClearArea")
+engine_crossfade_duration = 0.05
 
 [node name="AnimatableBody3D" type="AnimatableBody3D" parent="." unique_id=1909176306]
 sync_to_physics = false
@@ -206,7 +207,6 @@ bus = &"SFX"
 
 [node name="EngineLoop" type="AudioStreamPlayer3D" parent="Audio" unique_id=499751984]
 stream = ExtResource("7_1disq")
-volume_db = -5.0
 unit_size = 8.0
 max_distance = 60.0
 bus = &"SFX"
