@@ -1,3 +1,4 @@
+
 extends Path3D
 class_name TruckPath
 
@@ -18,6 +19,10 @@ enum TruckState {
 @export var arrival_speed: float = 5.0
 @export var departure_speed: float = 5.0
 
+@export_group("Networking")
+@export var sync_interval: float = 0.05
+@export var interpolation_speed: float = 15.0
+
 @export_group("Testing")
 @export var test_delivery: bool = false
 @export var test_start_delay: float = 5.0
@@ -33,6 +38,11 @@ var current_state: TruckState = TruckState.IDLE
 
 var _stop_progress: float = 0.0
 var _end_progress: float = 0.0
+
+var _network_progress: float = 0.0
+var _sync_timer: float = 0.0
+var _sync_sequence: int = 0
+var _last_received_sequence: int = -1
 
 
 func _ready() -> void:
@@ -59,6 +69,7 @@ func _ready() -> void:
 
 func _physics_process(delta: float) -> void:
 	if not multiplayer.is_server():
+		_process_client_movement(delta)
 		return
 
 	match current_state:
@@ -67,6 +78,12 @@ func _physics_process(delta: float) -> void:
 
 		TruckState.DEPARTING:
 			_process_departure(delta)
+
+	_sync_timer += delta
+
+	if _sync_timer >= sync_interval:
+		_sync_timer = 0.0
+		_broadcast_state(false)
 
 
 # Delivery Control
@@ -80,6 +97,8 @@ func start_delivery() -> void:
 
 	current_state = TruckState.ARRIVING
 
+	_broadcast_state(true)
+
 	print("DeliveryTruck: Arriving")
 
 
@@ -91,6 +110,8 @@ func depart() -> void:
 		return
 
 	current_state = TruckState.DEPARTING
+
+	_broadcast_state(true)
 
 	print("DeliveryTruck: Departing")
 
@@ -105,6 +126,7 @@ func _process_arrival(delta: float) -> void:
 	)
 
 	if is_equal_approx(path_follow.progress, _stop_progress):
+		path_follow.progress = _stop_progress
 		_on_truck_arrived()
 
 
@@ -118,15 +140,95 @@ func _process_departure(delta: float) -> void:
 	if is_equal_approx(path_follow.progress, _end_progress):
 		_reset_truck()
 
+		_broadcast_state(true)
+
 		print("DeliveryTruck: Departed")
 
 		truck_departed.emit()
+
+
+# Client Movement
+
+func _process_client_movement(delta: float) -> void:
+	if current_state == TruckState.IDLE:
+		return
+
+	path_follow.progress = lerpf(
+		path_follow.progress,
+		_network_progress,
+		1.0 - exp(-interpolation_speed * delta)
+	)
+
+	if absf(path_follow.progress - _network_progress) < 0.001:
+		path_follow.progress = _network_progress
+
+
+# Networking
+
+func _broadcast_state(reliable: bool) -> void:
+	if multiplayer.get_peers().is_empty():
+		return
+
+	_sync_sequence += 1
+
+	if reliable:
+		_sync_truck_state.rpc(
+			path_follow.progress,
+			current_state,
+			_sync_sequence
+		)
+	else:
+		_sync_truck_progress.rpc(
+			path_follow.progress,
+			current_state,
+			_sync_sequence
+		)
+
+
+@rpc("authority", "call_remote", "unreliable_ordered")
+func _sync_truck_progress(
+	progress: float,
+	state: int,
+	sequence: int
+) -> void:
+	_apply_network_state(progress, state, sequence)
+
+
+@rpc("authority", "call_remote", "reliable")
+func _sync_truck_state(
+	progress: float,
+	state: int,
+	sequence: int
+) -> void:
+	_apply_network_state(progress, state, sequence)
+
+
+func _apply_network_state(
+	progress: float,
+	state: int,
+	sequence: int
+) -> void:
+	if sequence <= _last_received_sequence:
+		return
+
+	_last_received_sequence = sequence
+
+	var previous_state: TruckState = current_state
+
+	_network_progress = progress
+	current_state = state as TruckState
+
+	if current_state == TruckState.IDLE:
+		if previous_state != TruckState.IDLE:
+			_reset_truck()
 
 
 # State Changes
 
 func _on_truck_arrived() -> void:
 	current_state = TruckState.PARKED
+
+	_broadcast_state(true)
 
 	print("DeliveryTruck: Parked")
 
@@ -139,6 +241,8 @@ func _on_truck_arrived() -> void:
 
 func _reset_truck() -> void:
 	path_follow.progress = 0.0
+	_network_progress = 0.0
+
 	path_follow.reset_physics_interpolation()
 
 	current_state = TruckState.IDLE
