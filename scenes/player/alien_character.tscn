@@ -30,7 +30,7 @@
 [ext_resource type="ArrayMesh" uid="uid://fqegt5bvflks" path="res://assets/models/characters/alien/clothing mesh/alien_helmets_alien_helmet_01.res" id="14_823jn"]
 [ext_resource type="ArrayMesh" uid="uid://bgnt0ieu18huh" path="res://assets/models/characters/alien/clothing mesh/alien_character_alien_shoes_03.res" id="14_h278e"]
 [ext_resource type="ArrayMesh" uid="uid://cig8chyrt67ks" path="res://assets/models/characters/alien/clothing mesh/alien_helmets_alien_hat_01.res" id="15_u7qxw"]
-[ext_resource type="ArrayMesh" uid="uid://bfaanc6khth6p" path="res://assets/models/characters/alien/clothing mesh/alien_helmets_alien_hat_viking.res" id="16_h278e"]
+[ext_resource type="ArrayMesh" uid="uid://dfmuajwhhn0i2" path="res://assets/models/characters/alien/clothing mesh/alien_helmets_alien_hat_viking.res" id="16_h278e"]
 [ext_resource type="Script" uid="uid://s1w7x23w0oek" path="res://scripts/player/player_checkout.gd" id="24_ijv2g"]
 [ext_resource type="Material" uid="uid://yf1v4oic3fut" path="res://assets/materials/alien_skin.tres" id="25_7mdse"]
 [ext_resource type="Script" uid="uid://csylbaceah12b" path="res://scripts/player/player_product_rotation.gd" id="25_m072t"]
@@ -254,6 +254,7 @@ radius = 0.57096505
 process_mode = 1
 collision_mask = 201
 script = ExtResource("1_xup6m")
+checkout_controller_sensitivity = 2.2
 
 [node name="AlienAppearance" type="Node" parent="." unique_id=1079509539 node_paths=PackedStringArray("body", "eyelashes", "head", "top", "bottom", "feet")]
 script = ExtResource("2_kerxl")
