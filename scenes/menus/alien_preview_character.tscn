@@ -25,7 +25,7 @@
 [ext_resource type="ArrayMesh" uid="uid://fqegt5bvflks" path="res://assets/models/characters/alien/clothing mesh/alien_helmets_alien_helmet_01.res" id="13_6vto2"]
 [ext_resource type="ArrayMesh" uid="uid://bb6cm14i20mjg" path="res://assets/models/characters/alien/clothing mesh/alien_character_alien_shoes_02.res" id="13_l7m07"]
 [ext_resource type="ArrayMesh" uid="uid://cig8chyrt67ks" path="res://assets/models/characters/alien/clothing mesh/alien_helmets_alien_hat_01.res" id="14_6vto2"]
-[ext_resource type="ArrayMesh" uid="uid://bfaanc6khth6p" path="res://assets/models/characters/alien/clothing mesh/alien_helmets_alien_hat_viking.res" id="15_7ee87"]
+[ext_resource type="ArrayMesh" uid="uid://dfmuajwhhn0i2" path="res://assets/models/characters/alien/clothing mesh/alien_helmets_alien_hat_viking.res" id="15_7ee87"]
 [ext_resource type="Material" uid="uid://yf1v4oic3fut" path="res://assets/materials/alien_skin.tres" id="17_ur2bq"]
 [ext_resource type="ArrayMesh" uid="uid://3rl00tn4i4tx" path="res://assets/models/characters/alien/alien mesh/alien_character_alien_eyelashes_mesh.res" id="27_um36y"]
 

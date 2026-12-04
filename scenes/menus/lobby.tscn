@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" uid="uid://cd2y7021vwfqm" path="res://scripts/menus/lobby.gd" id="1_1gv48"]
 [ext_resource type="Script" uid="uid://h3uh444aun6j" path="res://scripts/player/lobby_character_display.gd" id="3_g7oat"]
+[ext_resource type="Material" uid="uid://il222whi2iea" path="res://assets/materials/m_player.tres" id="6_mbhyq"]
 [ext_resource type="PackedScene" uid="uid://vbrfacp83r7p" path="res://scenes/menus/alien_preview_character.tscn" id="6_w0bhe"]
 [ext_resource type="Texture2D" uid="uid://c30brmkng2f7g" path="res://assets/images/menu_button_normal.png" id="7_fv84f"]
 [ext_resource type="FontFile" uid="uid://c5smmmli4hgm" path="res://assets/fonts/Atmospheric/aAtmospheric.ttf" id="7_s1tg1"]
@@ -15,12 +16,28 @@
 [ext_resource type="PackedScene" uid="uid://dhk7lotlv15x0" path="res://assets/models/buildings/area_51_door_left.glb" id="15_px7up"]
 [ext_resource type="PackedScene" uid="uid://bdjs5bujwx7tp" path="res://assets/models/buildings/area_51_door_right.glb" id="16_aenqt"]
 
+[sub_resource type="Gradient" id="Gradient_mbhyq"]
+offsets = PackedFloat32Array(0, 0.44117647, 1)
+colors = PackedColorArray(0.013209066, 0.01722786, 0.17013854, 0, 0.047058824, 0.050980393, 0.32156864, 0, 0.007843138, 0.011764706, 0.21568628, 0.74509805)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_6aigx"]
+gradient = SubResource("Gradient_mbhyq")
+width = 512
+height = 512
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+
 [sub_resource type="Environment" id="Environment_uupr0"]
 background_mode = 1
 background_color = Color(0.08603018, 0.00012282968, 0.20758206, 1)
 
 [sub_resource type="Environment" id="Environment_w0bhe"]
 glow_enabled = true
+
+[sub_resource type="TextMesh" id="TextMesh_6aigx"]
+text = "GALACTIC   GROCERS"
+font = ExtResource("7_s1tg1")
+font_size = 70
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_vr0hv"]
 texture = ExtResource("7_fv84f")
@@ -71,14 +88,25 @@ stretch = true
 [node name="SubViewport" type="SubViewport" parent="SubViewportContainer" unique_id=1015604292]
 own_world_3d = true
 handle_input_locally = false
+msaa_3d = 3
 size = Vector2i(1920, 1080)
 render_target_update_mode = 4
+
+[node name="TextureRect" type="TextureRect" parent="SubViewportContainer/SubViewport" unique_id=1464443512]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = SubResource("GradientTexture2D_6aigx")
+expand_mode = 1
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="SubViewportContainer/SubViewport" unique_id=761650370]
 environment = SubResource("Environment_uupr0")
 
 [node name="Camera3D" type="Camera3D" parent="SubViewportContainer/SubViewport" unique_id=197713457]
-transform = Transform3D(1, 0, 0, 0, 0.99533665, 0.09646289, 0, -0.09646289, 0.99533665, -0.5744265, 1.8863807, 2.8334088)
+transform = Transform3D(1, 0, 0, 0, 0.99533665, 0.09646289, 0, -0.09646289, 0.99533665, -0.5744265, 1.9256127, 2.8334088)
 environment = SubResource("Environment_w0bhe")
 current = true
 fov = 50.0
@@ -126,6 +154,11 @@ text = "Player 4"
 [node name="area_51_training" parent="SubViewportContainer/SubViewport" unique_id=727572012 instance=ExtResource("13_uupr0")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -1.8842843)
 
+[node name="GalacticGrocers" type="MeshInstance3D" parent="SubViewportContainer/SubViewport/area_51_training" unique_id=91536009]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0120308995, 3.6445923, -3.9772136)
+mesh = SubResource("TextMesh_6aigx")
+surface_material_override/0 = ExtResource("6_mbhyq")
+
 [node name="area_51_door_frame" parent="SubViewportContainer/SubViewport/area_51_training" unique_id=124354247 instance=ExtResource("14_w0bhe")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.060545325, -1.1920929e-07, -4.0943537)
 
@@ -134,22 +167,34 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.060545325, -1.1920929e-07, 
 [node name="area_51_door_right" parent="SubViewportContainer/SubViewport/area_51_training/area_51_door_frame" unique_id=1543727790 instance=ExtResource("16_aenqt")]
 
 [node name="OmniLight3D" type="OmniLight3D" parent="SubViewportContainer/SubViewport/area_51_training" unique_id=230118621]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.7191777, 2.7677212, 2.3027344)
-light_color = Color(0.8317963, 0.7783159, 0.5508097, 1)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.1569717, 2.9896724, 2.153136)
+light_color = Color(0.7821679, 0.7818126, 0.69424015, 1)
 light_energy = 4.0
+light_size = 0.5
 shadow_enabled = true
+shadow_bias = 0.05
+shadow_opacity = 0.8
+shadow_blur = 1.5
 
 [node name="OmniLight3D2" type="OmniLight3D" parent="SubViewportContainer/SubViewport/area_51_training" unique_id=1833311635]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.8285805, 2.767721, 2.3027344)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.1246003, 2.9536407, 2.4297903)
 light_color = Color(0.8317963, 0.7783159, 0.5508097, 1)
 light_energy = 4.0
+light_size = 0.5
 shadow_enabled = true
+shadow_bias = 0.05
+shadow_opacity = 0.8
+shadow_blur = 1.5
 
 [node name="OmniLight3D3" type="OmniLight3D" parent="SubViewportContainer/SubViewport/area_51_training" unique_id=529012983]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.06847072, 3.6699712, -1.2378404)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.06847072, 2.295985, -1.058378)
 light_color = Color(0.8317963, 0.7783159, 0.5508097, 1)
 light_energy = 4.0
+light_size = 0.5
 shadow_enabled = true
+shadow_bias = 0.05
+shadow_opacity = 0.8
+shadow_blur = 1.5
 
 [node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=1903265211]
 

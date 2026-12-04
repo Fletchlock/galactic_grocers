@@ -3,18 +3,12 @@
 [ext_resource type="Script" uid="uid://b1txrtj4yyhkc" path="res://scripts/menus/alien_preview.gd" id="1_0hbd3"]
 [ext_resource type="PackedScene" uid="uid://vbrfacp83r7p" path="res://scenes/menus/alien_preview_character.tscn" id="1_xbhp8"]
 [ext_resource type="Texture2D" uid="uid://byiqbpxrirkiv" path="res://assets/images/menu_button_pressed_grey.png" id="3_58mn1"]
-[ext_resource type="ArrayMesh" uid="uid://bf200hkkir7o3" path="res://assets/models/characters/alien/clothing mesh/alien_character_alien_antennas_01.res" id="3_j87hd"]
-[ext_resource type="ArrayMesh" uid="uid://bqh25w0r8kdil" path="res://assets/models/characters/alien/clothing mesh/alien_character_alien_antennas_02.res" id="4_5ltbh"]
 [ext_resource type="FontFile" uid="uid://c5smmmli4hgm" path="res://assets/fonts/Atmospheric/aAtmospheric.ttf" id="4_jpjk7"]
 [ext_resource type="FontFile" uid="uid://cvhmb0bcpx5ks" path="res://assets/fonts/Space/a_space/A-Space Regular Demo.otf" id="5_1gve1"]
 [ext_resource type="Texture2D" uid="uid://dqk5gqqlf23bk" path="res://assets/images/menu_button_pressed.png" id="5_5wj15"]
-[ext_resource type="ArrayMesh" uid="uid://d1yq4a1r2anja" path="res://assets/models/characters/alien/clothing mesh/alien_character_alien_antennas_03.res" id="5_xpn3i"]
 [ext_resource type="Texture2D" uid="uid://t2dedkvcii" path="res://assets/images/menu_button_disabled_grey.png" id="6_5wj15"]
-[ext_resource type="ArrayMesh" uid="uid://fqegt5bvflks" path="res://assets/models/characters/alien/clothing mesh/alien_helmets_alien_helmet_01.res" id="6_tlfpe"]
 [ext_resource type="Texture2D" uid="uid://bsysnmakp5egq" path="res://assets/images/menu_button_hoverl.png" id="7_5wj15"]
-[ext_resource type="ArrayMesh" uid="uid://cig8chyrt67ks" path="res://assets/models/characters/alien/clothing mesh/alien_helmets_alien_hat_01.res" id="7_vs6sl"]
 [ext_resource type="Texture2D" uid="uid://c30brmkng2f7g" path="res://assets/images/menu_button_normal.png" id="7_vw6n4"]
-[ext_resource type="ArrayMesh" uid="uid://bfaanc6khth6p" path="res://assets/models/characters/alien/clothing mesh/alien_helmets_alien_hat_viking.res" id="8_6nbsd"]
 [ext_resource type="Texture2D" uid="uid://dbtw4audil258" path="res://assets/images/menu_button_normal_red.png" id="10_hn5qx"]
 [ext_resource type="PackedScene" uid="uid://cgv5bp55bjc57" path="res://scenes/menus/alien_color_palette.tscn" id="10_x2sd4"]
 [ext_resource type="Texture2D" uid="uid://m13fo55dyq7n" path="res://assets/images/menu_button_pressed_red.png" id="11_sqrrf"]
@@ -136,10 +130,6 @@ script = ExtResource("1_0hbd3")
 
 [node name="AlienPreviewCharacter" parent="CharacterPivot" unique_id=1396413471 instance=ExtResource("1_xbhp8")]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 0, 0)
-
-[node name="AlienAppearance" parent="CharacterPivot/AlienPreviewCharacter" index="0" unique_id=652867367]
-head_meshes = Array[Mesh]([ExtResource("3_j87hd"), ExtResource("4_5ltbh"), ExtResource("5_xpn3i"), ExtResource("6_tlfpe"), ExtResource("7_vs6sl"), ExtResource("8_6nbsd")])
-head_uses_skin_color = Array[bool]([true, true, true, false, false, false])
 
 [node name="AlienBody" parent="CharacterPivot/AlienPreviewCharacter/Armature/Skeleton3D" parent_id_path=PackedInt32Array(1396413471, 126573212) index="0" unique_id=1358288656]
 layers = 2
