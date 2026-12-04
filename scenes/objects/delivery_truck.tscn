@@ -215,14 +215,16 @@ grid_columns = 4
 [node name="EngineStart" type="AudioStreamPlayer3D" parent="Audio" unique_id=699918221]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.050357, -2.2147388)
 stream = ExtResource("6_7vplc")
-unit_size = 7.0
+volume_db = -10.0
+unit_size = 6.0
 max_distance = 60.0
 bus = &"SFX"
 
 [node name="EngineLoop" type="AudioStreamPlayer3D" parent="Audio" unique_id=499751984]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.050357, -2.2147388)
 stream = ExtResource("7_1disq")
-unit_size = 7.0
+volume_db = -10.0
+unit_size = 6.0
 max_distance = 60.0
 bus = &"SFX"
 
@@ -237,8 +239,7 @@ bus = &"SFX"
 [node name="Door" type="AudioStreamPlayer3D" parent="Audio" unique_id=57328860]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.313091, -2.3031883)
 stream = ExtResource("9_pty18")
-volume_db = 5.0
-unit_size = 6.0
+unit_size = 5.0
 max_distance = 30.0
 bus = &"SFX"
 

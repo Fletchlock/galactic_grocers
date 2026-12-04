@@ -25,6 +25,7 @@
 [ext_resource type="ArrayMesh" uid="uid://fqegt5bvflks" path="res://assets/models/characters/alien/clothing mesh/alien_helmets_alien_helmet_01.res" id="13_6vto2"]
 [ext_resource type="ArrayMesh" uid="uid://bb6cm14i20mjg" path="res://assets/models/characters/alien/clothing mesh/alien_character_alien_shoes_02.res" id="13_l7m07"]
 [ext_resource type="ArrayMesh" uid="uid://cig8chyrt67ks" path="res://assets/models/characters/alien/clothing mesh/alien_helmets_alien_hat_01.res" id="14_6vto2"]
+[ext_resource type="ArrayMesh" uid="uid://bfaanc6khth6p" path="res://assets/models/characters/alien/clothing mesh/alien_helmets_alien_hat_viking.res" id="15_7ee87"]
 [ext_resource type="Material" uid="uid://yf1v4oic3fut" path="res://assets/materials/alien_skin.tres" id="17_ur2bq"]
 [ext_resource type="ArrayMesh" uid="uid://3rl00tn4i4tx" path="res://assets/models/characters/alien/alien mesh/alien_character_alien_eyelashes_mesh.res" id="27_um36y"]
 
@@ -197,8 +198,8 @@ head = NodePath("../Armature/Skeleton3D/Head")
 top = NodePath("../Armature/Skeleton3D/Top")
 bottom = NodePath("../Armature/Skeleton3D/Bottom")
 feet = NodePath("../Armature/Skeleton3D/Feet")
-head_meshes = Array[Mesh]([ExtResource("3_jnx5h"), ExtResource("4_h34pi"), ExtResource("4_u37dy"), ExtResource("13_6vto2"), ExtResource("14_6vto2")])
-head_uses_skin_color = Array[bool]([true, true, true, false, false])
+head_meshes = Array[Mesh]([ExtResource("3_jnx5h"), ExtResource("4_h34pi"), ExtResource("4_u37dy"), ExtResource("13_6vto2"), ExtResource("14_6vto2"), ExtResource("15_7ee87")])
+head_uses_skin_color = Array[bool]([true, true, true, false, false, false])
 top_meshes = Array[Mesh]([ExtResource("5_i0dli"), ExtResource("7_iuphn"), ExtResource("8_jwdv5")])
 bottom_meshes = Array[Mesh]([ExtResource("6_bnwho"), ExtResource("10_6jg4s"), ExtResource("11_b5whp")])
 feet_meshes = Array[Mesh]([ExtResource("12_lwul0"), ExtResource("13_l7m07"), ExtResource("7_5qeqm")])

@@ -79,3 +79,5 @@ omni_attenuation = -10.0
 
 [node name="alien_character" parent="." index="10" unique_id=281075138 instance=ExtResource("2_jh1os")]
 transform = Transform3D(0.7, 0, 0, 0, 0.7, 0, 0, 0, 0.7, 0, -0.3198913, -1.1167817)
+
+[editable path="alien_character"]
