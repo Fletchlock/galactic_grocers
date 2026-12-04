@@ -5,6 +5,7 @@
 [ext_resource type="Texture2D" uid="uid://bnp4rri21o1sp" path="res://assets/images/food_0022_height_1k.png" id="3_007gi"]
 [ext_resource type="Texture2D" uid="uid://di6x8ro54d2ac" path="res://assets/images/food_0022_normal_direct_1k.png" id="4_hdt1s"]
 [ext_resource type="FontFile" uid="uid://br8fqpsrsbuld" path="res://assets/fonts/Ubuntu_Mono/UbuntuMono-BoldItalic.ttf" id="5_007gi"]
+[ext_resource type="AudioStream" uid="uid://b6lnfrc8rb6nu" path="res://assets/sounds/race-countdown.wav" id="6_hdt1s"]
 
 [sub_resource type="ORMMaterial3D" id="ORMMaterial3D_ouxn3"]
 albedo_texture = ExtResource("2_7keis")
@@ -251,3 +252,8 @@ theme_override_fonts/font = SubResource("FontVariation_007gi")
 theme_override_font_sizes/font_size = 110
 horizontal_alignment = 1
 vertical_alignment = 1
+
+[node name="CountdownSoundPlayer" type="AudioStreamPlayer" parent="." unique_id=1420672829]
+stream = ExtResource("6_hdt1s")
+volume_db = -15.0
+bus = &"UI"

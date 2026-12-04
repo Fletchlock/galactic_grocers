@@ -30,6 +30,7 @@
 [ext_resource type="Script" uid="uid://ceq27rq8teyym" path="res://scripts/levels/mop_hit_area.gd" id="25_u0ko4"]
 [ext_resource type="AudioStream" uid="uid://bxk6rpou86l15" path="res://assets/sounds/footstep-on-stone-2.wav" id="26_3iqxc"]
 [ext_resource type="ArrayMesh" uid="uid://cgkh6e6r2nudi" path="res://assets/models/npc/npc_shopper_05_npc_mesh_02_003.res" id="29_3iqxc"]
+[ext_resource type="AudioStream" uid="uid://b6lnfrc8rb6nu" path="res://assets/sounds/race-countdown.wav" id="31_w7x1o"]
 
 [sub_resource type="Environment" id="Environment_45b30"]
 background_mode = 1
@@ -221,9 +222,6 @@ properties/6/path = NodePath(".:network_grab_animation")
 properties/6/spawn = true
 properties/6/replication_mode = 1
 
-[sub_resource type="SphereShape3D" id="SphereShape3D_mmktf"]
-radius = 0.5971316
-
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hd853"]
 bg_color = Color(0.6, 0.6, 0.6, 0)
 
@@ -313,7 +311,7 @@ shape = SubResource("BoxShape3D_ocwwq")
 debug_color = Color(0.95573324, 0.00016345203, 0.7948596, 1)
 
 [node name="PlayerSpawnPoints" type="Node3D" parent="Environment/StartingArea" unique_id=577713836]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.013530731)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 14.370289, 6.435627)
 
 [node name="SpawnPoint1" type="Marker3D" parent="Environment/StartingArea/PlayerSpawnPoints" unique_id=1039915510]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 10, 0)
@@ -352,6 +350,7 @@ debug_color = Color(0.7647059, 0.105882354, 0.28235295, 0.84705883)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -54.095238)
 
 [node name="Pillars" type="Node3D" parent="Environment" unique_id=796078651]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 2.2686706)
 
 [node name="BarrierPillars1" parent="Environment/Pillars" unique_id=685020314 instance=ExtResource("15_4327s")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 18)
@@ -525,6 +524,8 @@ blend_shapes/Blink = 0.0
 bone_name = "head"
 bone = 3
 forward_axis = 5
+duration = 0.4
+transition_type = 1
 ease_type = 2
 use_angle_limitation = true
 symmetry_limitation = true
@@ -574,17 +575,6 @@ playback_default_blend_time = 0.2
 
 [node name="MultiplayerSynchronizer" type="MultiplayerSynchronizer" parent="Environment/NPC/ConveyorShopper" unique_id=1219319851]
 replication_config = SubResource("SceneReplicationConfig_mmktf")
-
-[node name="CartPusher" type="RigidBody3D" parent="Environment/NPC/ConveyorShopper" unique_id=1163655443]
-collision_layer = 2
-collision_mask = 2
-gravity_scale = 0.0
-freeze = true
-
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Environment/NPC/ConveyorShopper/CartPusher" unique_id=1803262575]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2473755, 0)
-shape = SubResource("SphereShape3D_mmktf")
-debug_color = Color(0.27058825, 0.56078434, 0.94509804, 0.9529412)
 
 [node name="FootstepPlayer" type="AudioStreamPlayer3D" parent="Environment/NPC/ConveyorShopper" unique_id=286379806]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.025091648, -0.2009846)
@@ -751,6 +741,8 @@ blend_shapes/Blink = 0.0
 bone_name = "head"
 bone = 3
 forward_axis = 5
+duration = 0.4
+transition_type = 1
 ease_type = 2
 use_angle_limitation = true
 symmetry_limitation = true
@@ -800,17 +792,6 @@ playback_default_blend_time = 0.2
 
 [node name="MultiplayerSynchronizer" type="MultiplayerSynchronizer" parent="Environment/NPC/ConveyorShopper2" unique_id=1403141669]
 replication_config = SubResource("SceneReplicationConfig_mmktf")
-
-[node name="CartPusher" type="RigidBody3D" parent="Environment/NPC/ConveyorShopper2" unique_id=1344409346]
-collision_layer = 2
-collision_mask = 2
-gravity_scale = 0.0
-freeze = true
-
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Environment/NPC/ConveyorShopper2/CartPusher" unique_id=1805401888]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2473755, 0)
-shape = SubResource("SphereShape3D_mmktf")
-debug_color = Color(0.27058825, 0.56078434, 0.94509804, 0.9529412)
 
 [node name="FootstepPlayer" type="AudioStreamPlayer3D" parent="Environment/NPC/ConveyorShopper2" unique_id=2097677499]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.025091648, -0.2009846)
@@ -995,6 +976,11 @@ theme_override_fonts/font = SubResource("FontVariation_007gi")
 theme_override_font_sizes/font_size = 110
 horizontal_alignment = 1
 vertical_alignment = 1
+
+[node name="CountdownSoundPlayer" type="AudioStreamPlayer" parent="." unique_id=97405946]
+stream = ExtResource("31_w7x1o")
+volume_db = -15.0
+bus = &"UI"
 
 [connection signal="target_reached" from="Environment/NPC/ConveyorShopper/NavigationAgent3D" to="Environment/NPC/ConveyorShopper" method="_on_navigation_agent_3d_target_reached"]
 [connection signal="velocity_computed" from="Environment/NPC/ConveyorShopper/NavigationAgent3D" to="Environment/NPC/ConveyorShopper" method="_on_navigation_agent_3d_velocity_computed"]

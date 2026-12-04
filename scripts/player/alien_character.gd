@@ -46,8 +46,8 @@ var mouse_smoothing: float = 25.0
 @export var gamepad_sensitivity: float = 3.0 ## Gamepad camera sensitivity.
 @export var zoom_speed: float = 1.0 ## Mouse camera zoom speed.
 @export var gamepad_zoom_speed: float = 2.0 ## Gamepad camera zoom speed.
-@export var min_zoom: float = 2.0 ## Minimum camera distance.
-@export var max_zoom: float = 2.0 ## Maximum camera distance.
+@export var min_zoom: float = 2.5 ## Minimum camera distance.
+@export var max_zoom: float = 2.5 ## Maximum camera distance.
 
 
 @export_group("Cart")
@@ -399,6 +399,9 @@ func _enter_tree() -> void:
 
 
 func _ready() -> void:
+	_spring_arm.add_excluded_object(get_rid())
+	_spring_arm.add_excluded_object(cart_pusher.get_rid())
+	
 	_initialize_player_authority()
 	_initialize_animation()
 	_initialize_perspective()
