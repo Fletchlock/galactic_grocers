@@ -36,7 +36,7 @@ size = Vector3(2.8944092, 2.3074646, 0.09993744)
 resource_name = "m_truck.001"
 cull_mode = 2
 albedo_texture = ExtResource("2_5331b")
-roughness = 0.5
+roughness = 0.65
 metadata/_gltf_primary_texture_coord = 0
 
 [sub_resource type="ArrayMesh" id="ArrayMesh_hw0ie"]

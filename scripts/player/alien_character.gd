@@ -47,7 +47,7 @@ var mouse_smoothing: float = 25.0
 @export var zoom_speed: float = 1.0 ## Mouse camera zoom speed.
 @export var gamepad_zoom_speed: float = 2.0 ## Gamepad camera zoom speed.
 @export var min_zoom: float = 2.0 ## Minimum camera distance.
-@export var max_zoom: float = 8.0 ## Maximum camera distance.
+@export var max_zoom: float = 2.0 ## Maximum camera distance.
 
 
 @export_group("Cart")
@@ -580,19 +580,19 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 
 		# Mouse wheel zoom.
-	if event is InputEventMouseButton and event.pressed and not _first_person:
-
-		if event.button_index == MOUSE_BUTTON_WHEEL_UP:
-			_target_zoom -= zoom_speed
-
-		elif event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
-			_target_zoom += zoom_speed
-
-		_target_zoom = clamp(
-			_target_zoom,
-			min_zoom,
-			max_zoom
-		)
+	#if event is InputEventMouseButton and event.pressed and not _first_person:
+#
+		#if event.button_index == MOUSE_BUTTON_WHEEL_UP:
+			#_target_zoom -= zoom_speed
+#
+		#elif event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
+			#_target_zoom += zoom_speed
+#
+		#_target_zoom = clamp(
+			#_target_zoom,
+			#min_zoom,
+			#max_zoom
+		#)
 	
 	# Accumulate relative mouse motion for camera rotation.
 	if (
