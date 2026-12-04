@@ -69,6 +69,9 @@ extends Node3D
 @onready var intro_label: Label = $IntroLayer/IntroLabel
 @onready var countdown_label: Label = $IntroLayer/CountdownLabel
 
+@onready var countdown_sound: AudioStreamPlayer = $CountdownSoundPlayer
+
+
 @onready var timer_label: Label = $CanvasLayer/SurvivalHUD/PanelContainer/VBoxContainer/TimerLabel
 @onready var players_label: Label = $CanvasLayer/SurvivalHUD/PanelContainer/VBoxContainer/PlayersLabel
 
@@ -867,6 +870,9 @@ func _play_intro_animation() -> void:
 func _show_countdown(value: String) -> void:
 	countdown_label.text = value
 	countdown_label.modulate.a = 1.0
+		
+	if value == "3":
+		countdown_sound.play()
 
 
 @rpc("authority", "call_local", "reliable")

@@ -59,6 +59,9 @@ const CONVEYOR_OBSTACLE_SCENE: PackedScene = preload(
 @onready var results_label: Label = $CanvasLayer/ResultsUI/PanelContainer/VBoxContainer/ResultsLabel
 @onready var continue_label: Label = $CanvasLayer/ResultsUI/PanelContainer/VBoxContainer/ContinueLabel
 
+@onready var countdown_sound: AudioStreamPlayer = $CountdownSoundPlayer
+
+
 @onready var black_screen: ColorRect = $IntroLayer/BlackScreen
 @onready var intro_label: Label = $IntroLayer/IntroLabel
 @onready var countdown_label: Label = $IntroLayer/CountdownLabel
@@ -171,10 +174,6 @@ func _ready() -> void:
 		_on_finish_line_body_entered
 	)
 
-	for peer_id: int in LobbyManager.get_players():
-		race_players.append(peer_id)
-		SpawnManager.spawn_player(peer_id)
-
 
 # ============================================================
 # PROCESS
@@ -248,11 +247,11 @@ func _start_intro_sequence() -> void:
 		return
 
 	_play_intro.rpc()
-	
+
 	# Start filling the conveyor during the intro.
 	obstacle_spawning_active = true
 	obstacle_spawn_timer = 0.0
-	
+
 	var intro_duration: float = (
 		intro_delay
 		+ intro_fade_in
@@ -261,7 +260,21 @@ func _start_intro_sequence() -> void:
 		+ screen_fade_out
 	)
 
-	await get_tree().create_timer(intro_duration).timeout
+	await get_tree().create_timer(
+		intro_duration - screen_fade_out - 0.15
+	).timeout
+
+	if not is_inside_tree() or race_finished:
+		return
+
+	# Spawn all players as the countdown begins.
+	for peer_id: int in LobbyManager.get_players():
+		race_players.append(peer_id)
+		SpawnManager.spawn_player(peer_id)
+	
+	await get_tree().create_timer(
+		screen_fade_out + 0.15
+	).timeout
 
 	if not is_inside_tree() or race_finished:
 		return
@@ -358,6 +371,9 @@ func _play_intro_animation() -> void:
 func _show_countdown(value: String) -> void:
 	countdown_label.text = value
 	countdown_label.modulate.a = 1.0
+
+	if value == "3":
+		countdown_sound.play()
 
 
 @rpc("authority", "call_local", "reliable")
@@ -657,6 +673,35 @@ func _finish_player(peer_id: int) -> void:
 @rpc("authority", "call_local", "reliable")
 func _sync_finished_players(state: Dictionary) -> void:
 	finished_players = state.duplicate(true)
+
+	for peer_id: int in finished_players:
+		var player: CharacterBody3D = players.get_node_or_null(
+			str(peer_id)
+		) as CharacterBody3D
+
+		if player == null:
+			continue
+
+		player.collision_layer = 0
+		player.collision_mask = 0
+
+		player.velocity = Vector3.ZERO
+		player.knockback_velocity = Vector3.ZERO
+		player.conveyor_velocity = Vector3.ZERO
+
+		player.network_velocity = Vector3.ZERO
+		player.network_anim_blend = 0.0
+		player.network_is_falling = false
+		player.network_is_grounded = true
+		player.network_is_crouching = false
+		player.network_is_pushing_cart = false
+
+		# Reset animation smoothing immediately.
+		player._smoothed_sprint_blend = 0.0
+		player._smoothed_crouch_blend = 0.0
+
+		player.set_anim_tree()
+		player.set_physics_process(false)
 
 	var local_peer_id: int = multiplayer.get_unique_id()
 
