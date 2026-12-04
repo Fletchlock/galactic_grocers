@@ -48,6 +48,25 @@ fog_sky_affect = 0.135
 fog_height = -88.28
 fog_height_density = -0.5518
 fog_depth_curve = 5.0982404
+volumetric_fog_enabled = true
+volumetric_fog_density = 0.0
+volumetric_fog_length = 90.0
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_7ajv0"]
+noise_type = 3
+seed = 92
+frequency = 0.02
+
+[sub_resource type="NoiseTexture3D" id="NoiseTexture3D_hd853"]
+noise = SubResource("FastNoiseLite_7ajv0")
+
+[sub_resource type="FogMaterial" id="FogMaterial_6aigx"]
+density = 0.6
+albedo = Color(0.4900335, 0.0018516863, 0.7194222, 1)
+emission = Color(0.11618487, 0.001125706, 0.19008741, 1)
+height_falloff = 1.0
+edge_fade = 0.2
+density_texture = SubResource("NoiseTexture3D_hd853")
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_1hqpl"]
 resource_name = "Material.028"
@@ -240,6 +259,12 @@ rolling_obstacle_products = Array[ExtResource("2_1shib")]([ExtResource("8_xsx0w"
 [node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=321550915]
 environment = SubResource("Environment_45b30")
 
+[node name="FogVolume" type="FogVolume" parent="." unique_id=2118086848]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.4893379, -10.346184)
+size = Vector3(90, 40, 200)
+shape = 0
+material = SubResource("FogMaterial_6aigx")
+
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=1099457180]
 transform = Transform3D(0.56118006, -0.71877277, -0.41041768, 0.1662412, -0.38787246, 0.9065974, -0.8108272, -0.5769927, -0.098176755, 0, 0, 0)
 light_color = Color(0.6525376, 0.8108198, 0.94237465, 1)
@@ -372,7 +397,6 @@ collision_layer = 8
 collision_mask = 9
 script = ExtResource("23_6fipq")
 idle_animation = &"low_poly_character_anims/idle"
-swing_animation = &"low_poly_character_anims/swing_mop"
 min_wait_time = 5.0
 max_wait_time = 8.0
 
@@ -589,7 +613,6 @@ collision_layer = 8
 collision_mask = 9
 script = ExtResource("23_6fipq")
 idle_animation = &"low_poly_character_anims/idle"
-swing_animation = &"low_poly_character_anims/swing_mop"
 min_wait_time = 5.0
 max_wait_time = 8.0
 

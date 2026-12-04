@@ -175,11 +175,12 @@ func _load_transition_level(id: int, level_path: String) -> void:
 	# Allow the new scene to initialize.
 	await get_tree().process_frame
 
-	# Wait for the local player in minigames and Area51.
+	# Wait for the local player in levels with immediate spawning.
+	# Conveyor Showdown spawns players after the intro.
 	var requires_player: bool = (
 		MinigameManager.is_minigame_scene(level_path)
 		or level_path == AREA51_SCENE
-	)
+	) and level_path != "res://scenes/levels/conveyor_showdown.tscn"
 
 	if requires_player:
 		var level: Node = LevelManager.current_level
