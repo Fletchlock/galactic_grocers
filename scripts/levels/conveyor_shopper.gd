@@ -2,7 +2,7 @@ extends CharacterBody3D
 
 @export_group("Animations")
 @export var idle_animation: StringName = &""
-@export var swing_animation: StringName = &"low_poly_character_anims/grab_high"
+@export var swing_animation: StringName = &"low_poly_character_anims/swing_mop"
 @export var animation_blend: float = 0.2
 
 @export_group("Swing Timing")
