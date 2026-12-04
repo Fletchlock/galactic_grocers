@@ -50,6 +50,15 @@ _subresources={
 "save_to_file/fallback_path": "res://assets/models/characters/alien/clothing mesh/alien_helmets_alien_hat_01.res",
 "save_to_file/path": "uid://cig8chyrt67ks"
 },
+"alien_helmets_alien_hat_viking": {
+"generate/lightmap_uv": 0,
+"generate/lods": 0,
+"generate/shadow_meshes": 0,
+"lods/normal_merge_angle": 20.0,
+"save_to_file/enabled": true,
+"save_to_file/fallback_path": "res://assets/models/characters/alien/clothing mesh/alien_helmets_alien_hat_viking.res",
+"save_to_file/path": "uid://dfmuajwhhn0i2"
+},
 "alien_helmets_alien_helmet_01": {
 "generate/lightmap_uv": 0,
 "generate/lods": 0,
