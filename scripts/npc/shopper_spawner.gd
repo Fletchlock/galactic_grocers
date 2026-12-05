@@ -7,8 +7,8 @@ extends Node3D
 @export var spawn_points: Array[Marker3D]
 
 @export_group("Base Traffic")
-@export var spawn_interval_min: float = 40.0
-@export var spawn_interval_max: float = 60.0
+@export var spawn_interval_min: float = 45.0
+@export var spawn_interval_max: float = 70.0
 @export var minimum_spawn_interval: float = 15.0
 
 @export_group("Day Scaling")
@@ -25,7 +25,7 @@ extends Node3D
 @export var max_shoppers: int = 20
 
 @export_group("Rush Hour")
-@export var rush_hour_multiplier: float = 1.40
+@export var rush_hour_multiplier: float = 1.35
 
 @onready var multiplayer_shopper_spawner: MultiplayerSpawner = $"../MultiplayerShopperSpawner"
 @onready var shopper_stats: Node3D = $"../ShopperStats"

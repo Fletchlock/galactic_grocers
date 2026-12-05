@@ -7,9 +7,9 @@ const MAX_RATING: float = 5.0
 const DEFAULT_RATING: float = 2.5
 
 # Experience adjustments
-const OUT_OF_STOCK_PENALTY: float = 0.5
-const ALL_ITEMS_FOUND_BONUS: float = 0.5
-const CHECKOUT_BELL_PENALTY: float = 0.2
+const OUT_OF_STOCK_PENALTY: float = 0.3
+const ALL_ITEMS_FOUND_BONUS: float = 0.3
+const CHECKOUT_BELL_PENALTY: float = 0.1
 
 
 var rating: float = DEFAULT_RATING
