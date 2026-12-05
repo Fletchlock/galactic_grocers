@@ -5,11 +5,8 @@ class_name ConveyorObstacle
 
 @export var movement_enabled: bool = true
 
-var conveyor_belt: ConveyorBelt = null
-var is_rolling: bool = false
-var spawn_time: float = 0.0
-var initial_position: Vector3 = Vector3.ZERO
-var initial_rolling_rotation: Quaternion = Quaternion.IDENTITY
+@export_group("Spawn Effects")
+@export var fade_in_duration: float = 0.75
 
 @export_group("Rolling Speed")
 @export var rolling_speed: float = 6.0
@@ -20,12 +17,16 @@ var initial_rolling_rotation: Quaternion = Quaternion.IDENTITY
 @export var bounce_height: float = 1.5
 @export var bounce_interval: float = 1.2
 
-
 @export_group("Player Knockback")
 @export var knockback_strength: float = 12.0
 @export var knockback_upward: float = 5.0
 @export var knockback_cooldown: float = 0.8
 
+var conveyor_belt: ConveyorBelt = null
+var is_rolling: bool = false
+var spawn_time: float = 0.0
+var initial_position: Vector3 = Vector3.ZERO
+var initial_rolling_rotation: Quaternion = Quaternion.IDENTITY
 var _last_hit_times: Dictionary = {}
 
 
@@ -82,6 +83,9 @@ func _ready() -> void:
 	initial_position = position
 	initial_rolling_rotation = $RollingPivot.quaternion
 
+	if fade_in_duration > 0.0:
+		$RollingPivot/MeshInstance3D.transparency = 1.0
+
 
 func _physics_process(_delta: float) -> void:
 	if not movement_enabled:
@@ -98,6 +102,14 @@ func _physics_process(_delta: float) -> void:
 		0.0,
 		NetworkClock.get_time() - spawn_time
 	)
+	
+	# Fade in based on elapsed network time.
+	if fade_in_duration > 0.0:
+		$RollingPivot/MeshInstance3D.transparency = 1.0 - clampf(
+			elapsed / fade_in_duration,
+			0.0,
+			1.0
+		)
 
 	var belt_velocity: Vector3 = conveyor_belt.get_belt_velocity()
 
