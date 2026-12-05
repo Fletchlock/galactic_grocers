@@ -18,6 +18,7 @@ const CHECKOUT_OUTLINE_MATERIAL: Material = preload(
 @onready var checkout_camera: Camera3D = $CheckoutCamera
 @onready var bag_point: Marker3D = $BagPoint
 @onready var bag_mesh: MeshInstance3D = $BagGrid/BagMesh
+@onready var bag_drop_collision: CollisionShape3D = $BagGrid/BagDropArea/CollisionShape3D
 @onready var checkout_instructions: CanvasLayer = $CheckoutInstructions
 @onready var cashier_area: Area3D = $Cashier/CashierArea
 @onready var cashier_point: Marker3D = $Cashier/CashierPoint
@@ -131,6 +132,39 @@ func is_player_in_cashier_area(player: CharacterBody3D) -> bool:
 		return false
 
 	return cashier_area.overlaps_body(player)
+
+
+func is_product_over_bag(product_visual: MeshInstance3D) -> bool:
+	if not bag_mesh.visible:
+		return false
+
+	if not is_instance_valid(product_visual):
+		return false
+
+	var shape: BoxShape3D = bag_drop_collision.shape as BoxShape3D
+
+	if shape == null:
+		return false
+
+	var product_center: Vector3 = product_visual.to_global(
+		product_visual.get_aabb().get_center()
+	)
+
+	var local_center: Vector3 = bag_drop_collision.to_local(
+		product_center
+	)
+
+	var bounds: AABB = AABB(
+		-shape.size * 0.5,
+		shape.size
+	)
+
+	return bounds.has_point(local_center)
+
+
+func set_bag_drop_outline(should_show: bool) -> void:
+	if is_instance_valid(bag_outline):
+		bag_outline.visible = should_show and bag_mesh.visible
 
 
 func get_interaction_prompt(player: CharacterBody3D) -> String:
