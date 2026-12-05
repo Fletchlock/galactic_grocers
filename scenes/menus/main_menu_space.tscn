@@ -15,19 +15,19 @@ ambient_light_color = Color(0.14901961, 0.2, 0.30980393, 1)
 ambient_light_energy = 16.0
 glow_enabled = true
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_ioqbr"]
-render_priority = 0
-shader = ExtResource("1_pgfsk")
-shader_parameter/star_visibility = 1.0
-shader_parameter/star_density = 1000.0
-shader_parameter/star_brightness = 2.898000137655
-shader_parameter/star_size = 0.082000003895
-
 [sub_resource type="SphereMesh" id="SphereMesh_umdtr"]
 radius = 50.0
 height = 100.0
 radial_segments = 32
 rings = 16
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_c14s2"]
+render_priority = 0
+shader = ExtResource("1_pgfsk")
+shader_parameter/star_visibility = 1.0
+shader_parameter/star_density = 350.0
+shader_parameter/star_brightness = 1.8950000900125001
+shader_parameter/star_size = 0.08000000380000001
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_i1cnq"]
 albedo_color = Color(0.85882354, 1, 1, 1)
@@ -64,8 +64,8 @@ environment = SubResource("Environment_a3hrp")
 
 [node name="Starfield" type="MeshInstance3D" parent="." unique_id=639041100]
 layers = 3
-material_override = SubResource("ShaderMaterial_ioqbr")
 mesh = SubResource("SphereMesh_umdtr")
+surface_material_override/0 = SubResource("ShaderMaterial_c14s2")
 
 [node name="SpaceKeyLight" type="DirectionalLight3D" parent="." unique_id=917859904]
 transform = Transform3D(0.8100919, 0.3061369, -0.50003153, 0.16896093, 0.6947769, 0.69909734, 0.56142986, -0.6508189, 0.51110786, 0, 0, 0)

@@ -213,6 +213,9 @@ var _was_airborne: bool = false
 var knockback_velocity: Vector3 = Vector3.ZERO
 var conveyor_velocity: Vector3 = Vector3.ZERO
 
+var is_launched: bool = false
+var pending_launch_velocity: Vector3 = Vector3.ZERO
+
 # ============================================================
 # CAMERA STATE
 # ============================================================
@@ -1371,12 +1374,19 @@ func _update_movement_animation() -> void:
 # ============================================================
 
 func _update_jump() -> bool:
+	if pending_launch_velocity != Vector3.ZERO:
+		velocity = pending_launch_velocity
+		pending_launch_velocity = Vector3.ZERO
+		is_launched = true
+		return true
+
 	var is_starting_jump: bool = (
 		can_process_gameplay_input()
 		and Input.is_action_just_pressed("jump")
 		and not is_crouching
 		and not movement_locked
 		and is_on_floor()
+		and not is_launched
 	)
 
 	if is_starting_jump:
@@ -1387,6 +1397,7 @@ func _update_jump() -> bool:
 		can_process_gameplay_input()
 		and Input.is_action_just_released("jump")
 		and velocity.y > 0.0
+		and not is_launched
 	):
 		velocity.y *= jump_release_multiplier
 
@@ -1442,6 +1453,9 @@ func _apply_physics_movement(
 
 	velocity -= conveyor_velocity
 	velocity -= knockback_velocity
+
+	if is_on_floor():
+		is_launched = false
 
 # ============================================================
 # CHARACTER ROTATION
@@ -1776,6 +1790,8 @@ func _update_network_position() -> void:
 			else:
 				armature_node.global_rotation.y = interpolated_rotation
 				rotation.y = 0.0
+				
+			return
 
 	# ============================================================
 	# DEAD RECKONING
@@ -3105,6 +3121,18 @@ func set_movement_locked(locked: bool) -> void:
 		velocity.x = 0.0
 		velocity.z = 0.0
 		block_movement_until_keys_released = true
+
+
+# ============================================================
+# LAUNCHPAD
+# ============================================================
+
+func receive_launch(launch_velocity: Vector3) -> void:
+	if not is_multiplayer_authority():
+		return
+
+	pending_launch_velocity = launch_velocity
+
 
 # ============================================================
 # KNOCKBACK

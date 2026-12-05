@@ -21,11 +21,15 @@
 [ext_resource type="Resource" uid="uid://bhc6d3aw4m6hq" path="res://resources/products/pepper_yellow.tres" id="16_nmlk0"]
 [ext_resource type="Resource" uid="uid://cbyww3278lwgu" path="res://resources/products/pepper_green.tres" id="17_ocwwq"]
 [ext_resource type="Resource" uid="uid://d4dymab1d80dx" path="res://resources/products/pepper_red.tres" id="18_brsvn"]
+[ext_resource type="Shader" uid="uid://uveepenscnl6" path="res://scenes/levels/star_material.gdshader" id="19_40ht2"]
 [ext_resource type="ArrayMesh" uid="uid://bivqrp15hh5ga" path="res://assets/models/checkouts/checkout_sm_left_rework_Cube_014.res" id="20_1hqpl"]
 [ext_resource type="Texture2D" uid="uid://b8rrkq14tug20" path="res://assets/images/finish_line.png" id="20_ltl6m"]
+[ext_resource type="Script" uid="uid://ci74c2u0wgxsk" path="res://scripts/menus/shooting_stars.gd" id="21_w7e0o"]
 [ext_resource type="ArrayMesh" uid="uid://d0uyecyq5s0kf" path="res://assets/models/npc/oldman_Cube_008.res" id="23_5tsd0"]
 [ext_resource type="Script" uid="uid://coivifbabtse0" path="res://scripts/levels/conveyor_shopper.gd" id="23_6fipq"]
+[ext_resource type="Script" uid="uid://643etyaya5pr" path="res://scripts/levels/launch_pad.gd" id="24_r2m0n"]
 [ext_resource type="ArrayMesh" uid="uid://lupicwrypa6y" path="res://assets/models/events/mop_Cylinder_003.res" id="24_u0ko4"]
+[ext_resource type="ArrayMesh" uid="uid://du45akcvrhur3" path="res://assets/models/checkouts/shopping_bag_Cube_025.res" id="24_w7e0o"]
 [ext_resource type="AnimationLibrary" uid="uid://bdlrg1t411fjv" path="res://assets/animations/low_poly_character_anims.tres" id="25_6fipq"]
 [ext_resource type="Script" uid="uid://ceq27rq8teyym" path="res://scripts/levels/mop_hit_area.gd" id="25_u0ko4"]
 [ext_resource type="AudioStream" uid="uid://bxk6rpou86l15" path="res://assets/sounds/footstep-on-stone-2.wav" id="26_3iqxc"]
@@ -36,8 +40,8 @@
 background_mode = 1
 background_color = Color(0.06457782, 6.690776e-05, 0.13073266, 1)
 ambient_light_source = 2
-ambient_light_color = Color(0.92086434, 0.8682027, 0.93094397, 1)
-ambient_light_energy = 0.45
+ambient_light_color = Color(0.91246986, 0.85140187, 0.92122144, 1)
+ambient_light_energy = 0.35
 glow_enabled = true
 glow_intensity = 1.15
 glow_bloom = 0.25
@@ -52,6 +56,27 @@ volumetric_fog_enabled = true
 volumetric_fog_density = 0.0
 volumetric_fog_length = 90.0
 
+[sub_resource type="SphereMesh" id="SphereMesh_w7e0o"]
+radius = 500.0
+height = 1000.0
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_r2m0n"]
+render_priority = -2
+shader = ExtResource("19_40ht2")
+shader_parameter/star_visibility = 1.0
+shader_parameter/star_density = 100.00000237500001
+shader_parameter/star_brightness = 2.000000095
+shader_parameter/star_size = 0.08400000399
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_r2m0n"]
+albedo_color = Color(0.85882354, 1, 1, 1)
+emission_enabled = true
+emission = Color(0.6862745, 1, 1, 1)
+emission_energy_multiplier = 2.9
+
+[sub_resource type="BoxMesh" id="BoxMesh_bqrgc"]
+size = Vector3(1.8, 0.025, 0.015)
+
 [sub_resource type="FastNoiseLite" id="FastNoiseLite_7ajv0"]
 noise_type = 3
 seed = 92
@@ -61,9 +86,17 @@ frequency = 0.02
 noise = SubResource("FastNoiseLite_7ajv0")
 
 [sub_resource type="FogMaterial" id="FogMaterial_6aigx"]
-density = 0.6
-albedo = Color(0.4900335, 0.0018516863, 0.7194222, 1)
-emission = Color(0.11618487, 0.001125706, 0.19008741, 1)
+density = 0.8
+albedo = Color(0.4792971, 0.0020631729, 0.7340317, 1)
+emission = Color(0.17696914, 0.00022899407, 0.27174124, 1)
+height_falloff = 1.0
+edge_fade = 0.2
+density_texture = SubResource("NoiseTexture3D_hd853")
+
+[sub_resource type="FogMaterial" id="FogMaterial_r2m0n"]
+density = 0.8
+albedo = Color(0.39218375, 0.082365505, 0.81386334, 1)
+emission = Color(0.21568628, 0, 0.40784314, 1)
 height_falloff = 1.0
 edge_fade = 0.2
 density_texture = SubResource("NoiseTexture3D_hd853")
@@ -117,6 +150,9 @@ size = Vector3(15.66626, 1.6983337, 6.335312)
 [sub_resource type="BoxShape3D" id="BoxShape3D_1hqpl"]
 size = Vector3(14.913879, 0.7026024, 9.95774)
 
+[sub_resource type="BoxShape3D" id="BoxShape3D_w7e0o"]
+size = Vector3(14.913879, 0.7026024, 11.2308235)
+
 [sub_resource type="BoxShape3D" id="BoxShape3D_sq421"]
 size = Vector3(15.017988, 6.8742523, 0.15795898)
 
@@ -125,6 +161,9 @@ size = Vector3(50.0419, 1.1135712, 15.020076)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_ocwwq"]
 size = Vector3(14.959553, 1.1135712, 15.020076)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_26ppu"]
+size = Vector3(4.6066895, 0.07632446, 6.3735504)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ltl6m"]
 resource_name = "Material.028"
@@ -153,10 +192,10 @@ blend_shape_mode = 0
 shadow_mesh = SubResource("ArrayMesh_nmlk0")
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_hd853"]
-size = Vector3(16.52, 0.5, 16.52)
+size = Vector3(19.987057, 0.5, 10.276362)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_7ajv0"]
-size = Vector3(17.219788, 6.631714, 1)
+size = Vector3(18.48616, 10.683247, 1)
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_kpjcp"]
 margin = 0.06
@@ -259,11 +298,35 @@ rolling_obstacle_products = Array[ExtResource("2_1shib")]([ExtResource("8_xsx0w"
 [node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=321550915]
 environment = SubResource("Environment_45b30")
 
+[node name="StarDome" type="MeshInstance3D" parent="." unique_id=816545542]
+cast_shadow = 0
+extra_cull_margin = 1000.0
+mesh = SubResource("SphereMesh_w7e0o")
+surface_material_override/0 = SubResource("ShaderMaterial_r2m0n")
+
+[node name="ShootingStars" type="Node3D" parent="." unique_id=981327122]
+script = ExtResource("21_w7e0o")
+
+[node name="ShootingStar" type="MeshInstance3D" parent="ShootingStars" unique_id=853885307]
+layers = 3
+material_override = SubResource("StandardMaterial3D_r2m0n")
+mesh = SubResource("BoxMesh_bqrgc")
+
+[node name="SpawnTimer" type="Timer" parent="ShootingStars" unique_id=287954147]
+wait_time = 10.0
+one_shot = true
+
 [node name="FogVolume" type="FogVolume" parent="." unique_id=2118086848]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.4893379, -10.346184)
-size = Vector3(90, 40, 200)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.7248192, -10.346184)
+size = Vector3(90, 50, 200)
 shape = 0
 material = SubResource("FogMaterial_6aigx")
+
+[node name="ProductFogVolume" type="FogVolume" parent="." unique_id=244288886]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, -0.15643501, 2.3942492, -53.66938)
+size = Vector3(22.695984, 19.595978, 24.212103)
+shape = 0
+material = SubResource("FogMaterial_r2m0n")
 
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=1099457180]
 transform = Transform3D(0.56118006, -0.71877277, -0.41041768, 0.1662412, -0.38787246, 0.9065974, -0.8108272, -0.5769927, -0.098176755, 0, 0, 0)
@@ -311,6 +374,10 @@ shape = SubResource("BoxShape3D_bcy86")
 transform = Transform3D(1, 0, 0, 0, 0.4188699, 0.9080463, 0, -0.9080463, 0.4188699, 0.28909302, 9.7106495, 4.640934)
 shape = SubResource("BoxShape3D_1hqpl")
 
+[node name="CollisionShape3D9" type="CollisionShape3D" parent="Environment/StartingArea/StaticBody3D" unique_id=355818010]
+transform = Transform3D(1, 0, 0, 0, 0.69755155, 0.7165346, 0, -0.7165346, 0.69755155, 0.28909302, 8.29805, 1.8835373)
+shape = SubResource("BoxShape3D_w7e0o")
+
 [node name="CollisionShape3D3" type="CollisionShape3D" parent="Environment/StartingArea/StaticBody3D" unique_id=433299804]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2718706, 3.906044, 6.575119)
 shape = SubResource("BoxShape3D_sq421")
@@ -336,7 +403,7 @@ shape = SubResource("BoxShape3D_ocwwq")
 debug_color = Color(0.95573324, 0.00016345203, 0.7948596, 1)
 
 [node name="PlayerSpawnPoints" type="Node3D" parent="Environment/StartingArea" unique_id=577713836]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 14.370289, 6.435627)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 14.370289, 6.5561256)
 
 [node name="SpawnPoint1" type="Marker3D" parent="Environment/StartingArea/PlayerSpawnPoints" unique_id=1039915510]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 10, 0)
@@ -350,29 +417,44 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5, 10, 0)
 [node name="SpawnPoint4" type="Marker3D" parent="Environment/StartingArea/PlayerSpawnPoints" unique_id=207840180]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 10, 0)
 
+[node name="LaunchPad" type="Area3D" parent="Environment/StartingArea" unique_id=712020779]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -4.755089)
+script = ExtResource("24_r2m0n")
+upward_strength = 25.0
+forward_strength = 8.0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Environment/StartingArea/LaunchPad" unique_id=2106659173]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.045776367, 0.56199646, 0.14614105)
+shape = SubResource("BoxShape3D_26ppu")
+
 [node name="FinishArea" type="Node3D" parent="Environment" unique_id=1959348031]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -48.26)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.24469352, -48.26)
+
+[node name="BagMesh" type="MeshInstance3D" parent="Environment/FinishArea" unique_id=1021260028]
+transform = Transform3D(0, 0, -40, 0, 40.000004, 0, 40, 0, 0, 0, -20.538652, 3.4016457)
+mesh = ExtResource("24_w7e0o")
 
 [node name="FinishMesh" type="MeshInstance3D" parent="Environment/FinishArea" unique_id=822749353]
 transform = Transform3D(-2, 0, 1.7484555e-07, 0, 1, 0, -1.7484555e-07, 0, -2, 0, 0, 0)
+visible = false
 mesh = SubResource("ArrayMesh_brsvn")
 
 [node name="StaticBody3D" type="StaticBody3D" parent="Environment/FinishArea" unique_id=975591901]
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Environment/FinishArea/StaticBody3D" unique_id=1210480254]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0042705536, -20.586855, 3.4006119)
 shape = SubResource("BoxShape3D_hd853")
 
 [node name="FinishLine" type="Area3D" parent="Environment/FinishArea" unique_id=719926581]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5360348, -2.2874107)
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 0, -2.9852211, 5.068821)
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Environment/FinishArea/FinishLine" unique_id=975494234]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.15274048, 1.8158569, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0017623901, 1.5390167, -8.647194)
 shape = SubResource("BoxShape3D_7ajv0")
 debug_color = Color(0.7647059, 0.105882354, 0.28235295, 0.84705883)
 
 [node name="ProductSpawnPoint" type="Marker3D" parent="Environment" unique_id=1119747582]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -54.095238)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -49.429684)
 
 [node name="Pillars" type="Node3D" parent="Environment" unique_id=796078651]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 2.2686706)
