@@ -82,7 +82,6 @@ var checkout_cursor_has_safe_position: bool = false
 # ============================================================
 
 var checkout_scanned_product_path: String = ""
-var checkout_auto_bag_hover_active: bool = false
 
 
 # ============================================================
@@ -1042,16 +1041,20 @@ func update_checkout_hover() -> void:
 		active_checkout.clear_checkout_hover_outlines()
 		return
 
-	var mouse_position: Vector2 = (
-		_get_checkout_hover_position()
-	)
+	if player.held_item != null:
+		active_checkout.checkout_grid.clear_mouse_item_outline()
 
-	active_checkout.update_checkout_hover_outline(
-		mouse_position,
-		not player.is_holding_equipment()
-	)
+		active_checkout.set_bag_drop_outline(
+			_can_drop_checkout_product()
+		)
 
-	_update_checkout_auto_bag(mouse_position)
+		return
+
+	active_checkout.set_bag_drop_outline(false)
+
+	active_checkout.checkout_grid.update_mouse_item_outline(
+		checkout_virtual_mouse_position
+	) if not player.is_holding_equipment() else active_checkout.checkout_grid.clear_mouse_item_outline()
 
 
 func _get_checkout_hover_position() -> Vector2:
@@ -1069,11 +1072,14 @@ func _get_checkout_hover_position() -> Vector2:
 # AUTOMATIC BAGGING
 # ============================================================
 
-func _can_auto_bag_checkout_product(
-	mouse_position: Vector2
-) -> bool:
-
+func _can_drop_checkout_product() -> bool:
 	if not player.is_multiplayer_authority():
+		return false
+
+	if not checkout_mode_active:
+		return false
+
+	if not is_instance_valid(active_checkout):
 		return false
 
 	if player.held_item == null:
@@ -1082,32 +1088,12 @@ func _can_auto_bag_checkout_product(
 	if player.held_item_origin != player.ItemOrigin.CHECKOUT_GRID:
 		return false
 
-	if not active_checkout.is_mouse_over_bag(mouse_position):
+	if checkout_scanned_product_path != player.held_item.resource_path:
 		return false
 
-	return (
-		checkout_scanned_product_path
-		== player.held_item.resource_path
+	return active_checkout.is_product_over_bag(
+		checkout_cursor_visual
 	)
-
-
-func _update_checkout_auto_bag(
-	mouse_position: Vector2
-) -> void:
-
-	var should_auto_bag: bool = (
-		_can_auto_bag_checkout_product(mouse_position)
-	)
-
-	if should_auto_bag and not checkout_auto_bag_hover_active:
-		checkout_auto_bag_hover_active = true
-
-		active_checkout.bag_grid.request_interact(
-			player
-		)
-
-	elif not should_auto_bag:
-		checkout_auto_bag_hover_active = false
 
 
 func handle_snake_input(event: InputEvent) -> bool:
@@ -1195,8 +1181,8 @@ func handle_checkout_interaction() -> void:
 			active_checkout.interact(player)
 			return
 
-		# Interact with the bagging area.
-		if active_checkout.is_mouse_over_bag(mouse_position):
+		# Drop the scanned product into the bag.
+		if _can_drop_checkout_product():
 			active_checkout.bag_grid.request_interact(
 				player
 			)
