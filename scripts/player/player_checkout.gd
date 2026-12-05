@@ -1052,9 +1052,12 @@ func update_checkout_hover() -> void:
 
 	active_checkout.set_bag_drop_outline(false)
 
-	active_checkout.checkout_grid.update_mouse_item_outline(
-		checkout_virtual_mouse_position
-	) if not player.is_holding_equipment() else active_checkout.checkout_grid.clear_mouse_item_outline()
+	if not player.is_holding_equipment():
+		active_checkout.checkout_grid.update_mouse_item_outline(
+			checkout_virtual_mouse_position
+		)
+	else:
+		active_checkout.checkout_grid.clear_mouse_item_outline()
 
 
 func _get_checkout_hover_position() -> Vector2:

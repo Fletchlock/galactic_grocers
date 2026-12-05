@@ -988,7 +988,6 @@ transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 0, 0
 gizmo_extents = 2.64
 
 [node name="MultiplayerSpawner" type="MultiplayerSpawner" parent="." unique_id=547507777]
-_spawnable_scenes = PackedStringArray("uid://cpg08k3yexwhb")
 spawn_path = NodePath("../Players")
 
 [node name="StoreReturnArea" type="Area3D" parent="." unique_id=462981955]
