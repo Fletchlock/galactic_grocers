@@ -650,7 +650,13 @@ func _add_item_from_player(player: CharacterBody3D, product_path: String) -> voi
 
 	# BagGrid only accepts products successfully scanned at checkout.
 	if name == "BagGrid":
+		print("BAGGING: ", product.display_name)
+		print("SCANNED PATH: ", player.checkout_scanned_product_path)
+		print("PRODUCT PATH: ", product_path)
+		print("BAG ITEMS: ", cart_items.size(), "/", max_items)
+
 		if player.checkout_scanned_product_path != product_path:
+			print("BAGGING FAILED: Product not scanned")
 			return
 
 	var peer_id: int = player.get_multiplayer_authority()
@@ -673,6 +679,8 @@ func _add_item_from_player(player: CharacterBody3D, product_path: String) -> voi
 	# Any product can now be placed into the cart.
 	# No order-list or quantity validation.
 	if not add_item(product):
+		print("PLACEMENT FAILED: ", product.display_name)
+		print("GRID FULL: ", is_full())
 		return
 
 	if name == "BagGrid":
