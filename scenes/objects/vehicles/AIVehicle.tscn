@@ -1,0 +1,35 @@
+[gd_scene format=3 uid="uid://5af1yrhv7mvy"]
+
+[ext_resource type="ArrayMesh" uid="uid://im1xn2snk1wp" path="res://assets/models/objects/vehicles/small_car_car_body.res" id="1_ychfx"]
+[ext_resource type="ArrayMesh" uid="uid://ckfy0wr5i10ge" path="res://assets/models/objects/vehicles/small_car_wheel_LF.res" id="2_wvjql"]
+[ext_resource type="ArrayMesh" uid="uid://dlowxrdrbowrk" path="res://assets/models/objects/vehicles/small_car_wheel_RF.res" id="3_1wmq6"]
+[ext_resource type="ArrayMesh" uid="uid://xde46lettetr" path="res://assets/models/objects/vehicles/small_car_wheel_LR.res" id="4_kbng1"]
+[ext_resource type="ArrayMesh" uid="uid://modyfu8kx4c0" path="res://assets/models/objects/vehicles/small_car_wheel_RR.res" id="5_gui81"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_434wr"]
+
+[node name="AIVehicle" type="AnimatableBody3D" unique_id=508302440]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=659694649]
+shape = SubResource("BoxShape3D_434wr")
+
+[node name="VehicleMesh" type="Node3D" parent="." unique_id=949605712]
+
+[node name="Body" type="MeshInstance3D" parent="VehicleMesh" unique_id=1627319400]
+mesh = ExtResource("1_ychfx")
+
+[node name="LFrontSteeringPivot" type="Node3D" parent="VehicleMesh" unique_id=1481541780]
+
+[node name="LFrontWheel" type="MeshInstance3D" parent="VehicleMesh/LFrontSteeringPivot" unique_id=1087762531]
+mesh = ExtResource("2_wvjql")
+
+[node name="RFrontSteeringPivot" type="Node3D" parent="VehicleMesh" unique_id=1509055988]
+
+[node name="RFrontWheel" type="MeshInstance3D" parent="VehicleMesh/RFrontSteeringPivot" unique_id=91425216]
+mesh = ExtResource("3_1wmq6")
+
+[node name="LRearWheel" type="MeshInstance3D" parent="VehicleMesh" unique_id=1921908669]
+mesh = ExtResource("4_kbng1")
+
+[node name="RRearWheel" type="MeshInstance3D" parent="VehicleMesh" unique_id=675664066]
+mesh = ExtResource("5_gui81")
