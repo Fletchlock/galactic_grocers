@@ -1,35 +1,89 @@
 [gd_scene format=3 uid="uid://5af1yrhv7mvy"]
 
+[ext_resource type="Script" uid="uid://c3nx3rmke0ink" path="res://scripts/objects/vehicles/ai_vehicle.gd" id="1_wvjql"]
 [ext_resource type="ArrayMesh" uid="uid://im1xn2snk1wp" path="res://assets/models/objects/vehicles/small_car_car_body.res" id="1_ychfx"]
 [ext_resource type="ArrayMesh" uid="uid://ckfy0wr5i10ge" path="res://assets/models/objects/vehicles/small_car_wheel_LF.res" id="2_wvjql"]
 [ext_resource type="ArrayMesh" uid="uid://dlowxrdrbowrk" path="res://assets/models/objects/vehicles/small_car_wheel_RF.res" id="3_1wmq6"]
 [ext_resource type="ArrayMesh" uid="uid://xde46lettetr" path="res://assets/models/objects/vehicles/small_car_wheel_LR.res" id="4_kbng1"]
 [ext_resource type="ArrayMesh" uid="uid://modyfu8kx4c0" path="res://assets/models/objects/vehicles/small_car_wheel_RR.res" id="5_gui81"]
+[ext_resource type="PackedScene" uid="uid://d25eg67d66mf8" path="res://scenes/objects/particle_smoke.tscn" id="7_1wmq6"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_434wr"]
 
+[sub_resource type="Gradient" id="Gradient_at5b1"]
+offsets = PackedFloat32Array(0.0021398002, 0.31994048, 0.69196427, 1)
+colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 0.42745098, 1, 1, 1, 0.6392157, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_nvqky"]
+gradient = SubResource("Gradient_at5b1")
+
+[sub_resource type="Curve" id="Curve_gy0h7"]
+_limits = [0.0, 1.2142857, 0.0, 1.0]
+_data = [Vector2(0, 0.4948215), 0.0, 0.18189472, 0, 0, Vector2(0.40463215, 0.6590988), 1.1412803, 1.1412803, 0, 0, Vector2(1, 0.9198215), -2.804504, 0.0, 0, 0]
+point_count = 3
+
+[sub_resource type="CurveTexture" id="CurveTexture_gy0h7"]
+curve = SubResource("Curve_gy0h7")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_1wmq6"]
+angle_min = 13.0000105
+angle_max = 28.500011
+use_rotation_3d = true
+rotation_3d_min = Vector3(-360, -360, -360)
+rotation_3d_max = Vector3(360, 360, 360)
+velocity_pivot = Vector3(0, 0, 0.2)
+direction = Vector3(0.2, 1, 0)
+spread = 5.0
+initial_velocity_min = 0.45
+initial_velocity_max = 0.7
+radial_velocity_min = -2.2351742e-05
+radial_velocity_max = 0.049977645
+use_rotation_velocity_3d = true
+rotation_velocity_3d_min = Vector3(5, 5, 5)
+rotation_velocity_3d_max = Vector3(10, 10, 10)
+gravity = Vector3(0, -0.08, 0)
+scale_min = 0.35
+scale_max = 0.75
+scale_curve = SubResource("CurveTexture_gy0h7")
+color_ramp = SubResource("GradientTexture1D_nvqky")
+
 [node name="AIVehicle" type="AnimatableBody3D" unique_id=508302440]
+script = ExtResource("1_wvjql")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=659694649]
 shape = SubResource("BoxShape3D_434wr")
 
-[node name="VehicleMesh" type="Node3D" parent="." unique_id=949605712]
+[node name="VehicleMesh" type="Node3D" parent="." unique_id=1661019689]
 
-[node name="Body" type="MeshInstance3D" parent="VehicleMesh" unique_id=1627319400]
+[node name="Body" type="MeshInstance3D" parent="VehicleMesh" unique_id=1184537279]
 mesh = ExtResource("1_ychfx")
 
-[node name="LFrontSteeringPivot" type="Node3D" parent="VehicleMesh" unique_id=1481541780]
+[node name="LFrontSteeringPivot" type="Node3D" parent="VehicleMesh" unique_id=1666423022]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.825, 0.3, 1.3879851)
 
-[node name="LFrontWheel" type="MeshInstance3D" parent="VehicleMesh/LFrontSteeringPivot" unique_id=1087762531]
+[node name="LFrontWheel" type="MeshInstance3D" parent="VehicleMesh/LFrontSteeringPivot" unique_id=601939775]
 mesh = ExtResource("2_wvjql")
 
-[node name="RFrontSteeringPivot" type="Node3D" parent="VehicleMesh" unique_id=1509055988]
+[node name="RFrontSteeringPivot" type="Node3D" parent="VehicleMesh" unique_id=1781540219]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.825, 0.3, 1.3879851)
 
-[node name="RFrontWheel" type="MeshInstance3D" parent="VehicleMesh/RFrontSteeringPivot" unique_id=91425216]
+[node name="RFrontWheel" type="MeshInstance3D" parent="VehicleMesh/RFrontSteeringPivot" unique_id=1551601892]
 mesh = ExtResource("3_1wmq6")
 
-[node name="LRearWheel" type="MeshInstance3D" parent="VehicleMesh" unique_id=1921908669]
+[node name="LRearWheel" type="MeshInstance3D" parent="VehicleMesh" unique_id=779833007]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.825, 0.3, -1.2863494)
 mesh = ExtResource("4_kbng1")
 
-[node name="RRearWheel" type="MeshInstance3D" parent="VehicleMesh" unique_id=675664066]
+[node name="RRearWheel" type="MeshInstance3D" parent="VehicleMesh" unique_id=1132802365]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.825, 0.3, -1.2863494)
 mesh = ExtResource("5_gui81")
+
+[node name="ExhaustParticles" type="Node3D" parent="." unique_id=1018636344]
+
+[node name="ParticleSmoke" parent="ExhaustParticles" unique_id=473360334 instance=ExtResource("7_1wmq6")]
+transform = Transform3D(0.00700762, -0.04499467, 0.99896246, -0.67574906, 0.73615646, 0.037897836, -0.7370982, -0.67531353, -0.02524635, -0.57908094, 0.23892751, -1.9743739)
+emitting = false
+amount = 30
+lifetime = 3.0
+speed_scale = 1.2
+process_material = SubResource("ParticleProcessMaterial_1wmq6")
