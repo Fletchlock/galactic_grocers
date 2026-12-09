@@ -10,7 +10,7 @@ extends Node3D
 @export var right_to_left: Path3D
 
 @export_group("Spawning")
-@export var max_vehicles: int = 6
+@export var max_vehicles: int = 5
 @export var spawn_interval: float = 5.0
 
 

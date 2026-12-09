@@ -1595,7 +1595,6 @@ area_size = Vector2(0.52406883, 2.7724886)
 
 [node name="DesertGround" parent="." unique_id=2134704437 groups=["level_geo"] instance=ExtResource("15_17biw")]
 transform = Transform3D(0.93267465, 0, -0.36071923, 0, 1, 0, 0.36071923, 0, 0.93267465, 0, -1.51, -11.964)
-visible = false
 
 [node name="DesertMountains" parent="." unique_id=1614444229 instance=ExtResource("16_ho602")]
 transform = Transform3D(0.9326745, 0, -0.36071923, 0, 1, 0, 0.36071923, 0, 0.9326745, 0, -1.56, -11.964066)
