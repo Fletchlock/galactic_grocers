@@ -9,7 +9,10 @@ enum State {
 	IDLE,
 	ARRIVING,
 	PARKING,
-	PARKED
+	PARKED,
+	REVERSING,
+	SHIFTING,
+	DEPARTING
 }
 
 
@@ -20,10 +23,12 @@ enum State {
 @export_group("Driving")
 @export var driving_speed: float = 5.0
 @export var parking_speed: float = 2.0
+@export var reversing_speed: float = 1.5
 @export var acceleration: float = 2.0
 @export var braking: float = 3.0
 @export var direction_sample_distance: float = 0.5
 @export var rotation_smoothing: float = 12.0
+@export var shift_delay: float = 0.5
 
 @export_group("Wheels")
 @export var wheel_radius: float = 0.3
@@ -33,7 +38,12 @@ enum State {
 @export var steering_multiplier: float = 2.0
 
 @export_group("Testing")
-@export var loop_driving: bool = true
+@export var auto_depart: bool = true
+@export var min_parking_duration: float = 10.0
+@export var max_parking_duration: float = 30.0
+
+# Retained for the original single-car test mode.
+@export var loop_driving: bool = false
 @export var restart_delay: float = 3.0
 
 
@@ -56,8 +66,11 @@ var current_steering: float = 0.0
 var assigned_parking_spot: ParkingSpot = null
 var arriving_from_left: bool = true
 
+var _parking_timer: float = 0.0
+var _shift_timer: float = 0.0
 
-# Route
+
+# Arrival route
 
 var road_path: Path3D = null
 var parking_path: Path3D = null
@@ -65,6 +78,15 @@ var parking_path: Path3D = null
 var road_end_offset: float = 0.0
 var route_length: float = 0.0
 var route_progress: float = 0.0
+
+
+# Departure route
+
+var departure_path: Path3D = null
+var departure_road_path: Path3D = null
+
+var departure_road_offset: float = 0.0
+var reverse_path_length: float = 0.0
 
 
 # Initialization
@@ -102,21 +124,24 @@ func _release_parking_spot() -> void:
 	assigned_parking_spot = null
 
 
-# Route initialization
+# Arrival initialization
 
 func _start_random_route() -> void:
 	var available_spots: Array[ParkingSpot] = _get_available_parking_spots()
 
 	if available_spots.is_empty():
 		print("AIVehicle: No available parking spots.")
+		queue_free()
 		return
 
 	if not _is_valid_path(left_to_right):
 		push_warning("AIVehicle: Invalid LeftToRight road path.")
+		queue_free()
 		return
 
 	if not _is_valid_path(right_to_left):
 		push_warning("AIVehicle: Invalid RightToLeft road path.")
+		queue_free()
 		return
 
 	var spot: ParkingSpot = available_spots.pick_random()
@@ -132,6 +157,7 @@ func _start_random_route() -> void:
 
 	if not _is_valid_path(parking_path):
 		push_warning("AIVehicle: Invalid parking path.")
+		queue_free()
 		return
 
 	# Find where the parking curve joins the road.
@@ -143,7 +169,6 @@ func _start_random_route() -> void:
 		road_path.to_local(parking_entry)
 	)
 
-	# Verify that both paths connect.
 	var road_entry: Vector3 = road_path.to_global(
 		road_path.curve.sample_baked(road_end_offset, true)
 	)
@@ -154,12 +179,14 @@ func _start_random_route() -> void:
 
 	if connection_distance > 0.1:
 		push_warning(
-			"AIVehicle: Parking path does not align with road path. Gap: "
-			+ str(connection_distance)
+			"AIVehicle: Parking path does not align with road path."
+			+ " Gap: " + str(connection_distance)
 		)
+		queue_free()
 		return
 
 	if not spot.reserve(self):
+		queue_free()
 		return
 
 	assigned_parking_spot = spot
@@ -207,11 +234,19 @@ func _physics_process(delta: float) -> void:
 			_update_driving(delta)
 
 		State.PARKED:
-			_update_steering(0.0, delta)
-			_apply_route_transform(delta)
+			_update_parked(delta)
+
+		State.REVERSING:
+			_update_reversing(delta)
+
+		State.SHIFTING:
+			_update_shifting(delta)
+
+		State.DEPARTING:
+			_update_departing(delta)
 
 
-# Driving
+# Arrival driving
 
 func _update_driving(delta: float) -> void:
 	var remaining_distance: float = maxf(
@@ -220,7 +255,6 @@ func _update_driving(delta: float) -> void:
 	)
 
 	var target_speed: float = driving_speed
-
 	var safe_braking: float = maxf(braking, 0.01)
 
 	if current_state == State.ARRIVING:
@@ -229,7 +263,6 @@ func _update_driving(delta: float) -> void:
 			0.0
 		)
 
-		# Slow down before entering the parking curve.
 		var approach_speed: float = sqrt(
 			parking_speed * parking_speed
 			+ 2.0 * safe_braking * distance_to_parking
@@ -240,38 +273,15 @@ func _update_driving(delta: float) -> void:
 	else:
 		target_speed = parking_speed
 
-	# Brake towards the final parking position.
 	var stopping_speed: float = sqrt(
 		2.0 * safe_braking * remaining_distance
 	)
 
 	target_speed = minf(target_speed, stopping_speed)
 
-	var speed_change: float = acceleration
+	_update_speed(target_speed, delta)
 
-	if target_speed < current_speed:
-		speed_change = braking
-
-	current_speed = move_toward(
-		current_speed,
-		target_speed,
-		speed_change * delta
-	)
-
-	var previous_progress: float = route_progress
-
-	route_progress = minf(
-		route_progress + current_speed * delta,
-		route_length
-	)
-
-	# Prevent creeping at the very end of the route.
-	if route_length - route_progress < 0.005:
-		route_progress = route_length
-
-	var distance_travelled: float = (
-		route_progress - previous_progress
-	)
+	var distance_travelled: float = _advance_progress(delta)
 
 	if current_state == State.ARRIVING:
 		if route_progress >= road_end_offset:
@@ -299,15 +309,230 @@ func _finish_parking() -> void:
 			assigned_parking_spot.name
 		)
 
+	if loop_driving:
+		_parking_timer = restart_delay
+	else:
+		_parking_timer = randf_range(
+			min_parking_duration,
+			max_parking_duration
+		)
+
 	destination_reached.emit()
 
-	if loop_driving:
-		await get_tree().create_timer(restart_delay).timeout
 
-		if loop_driving and current_state == State.PARKED:
-			_release_parking_spot()
-			current_state = State.IDLE
-			_start_random_route()
+func _update_parked(delta: float) -> void:
+	_update_steering(0.0, delta)
+	_apply_route_transform(delta)
+
+	if not auto_depart and not loop_driving:
+		return
+
+	_parking_timer -= delta
+
+	if _parking_timer > 0.0:
+		return
+
+	if loop_driving:
+		_release_parking_spot()
+		current_state = State.IDLE
+		_start_random_route()
+	else:
+		depart()
+
+
+# Departure initialization
+
+func depart() -> void:
+	if not multiplayer.is_server():
+		return
+
+	if current_state != State.PARKED:
+		return
+
+	if not is_instance_valid(assigned_parking_spot):
+		return
+
+	# Use the opposite arrival curve for reversing.
+	departure_path = assigned_parking_spot.get_departure_path(
+		arriving_from_left
+	)
+
+	# Return in the direction we originally came from.
+	if arriving_from_left:
+		departure_road_path = right_to_left
+	else:
+		departure_road_path = left_to_right
+
+	if not _is_valid_path(departure_path):
+		push_warning("AIVehicle: Invalid departure path.")
+		_parking_timer = 5.0
+		return
+
+	if not _is_valid_path(departure_road_path):
+		push_warning("AIVehicle: Invalid departure road path.")
+		_parking_timer = 5.0
+		return
+
+	reverse_path_length = departure_path.curve.get_baked_length()
+
+	# Both parking curves must end at the same position.
+	var reverse_start: Vector3 = departure_path.to_global(
+		departure_path.curve.sample_baked(
+			reverse_path_length,
+			true
+		)
+	)
+
+	if global_position.distance_to(reverse_start) > 0.1:
+		push_warning("AIVehicle: Parking endpoints do not align.")
+		_parking_timer = 5.0
+		return
+
+	# Find where the reversing curve meets the exit road.
+	var departure_entry: Vector3 = departure_path.to_global(
+		departure_path.curve.get_point_position(0)
+	)
+
+	departure_road_offset = departure_road_path.curve.get_closest_offset(
+		departure_road_path.to_local(departure_entry)
+	)
+
+	var road_entry: Vector3 = departure_road_path.to_global(
+		departure_road_path.curve.sample_baked(
+			departure_road_offset,
+			true
+		)
+	)
+
+	if road_entry.distance_to(departure_entry) > 0.1:
+		push_warning("AIVehicle: Departure path does not align with road.")
+		_parking_timer = 5.0
+		return
+
+	route_progress = 0.0
+	route_length = reverse_path_length
+
+	current_speed = 0.0
+	current_state = State.REVERSING
+
+	print(
+		"AIVehicle: Reversing from ",
+		assigned_parking_spot.name
+	)
+
+
+# Reversing
+
+func _update_reversing(delta: float) -> void:
+	var remaining_distance: float = maxf(
+		route_length - route_progress,
+		0.0
+	)
+
+	var stopping_speed: float = sqrt(
+		2.0 * maxf(braking, 0.01) * remaining_distance
+	)
+
+	var target_speed: float = minf(
+		reversing_speed,
+		stopping_speed
+	)
+
+	_update_speed(target_speed, delta)
+
+	var distance_travelled: float = _advance_progress(delta)
+
+	_apply_route_transform(delta)
+
+	# Negative distance makes the wheels roll backwards.
+	_update_wheel_rotation(-distance_travelled)
+	_update_path_steering(delta)
+
+	if route_progress >= route_length:
+		_finish_reversing()
+
+
+func _finish_reversing() -> void:
+	current_speed = 0.0
+
+	# The vehicle has reached the road.
+	_release_parking_spot()
+
+	current_state = State.SHIFTING
+	_shift_timer = shift_delay
+
+	print("AIVehicle: Finished reversing.")
+
+
+# Gear change
+
+func _update_shifting(delta: float) -> void:
+	_update_steering(0.0, delta)
+	_apply_route_transform(delta)
+
+	_shift_timer -= delta
+
+	if _shift_timer <= 0.0:
+		_start_departing()
+
+
+# Forward departure
+
+func _start_departing() -> void:
+	route_progress = 0.0
+
+	route_length = (
+		departure_road_path.curve.get_baked_length()
+		- departure_road_offset
+	)
+
+	current_speed = 0.0
+	current_state = State.DEPARTING
+
+	print("AIVehicle: Departing.")
+
+
+func _update_departing(delta: float) -> void:
+	_update_speed(driving_speed, delta)
+
+	var distance_travelled: float = _advance_progress(delta)
+
+	_apply_route_transform(delta)
+	_update_wheel_rotation(distance_travelled)
+	_update_path_steering(delta)
+
+	if route_progress >= route_length:
+		print("AIVehicle: Despawning.")
+		queue_free()
+
+
+# Shared movement helpers
+
+func _update_speed(target_speed: float, delta: float) -> void:
+	var speed_change: float = acceleration
+
+	if target_speed < current_speed:
+		speed_change = braking
+
+	current_speed = move_toward(
+		current_speed,
+		target_speed,
+		maxf(speed_change, 0.01) * delta
+	)
+
+
+func _advance_progress(delta: float) -> float:
+	var previous_progress: float = route_progress
+
+	route_progress = minf(
+		route_progress + current_speed * delta,
+		route_length
+	)
+
+	if route_length - route_progress < 0.005:
+		route_progress = route_length
+
+	return route_progress - previous_progress
 
 
 # Route sampling
@@ -319,7 +544,33 @@ func _get_route_position(distance: float) -> Vector3:
 		route_length
 	)
 
-	# Shared road curve.
+	# Reverse along the opposite parking curve.
+	if current_state == State.REVERSING or current_state == State.SHIFTING:
+		var reverse_offset: float = (
+			reverse_path_length - sample_distance
+		)
+
+		return departure_path.to_global(
+			departure_path.curve.sample_baked(
+				reverse_offset,
+				true
+			)
+		)
+
+	# Drive forward along the exit road.
+	if current_state == State.DEPARTING:
+		var road_offset: float = (
+			departure_road_offset + sample_distance
+		)
+
+		return departure_road_path.to_global(
+			departure_road_path.curve.sample_baked(
+				road_offset,
+				true
+			)
+		)
+
+	# Shared arrival road curve.
 	if sample_distance <= road_end_offset:
 		return road_path.to_global(
 			road_path.curve.sample_baked(
@@ -350,9 +601,7 @@ func _get_route_direction(distance: float) -> Vector3:
 		distance + direction_sample_distance
 	)
 
-	var direction: Vector3 = next_position - previous_position
-
-	return direction.normalized()
+	return (next_position - previous_position).normalized()
 
 
 func _apply_route_transform(delta: float = 0.0) -> void:
@@ -363,6 +612,10 @@ func _apply_route_transform(delta: float = 0.0) -> void:
 	var direction: Vector3 = _get_route_direction(
 		route_progress
 	)
+
+	# The vehicle faces opposite its movement when reversing.
+	if current_state == State.REVERSING or current_state == State.SHIFTING:
+		direction = -direction
 
 	if direction.length_squared() < 0.000001:
 		global_position = new_position
@@ -419,6 +672,10 @@ func _update_path_steering(delta: float) -> void:
 		future_direction,
 		Vector3.UP
 	)
+
+	# Reverse steering relative to the direction of travel.
+	if current_state == State.REVERSING:
+		turn_angle = -turn_angle
 
 	var target_steering: float = clampf(
 		rad_to_deg(turn_angle) * steering_multiplier,

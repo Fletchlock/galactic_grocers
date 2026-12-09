@@ -383,7 +383,7 @@ vehicles_container = NodePath("../Vehicles")
 left_to_right = NodePath("../RoadPaths/LeftToRight")
 right_to_left = NodePath("../RoadPaths/RightToLeft")
 max_vehicles = 5
-spawn_interval = 12.0
+spawn_interval = 20.0
 
 [node name="Vehicles" type="Node3D" parent="VehicleSystem" unique_id=1721033087]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.447656, 0, -47.427063)
