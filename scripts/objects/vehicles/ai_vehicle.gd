@@ -39,6 +39,10 @@ enum State {
 @export var reverse_turn_in_distance: float = 1.8
 @export var reverse_straighten_distance: float = 2.0
 
+@export_group("Obstacle Detection")
+@export var obstacle_detection_enabled: bool = true
+@export var obstacle_stop_distance: float = 1.0
+
 @export_group("Testing")
 @export var auto_depart: bool = true
 @export var min_parking_duration: float = 10.0
@@ -57,6 +61,8 @@ enum State {
 @onready var l_rear_wheel: Node3D = $VehicleMesh/LRearWheel
 @onready var r_rear_wheel: Node3D = $VehicleMesh/RRearWheel
 
+@onready var front_obstacle_sensor: ShapeCast3D = $FrontObstacleSensor
+@onready var rear_obstacle_sensor: ShapeCast3D = $RearObstacleSensor
 
 # Vehicle state
 
@@ -70,6 +76,9 @@ var arriving_from_left: bool = true
 
 var _parking_timer: float = 0.0
 var _shift_timer: float = 0.0
+
+var obstacle_detected: bool = false
+var obstacle_distance: float = INF
 
 
 # Arrival route
@@ -511,6 +520,13 @@ func _update_departing(delta: float) -> void:
 # Shared movement helpers
 
 func _update_speed(target_speed: float, delta: float) -> void:
+	var obstacle_speed_limit: float = _get_obstacle_speed_limit()
+
+	target_speed = minf(
+		target_speed,
+		obstacle_speed_limit
+	)
+
 	var speed_change: float = acceleration
 
 	if target_speed < current_speed:
@@ -522,8 +538,23 @@ func _update_speed(target_speed: float, delta: float) -> void:
 		maxf(speed_change, 0.01) * delta
 	)
 
+	# Emergency movement restriction.
+	if obstacle_detected:
+		var available_distance: float = maxf(
+			obstacle_distance - obstacle_stop_distance,
+			0.0
+		)
+
+		current_speed = minf(
+			current_speed,
+			available_distance / maxf(delta, 0.0001)
+		)
+
 
 func _advance_progress(delta: float) -> float:
+	if current_speed <= 0.0:
+		return 0.0
+
 	var previous_progress: float = route_progress
 
 	route_progress = minf(
@@ -531,8 +562,9 @@ func _advance_progress(delta: float) -> float:
 		route_length
 	)
 
-	if route_length - route_progress < 0.005:
-		route_progress = route_length
+	if not obstacle_detected:
+		if route_length - route_progress < 0.005:
+			route_progress = route_length
 
 	return route_progress - previous_progress
 
@@ -724,3 +756,44 @@ func _update_steering(target_angle: float, delta: float) -> void:
 	r_front_steering_pivot.rotation.y = deg_to_rad(
 		current_steering
 	)
+
+
+# Obstacle detection
+
+func _get_obstacle_speed_limit() -> float:
+	obstacle_detected = false
+	obstacle_distance = INF
+
+	if not obstacle_detection_enabled:
+		return INF
+
+	var sensor: ShapeCast3D = front_obstacle_sensor
+
+	if current_state == State.REVERSING:
+		sensor = rear_obstacle_sensor
+
+	sensor.force_shapecast_update()
+
+	if not sensor.is_colliding():
+		return INF
+
+	obstacle_detected = true
+
+	var cast_distance: float = sensor.target_position.length()
+
+	var safe_fraction: float = (
+		sensor.get_closest_collision_safe_fraction()
+	)
+
+	obstacle_distance = cast_distance * safe_fraction
+
+	var available_distance: float = maxf(
+		obstacle_distance - obstacle_stop_distance,
+		0.0
+	)
+
+	var stopping_speed: float = sqrt(
+		2.0 * maxf(braking, 0.01) * available_distance
+	)
+
+	return stopping_speed

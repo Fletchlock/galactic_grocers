@@ -252,7 +252,8 @@ radius = 0.57096505
 
 [node name="alien_character" type="CharacterBody3D" unique_id=51086098 groups=["player"]]
 process_mode = 1
-collision_mask = 201
+collision_layer = 5
+collision_mask = 717
 script = ExtResource("1_xup6m")
 checkout_controller_sensitivity = 2.2
 
