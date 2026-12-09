@@ -1,0 +1,5 @@
+[gd_scene format=3 uid="uid://dlwixwyd4kfh6"]
+
+[ext_resource type="PackedScene" uid="uid://dhs2qrygrig6r" path="res://assets/models/buildings/Wall_Wood.col.glb" id="1_sgwmp"]
+
+[node name="Wall_Wood_col2" unique_id=1370014030 instance=ExtResource("1_sgwmp")]
