@@ -16,6 +16,10 @@ enum State {
 	DEPARTING
 }
 
+@export_group("Multiplayer")
+@export var network_smoothing: float = 15.0
+@export var network_position: Vector3 = Vector3.ZERO
+@export var network_rotation: Quaternion = Quaternion.IDENTITY
 
 @export_group("Road Paths")
 @export var left_to_right: Path3D
@@ -85,7 +89,6 @@ enum State {
 @onready var taillight_right: OmniLight3D = $Lights/TailLightRight
 
 @onready var particle_smoke: Node3D = $ExhaustParticles/ParticleSmoke
-
 
 # Vehicle visual effects
 
@@ -256,6 +259,7 @@ func _start_random_route() -> void:
 
 	_apply_route_transform()
 	reset_physics_interpolation()
+	_update_network_state()
 
 	print(
 		"AIVehicle: Reserved ", spot.name,
@@ -278,6 +282,7 @@ func _is_valid_path(path: Path3D) -> bool:
 
 func _physics_process(delta: float) -> void:
 	if not multiplayer.is_server():
+		_update_remote_vehicle(delta)
 		return
 
 	var previous_speed: float = current_speed
@@ -305,6 +310,7 @@ func _physics_process(delta: float) -> void:
 	is_braking = current_speed < previous_speed - 0.001
 
 	_update_vehicle_visuals()
+	_update_network_state()
 
 
 # Arrival driving
@@ -1018,3 +1024,40 @@ func _set_material_emission(
 
 	if material.emission_enabled != enabled:
 		material.emission_enabled = enabled
+
+
+# Multiplayer synchronization
+
+func _update_network_state() -> void:
+	network_position = global_position
+
+	network_rotation = (
+		global_transform.basis
+		.get_rotation_quaternion()
+	)
+
+
+func _update_remote_vehicle(delta: float) -> void:
+	var weight: float = 1.0 - exp(
+		-network_smoothing * delta
+	)
+
+	var new_position: Vector3 = global_position.lerp(
+		network_position,
+		weight
+	)
+
+	var current_rotation: Quaternion = (
+		global_transform.basis
+		.get_rotation_quaternion()
+	)
+
+	var new_rotation: Quaternion = current_rotation.slerp(
+		network_rotation,
+		weight
+	)
+
+	global_transform = Transform3D(
+		Basis(new_rotation),
+		new_position
+	)
