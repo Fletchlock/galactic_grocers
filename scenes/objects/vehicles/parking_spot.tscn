@@ -19,6 +19,9 @@ _data = {
 }
 point_count = 3
 
+[sub_resource type="BoxShape3D" id="BoxShape3D_6aigx"]
+size = Vector3(15, 1, 5)
+
 [node name="ParkingSpot" type="Node3D" unique_id=1594186649]
 script = ExtResource("1_28xti")
 
@@ -39,3 +42,10 @@ mesh = ExtResource("1_uwvyu")
 
 [node name="NavigationObstacle3D" type="NavigationObstacle3D" parent="." unique_id=950483513]
 vertices = PackedVector3Array(0.8, 0, 1.8, -0.8, 0, 1.8, -0.8, 0, -1.8, 0.8, 0, -1.8)
+
+[node name="TrafficDetectionArea" type="Area3D" parent="." unique_id=2007026442]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, -4.969)
+collision_mask = 512
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="TrafficDetectionArea" unique_id=2048964795]
+shape = SubResource("BoxShape3D_6aigx")

@@ -58,11 +58,18 @@ emission_energy_multiplier = 10.0
 material = SubResource("StandardMaterial3D_hd853")
 size = Vector2(0.19, 0.09)
 
+[sub_resource type="BoxShape3D" id="BoxShape3D_6aigx"]
+size = Vector3(2.1, 1, 0.3)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_1wmq6"]
+size = Vector3(5, 1, 0.3)
+
 [node name="AIVehicle" type="AnimatableBody3D" unique_id=508302440]
+collision_layer = 512
+collision_mask = 521
 sync_to_physics = false
 script = ExtResource("1_wvjql")
-min_parking_duration = 5.0
-max_parking_duration = 10.0
+max_parking_duration = 20.0
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1864284994]
 shape = SubResource("ConvexPolygonShape3D_1wmq6")
@@ -96,6 +103,7 @@ mesh = ExtResource("5_gui81")
 
 [node name="ParticleSmoke" parent="ExhaustParticles" unique_id=473360334 instance=ExtResource("7_1wmq6")]
 transform = Transform3D(0.00700762, -0.04499467, 0.99896246, -0.67574906, 0.73615646, 0.037897836, -0.7370982, -0.67531353, -0.02524635, -0.57908094, 0.23892751, -1.9743739)
+emitting = false
 amount = 30
 lifetime = 3.0
 speed_scale = 1.2
@@ -136,3 +144,15 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.7433493, 0.7526271, -1.979
 light_color = Color(0.7519646, 0.048168607, 0.3881953, 1)
 light_energy = 0.3
 omni_range = 2.5
+
+[node name="FrontObstacleSensor" type="ShapeCast3D" parent="." unique_id=1074342265]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 2.0576882)
+shape = SubResource("BoxShape3D_6aigx")
+target_position = Vector3(0, 0, 10)
+collision_mask = 524
+
+[node name="RearObstacleSensor" type="ShapeCast3D" parent="." unique_id=1020085058]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, -2.0364103)
+shape = SubResource("BoxShape3D_1wmq6")
+target_position = Vector3(0, 0, -3)
+collision_mask = 524
