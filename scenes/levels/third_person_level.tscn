@@ -7,6 +7,7 @@
 [ext_resource type="PackedScene" uid="uid://bf8g2pgb7xltd" path="res://scenes/npc/shopper_ai.tscn" id="3_y7eyy"]
 [ext_resource type="ArrayMesh" uid="uid://d0uyecyq5s0kf" path="res://assets/models/npc/oldman_Cube_008.res" id="4_287kg"]
 [ext_resource type="ArrayMesh" uid="uid://ckvy6gvyf5cyy" path="res://assets/models/npc/npc_shopper_02_npc_mesh_02.res" id="5_a8s8y"]
+[ext_resource type="Script" uid="uid://cue0d2n4g4e65" path="res://scripts/objects/vehicles/traffic_manager.gd" id="5_cbg0i"]
 [ext_resource type="Script" uid="uid://bgdhmfha6j1tf" path="res://scripts/items/shopper_stats.gd" id="6_ho602"]
 [ext_resource type="ArrayMesh" uid="uid://b6ld61325l1e8" path="res://assets/models/npc/npc_shopper_03_npc_mesh_02_001.res" id="6_riim1"]
 [ext_resource type="ArrayMesh" uid="uid://dku6qq8nqkh42" path="res://assets/models/npc/npc_shopper_04_npc_mesh_02_002.res" id="7_mxygy"]
@@ -376,12 +377,14 @@ script = ExtResource("1_c3yyn")
 
 [node name="VehicleSystem" type="Node3D" parent="." unique_id=1304662141]
 
-[node name="VehicleSpawner" type="Node3D" parent="VehicleSystem" unique_id=764346949 node_paths=PackedStringArray("vehicles_container", "left_to_right", "right_to_left")]
+[node name="VehicleSpawner" type="Node3D" parent="VehicleSystem" unique_id=764346949 node_paths=PackedStringArray("vehicles_container", "left_to_right", "right_to_left", "traffic_manager")]
 script = ExtResource("2_4av8r")
 vehicle_scene = ExtResource("2_a51l3")
 vehicles_container = NodePath("../Vehicles")
 left_to_right = NodePath("../RoadPaths/LeftToRight")
 right_to_left = NodePath("../RoadPaths/RightToLeft")
+spawn_interval = 20.0
+traffic_manager = NodePath("../TrafficManager")
 
 [node name="Vehicles" type="Node3D" parent="VehicleSystem" unique_id=1721033087]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.447656, 0, -47.427063)
@@ -413,6 +416,10 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.016553, -1.3850006, -16.36
 
 [node name="ParkingSpot05" parent="VehicleSystem/ParkingSpots" unique_id=1974627803 groups=["level_geo"] instance=ExtResource("88_hiidl")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.5932813, -1.3850006, -16.366835)
+
+[node name="TrafficManager" type="Node3D" parent="VehicleSystem" unique_id=847875139 node_paths=PackedStringArray("vehicles_container")]
+script = ExtResource("5_cbg0i")
+vehicles_container = NodePath("../Vehicles")
 
 [node name="MultiplayerSpawner" type="MultiplayerSpawner" parent="." unique_id=725465429]
 spawn_path = NodePath("../Players")

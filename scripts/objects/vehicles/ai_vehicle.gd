@@ -81,6 +81,8 @@ var _shift_timer: float = 0.0
 var obstacle_detected: bool = false
 var obstacle_distance: float = INF
 
+var traffic_manager: VehicleTrafficManager = null
+
 
 # Arrival route
 
@@ -111,6 +113,9 @@ func _ready() -> void:
 
 
 func _exit_tree() -> void:
+	if is_instance_valid(traffic_manager):
+		traffic_manager.release_departure(self)
+
 	_release_parking_spot()
 
 
@@ -456,14 +461,26 @@ func depart() -> void:
 
 func _update_waiting_to_depart(delta: float) -> void:
 	_update_steering(0.0, delta)
+	_apply_route_transform(delta)
 
 	if not is_instance_valid(assigned_parking_spot):
 		return
 
+	# Request exclusive road access.
+	if is_instance_valid(traffic_manager):
+		if not traffic_manager.request_departure(self):
+			return
+
+	# Perform the existing local traffic check.
 	if not assigned_parking_spot.is_traffic_clear():
 		return
 
 	_begin_departure()
+
+	# Release permission if departure initialization failed.
+	if current_state != State.REVERSING:
+		if is_instance_valid(traffic_manager):
+			traffic_manager.release_departure(self)
 
 
 # Reversing
@@ -545,6 +562,11 @@ func _update_departing(delta: float) -> void:
 	_apply_route_transform(delta)
 	_update_wheel_rotation(distance_travelled)
 	_update_path_steering(delta)
+
+	# Release traffic permission once clear of the parking area.
+	if is_instance_valid(traffic_manager):
+		if route_progress >= 5.0:
+			traffic_manager.try_release_departure(self)
 
 	if route_progress >= route_length:
 		print("AIVehicle: Despawning.")

@@ -13,6 +13,8 @@ extends Node3D
 @export var max_vehicles: int = 5
 @export var spawn_interval: float = 5.0
 
+@export_group("Traffic")
+@export var traffic_manager: VehicleTrafficManager
 
 var _spawn_timer: float = 0.0
 
@@ -42,6 +44,10 @@ func _spawn_vehicle() -> void:
 	if vehicle_scene == null:
 		return
 
+	if is_instance_valid(traffic_manager):
+		if not traffic_manager.can_spawn_vehicle():
+			return
+
 	if not _has_available_parking_spot():
 		return
 
@@ -54,8 +60,12 @@ func _spawn_vehicle() -> void:
 	vehicle.left_to_right = left_to_right
 	vehicle.right_to_left = right_to_left
 	vehicle.loop_driving = false
+	vehicle.traffic_manager = traffic_manager
 
 	vehicles_container.add_child(vehicle)
+	
+	if is_instance_valid(traffic_manager):
+		traffic_manager.notify_vehicle_spawned()
 
 	print("VehicleSpawner: Vehicle spawned.")
 
