@@ -1,0 +1,34 @@
+[gd_scene format=3 uid="uid://c71bisq02e7wl"]
+
+[ext_resource type="ArrayMesh" uid="uid://bs8bq8kkmsgbh" path="res://assets/models/objects/vehicles/parking_curb_parking_curb.res" id="1_uwvyu"]
+
+[sub_resource type="Curve3D" id="Curve3D_8qros"]
+_data = {
+"points": PackedVector3Array(1.9987593, 0, -0.0002579689, -1.9987593, 0, 0.0002579689, 6.0074463, -0.0087890625, -5.9729633, 0.86987376, 0, -0.9244137, -0.86987376, 0, 0.9244137, 1.7203829, -0.0053710938, -4.31281, -0.004662782, -0.0061035156, -2.0127702, 0.004662782, 0.0061035156, 2.0127702, -0.00028201938, 0, 0.0011608696),
+"tilts": PackedFloat32Array(0, 0, 0)
+}
+point_count = 3
+
+[sub_resource type="Curve3D" id="Curve3D_hiidl"]
+_data = {
+"points": PackedVector3Array(-1.5036712, 0.012939453, 0.01272583, 1.5036712, -0.012939453, -0.01272583, -2.9959178, -0.012451172, -2.99639, -0.1752019, 0.005859375, -0.18493533, 0.1752019, -0.005859375, 0.18493533, -0.77035666, -0.011474609, -2.2150126, 0.00522843, -0.018798828, -1.4414899, -0.00522843, 0.018798828, 1.4414899, 0.0007620752, 0, 0.0001167452),
+"tilts": PackedFloat32Array(0, 0, 0)
+}
+point_count = 3
+
+[node name="ParkingSpot" type="Node3D" unique_id=1594186649]
+
+[node name="ArriveFromLeft" type="Path3D" parent="." unique_id=174764900]
+curve = SubResource("Curve3D_8qros")
+
+[node name="ArriveFromRight" type="Path3D" parent="." unique_id=537000004]
+curve = SubResource("Curve3D_hiidl")
+
+[node name="ParkPoint" type="Marker3D" parent="." unique_id=1617546209]
+
+[node name="ShopperSpawnPoint" type="Marker3D" parent="." unique_id=132825714]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 0, 0)
+
+[node name="ParkingCurb" type="MeshInstance3D" parent="." unique_id=392700507]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1.8806381)
+mesh = ExtResource("1_uwvyu")
