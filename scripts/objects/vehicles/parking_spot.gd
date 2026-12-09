@@ -13,6 +13,7 @@ enum State {
 @onready var arrive_from_right: Path3D = $ArriveFromRight
 @onready var park_point: Marker3D = $ParkPoint
 @onready var shopper_point: Marker3D = $ShopperPoint
+@onready var traffic_detection_area: Area3D = $TrafficDetectionArea
 
 
 var current_state: State = State.AVAILABLE
@@ -65,3 +66,26 @@ func get_departure_path(from_left: bool) -> Path3D:
 		return arrive_from_right
 
 	return arrive_from_left
+
+
+# Traffic detection
+
+func is_traffic_clear() -> bool:
+	for body: Node3D in traffic_detection_area.get_overlapping_bodies():
+		if body == assigned_vehicle:
+			continue
+
+		var vehicle: AIVehicle = body as AIVehicle
+
+		if vehicle == null:
+			continue
+
+		if vehicle.current_state == AIVehicle.State.PARKED:
+			continue
+
+		if vehicle.current_state == AIVehicle.State.WAITING_TO_DEPART:
+			continue
+
+		return false
+
+	return true
