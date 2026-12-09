@@ -62,7 +62,7 @@ func _spawn_vehicle() -> void:
 	vehicle.loop_driving = false
 	vehicle.traffic_manager = traffic_manager
 
-	vehicles_container.add_child(vehicle)
+	vehicles_container.add_child(vehicle, true)
 	
 	if is_instance_valid(traffic_manager):
 		traffic_manager.notify_vehicle_spawned()

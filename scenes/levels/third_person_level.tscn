@@ -421,6 +421,10 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.5932813, -1.3850006, -16.3
 script = ExtResource("5_cbg0i")
 vehicles_container = NodePath("../Vehicles")
 
+[node name="MultiplayerVehicleSpawner" type="MultiplayerSpawner" parent="VehicleSystem" unique_id=1034150453]
+_spawnable_scenes = PackedStringArray("uid://5af1yrhv7mvy")
+spawn_path = NodePath("../Vehicles")
+
 [node name="MultiplayerSpawner" type="MultiplayerSpawner" parent="." unique_id=725465429]
 spawn_path = NodePath("../Players")
 
