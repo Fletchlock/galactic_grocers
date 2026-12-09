@@ -373,27 +373,29 @@ point_count = 12
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.321, 0)
 script = ExtResource("1_c3yyn")
 
+[node name="ParkingSpots" type="Node3D" parent="." unique_id=991938382]
+
+[node name="ParkingSpot01" parent="ParkingSpots" unique_id=1594186649 instance=ExtResource("88_hiidl")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.983447, -1.3850006, -16.366835)
+
+[node name="ParkingSpot02" parent="ParkingSpots" unique_id=834862762 instance=ExtResource("88_hiidl")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.983447, -1.3850006, -16.366835)
+
+[node name="ParkingSpot03" parent="ParkingSpots" unique_id=178394206 instance=ExtResource("88_hiidl")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.016553044, -1.3850006, -16.366835)
+
+[node name="ParkingSpot04" parent="ParkingSpots" unique_id=1269996049 instance=ExtResource("88_hiidl")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.016553, -1.3850006, -16.366835)
+
+[node name="ParkingSpot05" parent="ParkingSpots" unique_id=1974627803 instance=ExtResource("88_hiidl")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.5932813, -1.3850006, -16.366835)
+
 [node name="VehicleTestPath2" type="Path3D" parent="." unique_id=203373726]
 curve = SubResource("Curve3D_a51l3")
 
 [node name="VehicleTestPath" type="Path3D" parent="." unique_id=1062751303]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -33.561512, 0, -52.74938)
 curve = SubResource("Curve3D_hiidl")
-
-[node name="ParkingSpot" parent="." unique_id=1594186649 instance=ExtResource("88_hiidl")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.983447, -1.3850006, -16.366835)
-
-[node name="ParkingSpot2" parent="." unique_id=834862762 instance=ExtResource("88_hiidl")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.983447, -1.3850006, -16.366835)
-
-[node name="ParkingSpot3" parent="." unique_id=178394206 instance=ExtResource("88_hiidl")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.016553044, -1.3850006, -16.366835)
-
-[node name="ParkingSpot4" parent="." unique_id=1269996049 instance=ExtResource("88_hiidl")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.016553, -1.3850006, -16.366835)
-
-[node name="ParkingSpot5" parent="." unique_id=1974627803 instance=ExtResource("88_hiidl")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.5932813, -1.3850006, -16.366835)
 
 [node name="AIVehicle" parent="." unique_id=508302440 node_paths=PackedStringArray("driving_path") instance=ExtResource("2_a51l3")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -33.561512, -1.3849999, -53.045826)
