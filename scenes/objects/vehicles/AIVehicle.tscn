@@ -1,11 +1,11 @@
 [gd_scene format=3 uid="uid://5af1yrhv7mvy"]
 
 [ext_resource type="Script" uid="uid://c3nx3rmke0ink" path="res://scripts/objects/vehicles/ai_vehicle.gd" id="1_wvjql"]
-[ext_resource type="ArrayMesh" uid="uid://im1xn2snk1wp" path="res://assets/models/objects/vehicles/small_car_car_body.res" id="1_ychfx"]
-[ext_resource type="ArrayMesh" uid="uid://ckfy0wr5i10ge" path="res://assets/models/objects/vehicles/small_car_wheel_LF.res" id="2_wvjql"]
-[ext_resource type="ArrayMesh" uid="uid://dlowxrdrbowrk" path="res://assets/models/objects/vehicles/small_car_wheel_RF.res" id="3_1wmq6"]
-[ext_resource type="ArrayMesh" uid="uid://xde46lettetr" path="res://assets/models/objects/vehicles/small_car_wheel_LR.res" id="4_kbng1"]
-[ext_resource type="ArrayMesh" uid="uid://modyfu8kx4c0" path="res://assets/models/objects/vehicles/small_car_wheel_RR.res" id="5_gui81"]
+[ext_resource type="ArrayMesh" uid="uid://by02gtsw2y74d" path="res://assets/models/objects/vehicles/small_car_car_body.res" id="1_ychfx"]
+[ext_resource type="ArrayMesh" uid="uid://ba0urvgey2sc2" path="res://assets/models/objects/vehicles/small_car_wheel_LF.res" id="2_wvjql"]
+[ext_resource type="ArrayMesh" uid="uid://cu5q56lulmyb" path="res://assets/models/objects/vehicles/small_car_wheel_RF.res" id="3_1wmq6"]
+[ext_resource type="ArrayMesh" uid="uid://di666740c4tii" path="res://assets/models/objects/vehicles/small_car_wheel_LR.res" id="4_kbng1"]
+[ext_resource type="ArrayMesh" uid="uid://b3cbcj4bpcmia" path="res://assets/models/objects/vehicles/small_car_wheel_RR.res" id="5_gui81"]
 [ext_resource type="PackedScene" uid="uid://d25eg67d66mf8" path="res://scenes/objects/particle_smoke.tscn" id="7_1wmq6"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_434wr"]

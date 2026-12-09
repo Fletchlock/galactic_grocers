@@ -7,7 +7,7 @@ data = PackedVector3Array(-5.7142997, 4.975, 20, -5.0002, 5.0999, 20, -5.0002, 4
 
 [node name="apartment_building_02" unique_id=421944198 instance=ExtResource("1_dutlp")]
 
-[node name="StaticBody3D" type="StaticBody3D" parent="apartment_building_02" parent_id_path=PackedInt32Array(101800442) index="0" unique_id=711976753]
+[node name="StaticBody3D" type="StaticBody3D" parent="apartment_building_02" parent_id_path=PackedInt32Array(1733164145) index="0" unique_id=711976753]
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="apartment_building_02/StaticBody3D" index="0" unique_id=663124024]
 shape = SubResource("ConcavePolygonShape3D_dutlp")
