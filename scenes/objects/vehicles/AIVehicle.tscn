@@ -59,16 +59,17 @@ material = SubResource("StandardMaterial3D_hd853")
 size = Vector2(0.19, 0.09)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_6aigx"]
-size = Vector3(2.1, 1, 0.3)
+size = Vector3(2, 1, 0.3)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_1wmq6"]
-size = Vector3(5, 1, 0.3)
+size = Vector3(2, 1, 0.3)
 
 [node name="AIVehicle" type="AnimatableBody3D" unique_id=508302440]
 collision_layer = 512
 collision_mask = 521
 sync_to_physics = false
 script = ExtResource("1_wvjql")
+obstacle_stop_distance = 0.5
 max_parking_duration = 20.0
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1864284994]
@@ -154,5 +155,5 @@ collision_mask = 524
 [node name="RearObstacleSensor" type="ShapeCast3D" parent="." unique_id=1020085058]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, -2.0364103)
 shape = SubResource("BoxShape3D_1wmq6")
-target_position = Vector3(0, 0, -3)
+target_position = Vector3(0, 0, -2)
 collision_mask = 524

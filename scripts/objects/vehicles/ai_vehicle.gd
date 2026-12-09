@@ -10,6 +10,7 @@ enum State {
 	ARRIVING,
 	PARKING,
 	PARKED,
+	WAITING_TO_DEPART,
 	REVERSING,
 	SHIFTING,
 	DEPARTING
@@ -247,6 +248,9 @@ func _physics_process(delta: float) -> void:
 		State.PARKED:
 			_update_parked(delta)
 
+		State.WAITING_TO_DEPART:
+			_update_waiting_to_depart(delta)
+
 		State.REVERSING:
 			_update_reversing(delta)
 
@@ -353,11 +357,11 @@ func _update_parked(delta: float) -> void:
 
 # Departure initialization
 
-func depart() -> void:
+func _begin_departure() -> void:
 	if not multiplayer.is_server():
 		return
 
-	if current_state != State.PARKED:
+	if current_state != State.WAITING_TO_DEPART:
 		return
 
 	if not is_instance_valid(assigned_parking_spot):
@@ -430,6 +434,36 @@ func depart() -> void:
 		"AIVehicle: Reversing from ",
 		assigned_parking_spot.name
 	)
+
+
+func depart() -> void:
+	if not multiplayer.is_server():
+		return
+
+	if current_state != State.PARKED:
+		return
+
+	if not is_instance_valid(assigned_parking_spot):
+		return
+
+	current_state = State.WAITING_TO_DEPART
+
+	print(
+		"AIVehicle: Waiting for traffic at ",
+		assigned_parking_spot.name
+	)
+
+
+func _update_waiting_to_depart(delta: float) -> void:
+	_update_steering(0.0, delta)
+
+	if not is_instance_valid(assigned_parking_spot):
+		return
+
+	if not assigned_parking_spot.is_traffic_clear():
+		return
+
+	_begin_departure()
 
 
 # Reversing
