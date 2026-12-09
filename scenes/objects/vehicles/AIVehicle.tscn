@@ -8,7 +8,8 @@
 [ext_resource type="ArrayMesh" uid="uid://b3cbcj4bpcmia" path="res://assets/models/objects/vehicles/small_car_wheel_RR.res" id="5_gui81"]
 [ext_resource type="PackedScene" uid="uid://d25eg67d66mf8" path="res://scenes/objects/particle_smoke.tscn" id="7_1wmq6"]
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_434wr"]
+[sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_1wmq6"]
+points = PackedVector3Array(-0.08785046, 1.5668215, -0.5064416, -0.90155154, 0.27121192, 1.9802636, 0.917742, 0.35665998, -1.903722, -0.91862375, 0.3606486, -1.8902848, -0.8395397, 0.95207536, 1.8561186, 0.8211654, 0.94958216, -1.7082593, 0.8939733, 0.27121192, 1.9802636, -0.86812073, 0.831881, -1.9092783, -0.59186816, 0.20931524, -1.9830636, 0.5296212, 1.510573, 0.33524397, -0.59103996, 1.5083743, -0.057122737, 0.8939733, 0.95207536, 1.7323617, 0.5993116, 1.4666227, -0.7479906, -0.0880754, 1.5685468, 0.3360768, 0.6102, 0.24905622, -1.2874779, 0.83196145, 0.95207536, 1.8561186, 0.86054945, 0.831881, -1.9092783, -0.3146765, 1.5148425, -0.7366118, -0.90641695, 0.71752995, 1.5127518, 0.6102, 0.24905622, 1.4015275, -0.6026278, 1.4629385, -0.7429463, -0.53595614, 1.5094069, 0.33457774, -0.82423717, 1.0059952, -1.0763844, 0.58800626, 1.5127287, -0.39576465, 0.75636864, 1.174485, -0.90260196, 0.88964605, 0.77725446, -1.8457174, 0.24935235, 1.5687456, -0.39542022, -0.34419662, 1.013972, 1.7323617, 0.35995996, 1.5084463, -0.7286884, -0.8896072, 0.7784527, -1.6015782, 0.08056224, 1.568916, 0.33626926, -0.7045941, 1.2855934, -0.8424194)
 
 [sub_resource type="Gradient" id="Gradient_at5b1"]
 offsets = PackedFloat32Array(0.0021398002, 0.31994048, 0.69196427, 1)
@@ -47,11 +48,26 @@ scale_max = 0.75
 scale_curve = SubResource("CurveTexture_gy0h7")
 color_ramp = SubResource("GradientTexture1D_nvqky")
 
-[node name="AIVehicle" type="AnimatableBody3D" unique_id=508302440]
-script = ExtResource("1_wvjql")
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_hd853"]
+albedo_color = Color(0.87848246, 0.9147806, 0.32283497, 1)
+emission_enabled = true
+emission = Color(0.9422452, 0.94957846, 0.6109533, 1)
+emission_energy_multiplier = 10.0
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=659694649]
-shape = SubResource("BoxShape3D_434wr")
+[sub_resource type="PlaneMesh" id="PlaneMesh_1wmq6"]
+material = SubResource("StandardMaterial3D_hd853")
+size = Vector2(0.19, 0.09)
+
+[node name="AIVehicle" type="AnimatableBody3D" unique_id=508302440]
+sync_to_physics = false
+script = ExtResource("1_wvjql")
+parking_speed = 2.5
+braking = 1.5
+rotation_smoothing = 15.0
+loop_driving = false
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1864284994]
+shape = SubResource("ConvexPolygonShape3D_1wmq6")
 
 [node name="VehicleMesh" type="Node3D" parent="." unique_id=1661019689]
 
@@ -82,8 +98,43 @@ mesh = ExtResource("5_gui81")
 
 [node name="ParticleSmoke" parent="ExhaustParticles" unique_id=473360334 instance=ExtResource("7_1wmq6")]
 transform = Transform3D(0.00700762, -0.04499467, 0.99896246, -0.67574906, 0.73615646, 0.037897836, -0.7370982, -0.67531353, -0.02524635, -0.57908094, 0.23892751, -1.9743739)
-emitting = false
 amount = 30
 lifetime = 3.0
 speed_scale = 1.2
 process_material = SubResource("ParticleProcessMaterial_1wmq6")
+
+[node name="Lights" type="Node3D" parent="." unique_id=1659858293]
+
+[node name="HeadlightLeft" type="SpotLight3D" parent="Lights" unique_id=1252100424]
+transform = Transform3D(1, 0, 0, 0, -0.99042714, 0.1380364, 0, -0.1380364, -0.99042714, 0.7188139, 0.73824126, 1.9087417)
+light_color = Color(0.9166413, 0.9517394, 0.9953441, 1)
+spot_range = 15.0
+spot_attenuation = 1.5
+spot_angle = 10.0
+
+[node name="HeadlightRight" type="SpotLight3D" parent="Lights" unique_id=415833568]
+transform = Transform3D(1, 0, 0, 0, -0.9904272, 0.13803641, 0, -0.13803641, -0.9904272, -0.7216635, 0.73824126, 1.9087417)
+light_color = Color(0.9166413, 0.9517394, 0.9953441, 1)
+spot_range = 15.0
+spot_attenuation = 1.5
+spot_angle = 10.0
+
+[node name="HeadlightLeftMesh" type="MeshInstance3D" parent="Lights" unique_id=809248505]
+transform = Transform3D(-1, 8.742278e-08, 3.821371e-15, 0, -4.371139e-08, 1, 8.742278e-08, 1, 4.371139e-08, 0.7197827, 0.7358434, 1.907482)
+mesh = SubResource("PlaneMesh_1wmq6")
+
+[node name="HeadlightRightMesh" type="MeshInstance3D" parent="Lights" unique_id=42498066]
+transform = Transform3D(-1, 8.742278e-08, 3.821371e-15, 0, -4.371139e-08, 1, 8.742278e-08, 1, 4.371139e-08, -0.72084916, 0.7358434, 1.907482)
+mesh = SubResource("PlaneMesh_1wmq6")
+
+[node name="BrakelightLeft" type="OmniLight3D" parent="Lights" unique_id=1048858032]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.7510451, 0.7526271, -1.9798559)
+light_color = Color(0.7519646, 0.048168607, 0.3881953, 1)
+light_energy = 0.3
+omni_range = 2.5
+
+[node name="BrakelightRight" type="OmniLight3D" parent="Lights" unique_id=31444079]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.7433493, 0.7526271, -1.9798559)
+light_color = Color(0.7519646, 0.048168607, 0.3881953, 1)
+light_energy = 0.3
+omni_range = 2.5
