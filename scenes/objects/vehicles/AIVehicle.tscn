@@ -48,16 +48,6 @@ scale_max = 0.75
 scale_curve = SubResource("CurveTexture_gy0h7")
 color_ramp = SubResource("GradientTexture1D_nvqky")
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_hd853"]
-albedo_color = Color(0.87848246, 0.9147806, 0.32283497, 1)
-emission_enabled = true
-emission = Color(0.9422452, 0.94957846, 0.6109533, 1)
-emission_energy_multiplier = 10.0
-
-[sub_resource type="PlaneMesh" id="PlaneMesh_1wmq6"]
-material = SubResource("StandardMaterial3D_hd853")
-size = Vector2(0.19, 0.09)
-
 [sub_resource type="BoxShape3D" id="BoxShape3D_6aigx"]
 size = Vector3(2, 1, 0.3)
 
@@ -114,26 +104,20 @@ process_material = SubResource("ParticleProcessMaterial_1wmq6")
 [node name="Lights" type="Node3D" parent="." unique_id=1659858293]
 
 [node name="HeadlightLeft" type="SpotLight3D" parent="Lights" unique_id=1252100424]
-transform = Transform3D(1, 0, 0, 0, -0.99042714, 0.1380364, 0, -0.1380364, -0.99042714, 0.7188139, 0.73824126, 1.9087417)
-light_color = Color(0.9166413, 0.9517394, 0.9953441, 1)
+transform = Transform3D(1, 0, 0, 0, -0.9904272, 0.13803641, 0, -0.13803641, -0.9904272, 0.7188139, 0.73824126, 1.9261811)
+light_color = Color(0.95347494, 0.9169963, 0.79076564, 1)
+light_energy = 2.5
 spot_range = 15.0
 spot_attenuation = 1.5
 spot_angle = 10.0
 
 [node name="HeadlightRight" type="SpotLight3D" parent="Lights" unique_id=415833568]
-transform = Transform3D(1, 0, 0, 0, -0.9904272, 0.13803641, 0, -0.13803641, -0.9904272, -0.7216635, 0.73824126, 1.9087417)
-light_color = Color(0.9166413, 0.9517394, 0.9953441, 1)
+transform = Transform3D(1, 0, 0, 0, -0.9904272, 0.13803641, 0, -0.13803641, -0.9904272, -0.7216635, 0.73824126, 1.9261811)
+light_color = Color(0.95347494, 0.9169963, 0.79076564, 1)
+light_energy = 2.5
 spot_range = 15.0
 spot_attenuation = 1.5
 spot_angle = 10.0
-
-[node name="HeadlightLeftMesh" type="MeshInstance3D" parent="Lights" unique_id=809248505]
-transform = Transform3D(-1, 8.742278e-08, 3.821371e-15, 0, -4.371139e-08, 1, 8.742278e-08, 1, 4.371139e-08, 0.7197827, 0.7358434, 1.907482)
-mesh = SubResource("PlaneMesh_1wmq6")
-
-[node name="HeadlightRightMesh" type="MeshInstance3D" parent="Lights" unique_id=42498066]
-transform = Transform3D(-1, 8.742278e-08, 3.821371e-15, 0, -4.371139e-08, 1, 8.742278e-08, 1, 4.371139e-08, -0.72084916, 0.7358434, 1.907482)
-mesh = SubResource("PlaneMesh_1wmq6")
 
 [node name="BrakelightLeft" type="OmniLight3D" parent="Lights" unique_id=1048858032]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.7510451, 0.7526271, -1.9798559)

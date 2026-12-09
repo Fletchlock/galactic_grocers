@@ -41,7 +41,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1.8806381)
 mesh = ExtResource("1_uwvyu")
 
 [node name="NavigationObstacle3D" type="NavigationObstacle3D" parent="." unique_id=950483513]
-vertices = PackedVector3Array(0.8, 0, 1.8, -0.8, 0, 1.8, -0.8, 0, -1.8, 0.8, 0, -1.8)
+vertices = PackedVector3Array(0.8, 0, 1.6, -0.8, 0, 1.6, -0.8, 0, -1.6, 0.8, 0, -1.6)
 
 [node name="TrafficDetectionArea" type="Area3D" parent="." unique_id=2007026442]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, -4.5040264)
