@@ -44,6 +44,17 @@ enum State {
 @export var obstacle_detection_enabled: bool = true
 @export var obstacle_stop_distance: float = 1.0
 
+@export_group("Lighting")
+@export var headlight_emission_energy: float = 2.0
+@export var brakelight_emission_energy: float = 3.0
+@export var reverselight_emission_energy: float = 2.0
+@export var markerlight_emission_energy: float = 1.0
+
+@export var headlight_emission_color: Color = Color(1.0, 0.95, 0.85)
+@export var brakelight_emission_color: Color = Color(1.0, 0.02, 0.02)
+@export var reverselight_emission_color: Color = Color(1.0, 1.0, 1.0)
+@export var markerlight_emission_color: Color = Color(1.0, 0.4, 0.05)
+
 @export_group("Testing")
 @export var auto_depart: bool = true
 @export var min_parking_duration: float = 10.0
@@ -64,6 +75,26 @@ enum State {
 
 @onready var front_obstacle_sensor: ShapeCast3D = $FrontObstacleSensor
 @onready var rear_obstacle_sensor: ShapeCast3D = $RearObstacleSensor
+
+@onready var body_mesh: MeshInstance3D = $VehicleMesh/Body
+
+@onready var headlight_left: SpotLight3D = $Lights/HeadlightLeft
+@onready var headlight_right: SpotLight3D = $Lights/HeadlightRight
+
+@onready var taillight_left: OmniLight3D = $Lights/TailLightLeft
+@onready var taillight_right: OmniLight3D = $Lights/TailLightRight
+
+@onready var particle_smoke: Node3D = $ExhaustParticles/ParticleSmoke
+
+
+# Vehicle visual effects
+
+var headlight_material: BaseMaterial3D
+var brakelight_material: BaseMaterial3D
+var reverselight_material: BaseMaterial3D
+var markerlight_material: BaseMaterial3D
+
+var is_braking: bool = false
 
 # Vehicle state
 
@@ -106,6 +137,9 @@ var reverse_path_length: float = 0.0
 # Initialization
 
 func _ready() -> void:
+	_setup_vehicle_materials()
+	_update_vehicle_visuals()
+
 	if not multiplayer.is_server():
 		return
 
@@ -246,6 +280,8 @@ func _physics_process(delta: float) -> void:
 	if not multiplayer.is_server():
 		return
 
+	var previous_speed: float = current_speed
+
 	match current_state:
 		State.ARRIVING, State.PARKING:
 			_update_driving(delta)
@@ -264,6 +300,11 @@ func _physics_process(delta: float) -> void:
 
 		State.DEPARTING:
 			_update_departing(delta)
+
+	# Detect vehicle deceleration.
+	is_braking = current_speed < previous_speed - 0.001
+
+	_update_vehicle_visuals()
 
 
 # Arrival driving
@@ -853,3 +894,127 @@ func _get_obstacle_speed_limit() -> float:
 	)
 
 	return stopping_speed
+
+
+# Vehicle visual effects
+
+func _setup_vehicle_materials() -> void:
+	headlight_material = _create_light_material(
+		4,
+		headlight_emission_color,
+		headlight_emission_energy
+	)
+
+	brakelight_material = _create_light_material(
+		5,
+		brakelight_emission_color,
+		brakelight_emission_energy
+	)
+
+	reverselight_material = _create_light_material(
+		6,
+		reverselight_emission_color,
+		reverselight_emission_energy
+	)
+
+	markerlight_material = _create_light_material(
+		7,
+		markerlight_emission_color,
+		markerlight_emission_energy
+	)
+
+
+func _create_light_material(
+	surface_index: int,
+	emission_color: Color,
+	emission_energy: float
+) -> BaseMaterial3D:
+
+	if body_mesh.mesh == null:
+		return null
+
+	if surface_index >= body_mesh.mesh.get_surface_count():
+		return null
+
+	var original_material: BaseMaterial3D = (
+		body_mesh.get_active_material(surface_index) as BaseMaterial3D
+	)
+
+	if original_material == null:
+		push_warning("AIVehicle: Invalid light material.")
+		return null
+
+	var unique_material: BaseMaterial3D = (
+		original_material.duplicate() as BaseMaterial3D
+	)
+
+	unique_material.emission = emission_color
+	unique_material.emission_energy_multiplier = emission_energy
+	unique_material.emission_enabled = false
+
+	body_mesh.set_surface_override_material(
+		surface_index,
+		unique_material
+	)
+
+	return unique_material
+
+
+func _update_vehicle_visuals() -> void:
+	var engine_running: bool = current_state != State.PARKED
+
+	var reverse_lights_on: bool = (
+		current_state == State.REVERSING
+	)
+
+	var brake_lights_on: bool = engine_running and (
+		is_braking
+		or current_state == State.WAITING_TO_DEPART
+		or current_state == State.SHIFTING
+		or (obstacle_detected and current_speed <= 0.05)
+	)
+
+	# Headlights
+	headlight_left.visible = engine_running
+	headlight_right.visible = engine_running
+
+	# Taillights
+	taillight_left.visible = engine_running
+	taillight_right.visible = engine_running
+
+	# Material emission
+	_set_material_emission(
+		headlight_material,
+		engine_running
+	)
+
+	_set_material_emission(
+		markerlight_material,
+		engine_running
+	)
+
+	_set_material_emission(
+		brakelight_material,
+		brake_lights_on
+	)
+
+	_set_material_emission(
+		reverselight_material,
+		reverse_lights_on
+	)
+
+	# Exhaust particles
+	if particle_smoke.get("emitting") != engine_running:
+		particle_smoke.set("emitting", engine_running)
+
+
+func _set_material_emission(
+	material: BaseMaterial3D,
+	enabled: bool
+) -> void:
+
+	if material == null:
+		return
+
+	if material.emission_enabled != enabled:
+		material.emission_enabled = enabled
