@@ -22,10 +22,10 @@ enum State {
 
 @export_group("Driving")
 @export var driving_speed: float = 5.0
-@export var parking_speed: float = 2.0
-@export var reversing_speed: float = 1.5
+@export var parking_speed: float = 3.0
+@export var reversing_speed: float = 2.0
 @export var acceleration: float = 2.0
-@export var braking: float = 3.0
+@export var braking: float = 1.5
 @export var direction_sample_distance: float = 0.5
 @export var rotation_smoothing: float = 12.0
 @export var shift_delay: float = 0.5
@@ -36,6 +36,8 @@ enum State {
 @export var steering_speed: float = 8.0
 @export var steering_lookahead: float = 2.0
 @export var steering_multiplier: float = 2.0
+@export var reverse_turn_in_distance: float = 1.8
+@export var reverse_straighten_distance: float = 2.0
 
 @export_group("Testing")
 @export var auto_depart: bool = true
@@ -673,7 +675,6 @@ func _update_path_steering(delta: float) -> void:
 		Vector3.UP
 	)
 
-	# Reverse steering relative to the direction of travel.
 	if current_state == State.REVERSING:
 		turn_angle = -turn_angle
 
@@ -682,6 +683,25 @@ func _update_path_steering(delta: float) -> void:
 		-max_steering_angle,
 		max_steering_angle
 	)
+
+	if current_state == State.REVERSING:
+		var remaining_distance: float = route_length - route_progress
+
+		# Gradually introduce steering when backing out.
+		var turn_in_weight: float = smoothstep(
+			0.0,
+			maxf(reverse_turn_in_distance, 0.01),
+			route_progress
+		)
+
+		# Gradually straighten towards the end of reversing.
+		var straighten_weight: float = smoothstep(
+			0.0,
+			maxf(reverse_straighten_distance, 0.01),
+			remaining_distance
+		)
+
+		target_steering *= turn_in_weight * straighten_weight
 
 	_update_steering(target_steering, delta)
 
