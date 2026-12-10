@@ -7,9 +7,17 @@
 [ext_resource type="ArrayMesh" uid="uid://di666740c4tii" path="res://assets/models/objects/vehicles/small_car_wheel_LR.res" id="4_kbng1"]
 [ext_resource type="ArrayMesh" uid="uid://b3cbcj4bpcmia" path="res://assets/models/objects/vehicles/small_car_wheel_RR.res" id="5_gui81"]
 [ext_resource type="PackedScene" uid="uid://d25eg67d66mf8" path="res://scenes/objects/particle_smoke.tscn" id="7_1wmq6"]
+[ext_resource type="AudioStream" uid="uid://b3286nvks1bar" path="res://assets/sounds/car_engine_start.wav" id="8_gui81"]
+[ext_resource type="AudioStream" uid="uid://dw1c02cerodyh" path="res://assets/sounds/car_engine_idle_loop.wav" id="9_434wr"]
 
 [sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_1wmq6"]
 points = PackedVector3Array(-0.08785046, 1.5668215, -0.5064416, -0.90155154, 0.27121192, 1.9802636, 0.917742, 0.35665998, -1.903722, -0.91862375, 0.3606486, -1.8902848, -0.8395397, 0.95207536, 1.8561186, 0.8211654, 0.94958216, -1.7082593, 0.8939733, 0.27121192, 1.9802636, -0.86812073, 0.831881, -1.9092783, -0.59186816, 0.20931524, -1.9830636, 0.5296212, 1.510573, 0.33524397, -0.59103996, 1.5083743, -0.057122737, 0.8939733, 0.95207536, 1.7323617, 0.5993116, 1.4666227, -0.7479906, -0.0880754, 1.5685468, 0.3360768, 0.6102, 0.24905622, -1.2874779, 0.83196145, 0.95207536, 1.8561186, 0.86054945, 0.831881, -1.9092783, -0.3146765, 1.5148425, -0.7366118, -0.90641695, 0.71752995, 1.5127518, 0.6102, 0.24905622, 1.4015275, -0.6026278, 1.4629385, -0.7429463, -0.53595614, 1.5094069, 0.33457774, -0.82423717, 1.0059952, -1.0763844, 0.58800626, 1.5127287, -0.39576465, 0.75636864, 1.174485, -0.90260196, 0.88964605, 0.77725446, -1.8457174, 0.24935235, 1.5687456, -0.39542022, -0.34419662, 1.013972, 1.7323617, 0.35995996, 1.5084463, -0.7286884, -0.8896072, 0.7784527, -1.6015782, 0.08056224, 1.568916, 0.33626926, -0.7045941, 1.2855934, -0.8424194)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_6aigx"]
+size = Vector3(2, 1, 0.3)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_1wmq6"]
+size = Vector3(2, 1, 0.3)
 
 [sub_resource type="Gradient" id="Gradient_at5b1"]
 offsets = PackedFloat32Array(0, 0.2087087, 1)
@@ -48,12 +56,6 @@ scale_max = 0.65
 scale_curve = SubResource("CurveTexture_gy0h7")
 color_ramp = SubResource("GradientTexture1D_nvqky")
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_6aigx"]
-size = Vector3(2, 1, 0.3)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_1wmq6"]
-size = Vector3(2, 1, 0.3)
-
 [sub_resource type="SceneReplicationConfig" id="SceneReplicationConfig_1wmq6"]
 properties/0/path = NodePath(".:network_position")
 properties/0/spawn = true
@@ -87,6 +89,18 @@ max_parking_duration = 50.0
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1864284994]
 shape = SubResource("ConvexPolygonShape3D_1wmq6")
+
+[node name="FrontObstacleSensor" type="ShapeCast3D" parent="." unique_id=1074342265]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 2.0576882)
+shape = SubResource("BoxShape3D_6aigx")
+target_position = Vector3(0, 0, 10)
+collision_mask = 524
+
+[node name="RearObstacleSensor" type="ShapeCast3D" parent="." unique_id=1020085058]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, -2.0364103)
+shape = SubResource("BoxShape3D_1wmq6")
+target_position = Vector3(0, 0, -2)
+collision_mask = 524
 
 [node name="VehicleMesh" type="Node3D" parent="." unique_id=1661019689]
 
@@ -151,17 +165,23 @@ light_color = Color(0.7519646, 0.048168607, 0.3881953, 1)
 light_energy = 0.3
 omni_range = 2.5
 
-[node name="FrontObstacleSensor" type="ShapeCast3D" parent="." unique_id=1074342265]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 2.0576882)
-shape = SubResource("BoxShape3D_6aigx")
-target_position = Vector3(0, 0, 10)
-collision_mask = 524
+[node name="Audio" type="Node3D" parent="." unique_id=514262169]
 
-[node name="RearObstacleSensor" type="ShapeCast3D" parent="." unique_id=1020085058]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, -2.0364103)
-shape = SubResource("BoxShape3D_1wmq6")
-target_position = Vector3(0, 0, -2)
-collision_mask = 524
+[node name="EngineStart" type="AudioStreamPlayer3D" parent="Audio" unique_id=1574945427]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.002804339, 0.6050992, 1.0123674)
+stream = ExtResource("8_gui81")
+volume_db = -10.0
+unit_size = 6.0
+max_distance = 60.0
+bus = &"SFX"
+
+[node name="EngineLoop" type="AudioStreamPlayer3D" parent="Audio" unique_id=1051259734]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5724156, 0.3104723, -1.6935861)
+stream = ExtResource("9_434wr")
+volume_db = -10.0
+unit_size = 6.0
+max_distance = 60.0
+bus = &"SFX"
 
 [node name="MultiplayerSynchronizer" type="MultiplayerSynchronizer" parent="." unique_id=677425737]
 replication_config = SubResource("SceneReplicationConfig_1wmq6")
