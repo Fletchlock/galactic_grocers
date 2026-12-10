@@ -99,6 +99,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_echo():
 		return
 
+	if get_tree().has_group("tutorial_popup_open"):
+		return
+
 	if GameManager.current_state == GameManager.GameState.PLAYING:
 		if event.is_action_pressed("quit"):
 			_open_pause_menu()

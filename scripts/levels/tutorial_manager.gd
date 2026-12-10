@@ -27,6 +27,7 @@ enum TutorialStage {
 @export_group("Tutorial References")
 @export var tutorial_marker: TutorialMarker
 @export var tutorial_hud: TutorialHUD
+@export var tutorial_popup: TutorialPopup
 
 @export_group("Timing")
 @export var task_complete_delay: float = 1.0
@@ -34,6 +35,8 @@ enum TutorialStage {
 
 
 var current_stage: TutorialStage = TutorialStage.INTRO
+
+var local_player: Node3D
 
 
 func _ready() -> void:
@@ -78,9 +81,11 @@ func _start_training_area_task() -> void:
 	tutorial_marker.activate()
 
 
-func _on_marker_entered(_player: Node3D) -> void:
+func _on_marker_entered(player: Node3D) -> void:
 	if current_stage != TutorialStage.REACH_TRAINING_AREA:
 		return
+
+	local_player = player
 
 	tutorial_hud.complete_objective(0)
 
@@ -98,4 +103,32 @@ func _on_marker_entered(_player: Node3D) -> void:
 # --------------------------------------------------
 
 func _start_stock_shelves_task() -> void:
-	print("TUTORIAL: Stock shelves stage started.")
+	if not is_instance_valid(local_player):
+		return
+
+	local_player.set_tutorial_input_locked(true)
+
+	var message: String = (
+		"Welcome, subject. Before we can authorize your "
+		+ "deployment, you must demonstrate an understanding "
+		+ "of basic human retail operations.\n\n"
+		+ "Your first assignment is to replenish the empty "
+		+ "product displays in the store. We have prepared "
+		+ "several boxes of merchandise in the stock room.\n\n"
+		+ "We will unlock the stock room once you acknowledge "
+		+ "these instructions."
+	)
+
+	tutorial_popup.show_popup(
+		"Training Exercise 01 — Stocking Shelves",
+		message
+	)
+
+	await tutorial_popup.accepted
+
+	if not is_instance_valid(local_player):
+		return
+
+	local_player.set_tutorial_input_locked(false)
+
+	print("TUTORIAL: Stocking instructions accepted.")

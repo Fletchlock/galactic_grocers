@@ -1,0 +1,87 @@
+[gd_scene format=3 uid="uid://c5xn2nhb0n7o2"]
+
+[ext_resource type="Texture2D" uid="uid://dqk5gqqlf23bk" path="res://assets/images/menu_button_pressed.png" id="1_mlxcm"]
+[ext_resource type="Script" uid="uid://c7hxiapcekk6" path="res://scripts/UI/tutorial_popup.gd" id="1_wpnf2"]
+[ext_resource type="FontFile" uid="uid://c5smmmli4hgm" path="res://assets/fonts/Atmospheric/aAtmospheric.ttf" id="2_wpnf2"]
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_6aigx"]
+texture = ExtResource("1_mlxcm")
+texture_margin_left = 13.0
+texture_margin_top = 13.0
+texture_margin_right = 13.0
+texture_margin_bottom = 13.0
+
+[node name="TutorialPopup" type="CanvasLayer" unique_id=253575769]
+layer = 10
+script = ExtResource("1_wpnf2")
+
+[node name="Control" type="Control" parent="." unique_id=1112950144]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Background" type="ColorRect" parent="Control" unique_id=968299619]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0, 0, 0, 0.39215687)
+
+[node name="CenterContainer" type="CenterContainer" parent="Control" unique_id=1450798727]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="PopupPanel" type="PanelContainer" parent="Control/CenterContainer" unique_id=1075981773]
+custom_minimum_size = Vector2(600, 0)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxTexture_6aigx")
+
+[node name="MarginContainer" type="MarginContainer" parent="Control/CenterContainer/PopupPanel" unique_id=421054404]
+layout_mode = 2
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_top = 24
+theme_override_constants/margin_right = 24
+theme_override_constants/margin_bottom = 24
+
+[node name="VBoxContainer" type="VBoxContainer" parent="Control/CenterContainer/PopupPanel/MarginContainer" unique_id=214212610]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="HeaderLabel" type="Label" parent="Control/CenterContainer/PopupPanel/MarginContainer/VBoxContainer" unique_id=638529347]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("2_wpnf2")
+theme_override_font_sizes/font_size = 20
+text = "AREA 51 — INCOMING TRANSMISSION"
+
+[node name="HSeparator" type="HSeparator" parent="Control/CenterContainer/PopupPanel/MarginContainer/VBoxContainer" unique_id=371277033]
+layout_mode = 2
+
+[node name="TitleLabel" type="Label" parent="Control/CenterContainer/PopupPanel/MarginContainer/VBoxContainer" unique_id=238699817]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "Training Exercise 01"
+
+[node name="MessageLabel" type="Label" parent="Control/CenterContainer/PopupPanel/MarginContainer/VBoxContainer" unique_id=1022426075]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "Training instructions go here."
+autowrap_mode = 3
+
+[node name="HBoxContainer" type="HBoxContainer" parent="Control/CenterContainer/PopupPanel/MarginContainer/VBoxContainer" unique_id=1649405018]
+layout_mode = 2
+alignment = 1
+
+[node name="OKButton" type="Button" parent="Control/CenterContainer/PopupPanel/MarginContainer/VBoxContainer/HBoxContainer" unique_id=925433299]
+custom_minimum_size = Vector2(140, 44)
+layout_mode = 2
+text = "OK"
