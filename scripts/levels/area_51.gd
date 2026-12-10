@@ -5,6 +5,10 @@ extends Node3D
 @onready var players: Node3D = $Players
 @onready var multiplayer_spawner: MultiplayerSpawner = $MultiplayerSpawner
 @onready var player_spawn_points: Node3D = $PlayerSpawnPoints
+@onready var tutorial_marker: TutorialMarker = $TutorialMarker
+
+@export_group("Tutorial")
+@export var tutorial_start_delay: float = 2.0
 
 @export_group("Lighting")
 @export var light_start_delay: float = 5.0
@@ -59,6 +63,7 @@ func _ready() -> void:
 	MusicManager.player.play()
 	
 	_setup_door_timer()
+	tutorial_marker.player_entered.connect(_on_tutorial_marker_entered)
 	_start_lighting_sequence()
 
 
@@ -114,6 +119,10 @@ func _start_lighting_sequence() -> void:
 
 		if i < spotlights.size() - 1:
 			await get_tree().create_timer(light_switch_interval).timeout
+	
+	await get_tree().create_timer(tutorial_start_delay).timeout
+
+	tutorial_marker.activate()
 
 
 func _setup_bulb_materials() -> void:
@@ -132,3 +141,7 @@ func _setup_bulb_materials() -> void:
 
 		material.albedo_color = bulb_off_color
 		material.emission_enabled = false
+
+
+func _on_tutorial_marker_entered(player: Node3D) -> void:
+	print("Tutorial marker reached by: ", player.name)
