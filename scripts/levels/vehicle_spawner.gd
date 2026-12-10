@@ -61,7 +61,12 @@ func spawn_vehicle() -> bool:
 	vehicle.loop_driving = false
 	vehicle.auto_depart = false
 	vehicle.traffic_manager = traffic_manager
-
+	
+	vehicle.network_colour_index = randi_range(
+		0,
+		AIVehicle.CAR_COLOURS.size() - 1
+	)
+	
 	vehicle.destination_reached.connect(
 		_on_vehicle_parked.bind(vehicle),
 		CONNECT_ONE_SHOT
