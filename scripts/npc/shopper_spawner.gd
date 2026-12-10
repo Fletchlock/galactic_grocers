@@ -6,6 +6,10 @@ extends Node3D
 @export var shopper_meshes: Array[Mesh]
 @export var spawn_points: Array[Marker3D]
 
+@export_group("Arrival Type")
+@export_range(0.0, 1.0, 0.05)
+var vehicle_arrival_chance: float = 0.6
+
 @export_group("Base Traffic")
 @export var spawn_interval_min: float = 45.0
 @export var spawn_interval_max: float = 70.0
@@ -57,13 +61,11 @@ func _process(delta: float) -> void:
 
 	current_max_shoppers = get_current_max_shoppers()
 
-	# Spawn the first shopper immediately each day. UNCOMMENT TO ACTIVATE!!!
-	
+	# Spawn the first customer immediately each day.
 	if last_open_day != DayManager.current_day:
 		last_open_day = DayManager.current_day
 
-		if get_spawned_shopper_count() < current_max_shoppers:
-			spawn_shopper()
+		spawn_customer()
 
 		set_next_spawn_timer()
 		return
@@ -71,8 +73,7 @@ func _process(delta: float) -> void:
 	spawn_timer -= delta
 
 	if spawn_timer <= 0.0:
-		if get_spawned_shopper_count() < current_max_shoppers:
-			spawn_shopper()
+		spawn_customer()
 
 		set_next_spawn_timer()
 
@@ -174,6 +175,19 @@ func get_spawned_shopper_count() -> int:
 	return get_tree().get_nodes_in_group("shopper_ai").size()
 
 
+func get_pending_vehicle_shopper_count() -> int:
+	return get_tree().get_nodes_in_group(
+		"pending_vehicle_shoppers"
+	).size()
+
+
+func get_total_customer_count() -> int:
+	return (
+		get_spawned_shopper_count()
+		+ get_pending_vehicle_shopper_count()
+	)
+
+
 func refill_mesh_pool() -> void:
 	shopper_mesh_pool.clear()
 
@@ -182,6 +196,30 @@ func refill_mesh_pool() -> void:
 			shopper_mesh_pool.append(i)
 
 	shopper_mesh_pool.shuffle()
+
+
+func spawn_customer() -> void:
+	if not multiplayer.is_server():
+		return
+
+	if not DayManager.store_open:
+		return
+
+	if get_total_customer_count() >= get_current_max_shoppers():
+		return
+
+	# Attempt a vehicle arrival.
+	if randf() < vehicle_arrival_chance:
+		var vehicle_spawner: Node = (
+			get_tree().get_first_node_in_group("vehicle_spawner")
+		)
+
+		if is_instance_valid(vehicle_spawner):
+			if vehicle_spawner.spawn_vehicle():
+				return
+
+	# Walking arrival or fallback.
+	spawn_shopper()
 
 
 func spawn_shopper() -> void:

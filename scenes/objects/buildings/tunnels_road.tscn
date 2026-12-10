@@ -1,0 +1,19 @@
+[gd_scene format=3 uid="uid://bgw2tlpulan7q"]
+
+[ext_resource type="PackedScene" uid="uid://b1we8xnuhgm6l" path="res://assets/models/buildings/tunnels_road.glb" id="1_n3ln7"]
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_n3ln7"]
+height = 38.510307
+radius = 6.094084
+
+[node name="tunnels_road" unique_id=175262380 instance=ExtResource("1_n3ln7")]
+
+[node name="StaticBody3D" type="StaticBody3D" parent="." index="1" unique_id=619542807]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="StaticBody3D" index="0" unique_id=690946292]
+transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, 74.60196, 0.07146263, 11.381945)
+shape = SubResource("CylinderShape3D_n3ln7")
+
+[node name="CollisionShape3D2" type="CollisionShape3D" parent="StaticBody3D" index="1" unique_id=1977938939]
+transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, -74.56818, 0.07146263, 11.381945)
+shape = SubResource("CylinderShape3D_n3ln7")
