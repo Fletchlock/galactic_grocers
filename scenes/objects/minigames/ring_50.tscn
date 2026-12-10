@@ -1,0 +1,5 @@
+[gd_scene format=3 uid="uid://bq8wu1dp734d7"]
+
+[ext_resource type="PackedScene" uid="uid://bmvmkg4nf4myl" path="res://assets/models/minigames/ring_50.glb" id="1_w6i5w"]
+
+[node name="ring_50" unique_id=1073990996 instance=ExtResource("1_w6i5w")]

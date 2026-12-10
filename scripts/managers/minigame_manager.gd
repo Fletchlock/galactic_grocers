@@ -13,6 +13,12 @@ const MINIGAMES: Array[Dictionary] = [
 		"scene_path": "res://scenes/levels/conveyor_showdown.tscn",
 		"minimum_day": 1,
 		"enabled": true
+	},
+	{
+		"id": "basketcart",
+		"scene_path": "res://scenes/levels/basketcart.tscn",
+		"minimum_day": 1,
+		"enabled": true
 	}
 ]
 
