@@ -68,6 +68,7 @@ var target_rotation: float = 0.0
 
 # Visual departure
 var original_spawn_point: Marker3D = null
+var assigned_vehicle: AIVehicle = null
 var store_exit_completed: bool = false
 var exit_retry_count: int = 0
 var return_retry_count: int = 0
@@ -630,7 +631,7 @@ func complete_store_exit() -> void:
 
 func go_to_spawn_point(spawn_point: Marker3D) -> void:
 	if not is_instance_valid(spawn_point):
-		queue_free()
+		_finish_visual_departure()
 		return
 
 	return_stuck_timer = 0.0
@@ -658,17 +659,38 @@ func start_visual_departure() -> void:
 	go_to_spawn_point(original_spawn_point)
 
 
+func _finish_visual_departure() -> void:
+	if not multiplayer.is_server():
+		return
+
+	if is_instance_valid(assigned_vehicle):
+		assigned_vehicle.depart()
+		assigned_vehicle = null
+
+	queue_free()
+
+
 func try_another_spawn_point() -> void:
 	return_retry_count += 1
 
 	if return_retry_count > MAX_RETURN_RETRIES:
-		queue_free()
+		_finish_visual_departure()
 		return
 
+	# Vehicle shoppers must return to their own vehicle.
+	if is_instance_valid(assigned_vehicle):
+		if is_instance_valid(original_spawn_point):
+			go_to_spawn_point(original_spawn_point)
+		else:
+			_finish_visual_departure()
+
+		return
+
+	# Existing pedestrian recovery logic.
 	var spawner: Node = get_node_or_null("../ShopperSpawner")
 
 	if spawner == null:
-		queue_free()
+		_finish_visual_departure()
 		return
 
 	var spawn_points: Array[Marker3D] = spawner.spawn_points
@@ -679,7 +701,7 @@ func try_another_spawn_point() -> void:
 			available_points.append(point)
 
 	if available_points.is_empty():
-		queue_free()
+		_finish_visual_departure()
 		return
 
 	var new_point: Marker3D = available_points.pick_random()
@@ -926,7 +948,7 @@ func _on_navigation_agent_3d_target_reached() -> void:
 		return
 
 	if state == State.RETURNING_TO_SPAWN:
-		queue_free()
+		_finish_visual_departure()
 		return
 
 	if state == State.CHECKOUT:

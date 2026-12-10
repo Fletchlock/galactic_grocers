@@ -185,13 +185,7 @@ func refill_mesh_pool() -> void:
 
 
 func spawn_shopper() -> void:
-	if shopper_scene == null or shopper_meshes.is_empty():
-		return
-
-	if shopper_mesh_pool.is_empty():
-		refill_mesh_pool()
-
-	if shopper_mesh_pool.is_empty():
+	if not multiplayer.is_server():
 		return
 
 	if spawn_points.is_empty():
@@ -204,6 +198,48 @@ func spawn_shopper() -> void:
 
 	var spawn_point: Marker3D = available_spawn_points.pick_random()
 	last_spawn_point = spawn_point
+
+	_spawn_shopper_at_point(spawn_point)
+
+
+func spawn_vehicle_shopper(vehicle: AIVehicle) -> bool:
+	if not multiplayer.is_server():
+		return false
+
+	if not is_instance_valid(vehicle):
+		return false
+
+	if not is_instance_valid(vehicle.assigned_parking_spot):
+		return false
+
+	var spawn_point: Marker3D = (
+		vehicle.assigned_parking_spot.shopper_point
+	)
+
+	var shopper: ShopperAI = _spawn_shopper_at_point(
+		spawn_point,
+		vehicle
+	)
+
+	return shopper != null
+
+
+func _spawn_shopper_at_point(
+	spawn_point: Marker3D,
+	vehicle: AIVehicle = null
+) -> ShopperAI:
+
+	if not is_instance_valid(spawn_point):
+		return null
+
+	if shopper_scene == null or shopper_meshes.is_empty():
+		return null
+
+	if shopper_mesh_pool.is_empty():
+		refill_mesh_pool()
+
+	if shopper_mesh_pool.is_empty():
+		return null
 
 	var mesh_index: int = shopper_mesh_pool.pop_back()
 
@@ -219,15 +255,16 @@ func spawn_shopper() -> void:
 	) as ShopperAI
 
 	if shopper == null:
-		return
+		return null
 
 	shopper.original_spawn_point = spawn_point
+	shopper.assigned_vehicle = vehicle
 
 	if shopper.has_signal("reached_enter_point"):
 		shopper.reached_enter_point.connect(
 			_on_shopper_reached_enter_point
 		)
-	
+
 	if shopper.has_signal("finished_shopping"):
 		shopper.finished_shopping.connect(
 			_on_shopper_finished_shopping
@@ -237,13 +274,14 @@ func spawn_shopper() -> void:
 		shopper.checkout_completed.connect(
 			_on_shopper_checkout_completed
 		)
-	
-	# For spill or event triggering
+
 	if multiplayer.is_server():
 		if shopper.has_signal("shopping_at_point"):
 			shopper.shopping_at_point.connect(
 				EventManager.on_shopper_at_point
 			)
+
+	return shopper
 
 
 func _spawn_shopper(data: Variant) -> Node:
