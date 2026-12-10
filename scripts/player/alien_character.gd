@@ -204,6 +204,7 @@ var _smoothed_checkout_blend: float = 0.0
 var is_sprinting: bool = false
 var is_crouching: bool = false
 var movement_locked: bool = false
+var tutorial_input_locked: bool = false
 var block_movement_until_keys_released: bool = false
 
 var _gravity: float = -30.0
@@ -358,6 +359,7 @@ func can_process_gameplay_input() -> bool:
 	return (
 		is_multiplayer_authority()
 		and GameManager.current_state == GameManager.GameState.PLAYING
+		and not tutorial_input_locked
 	)
 
 
@@ -3120,6 +3122,21 @@ func set_movement_locked(locked: bool) -> void:
 	if not locked:
 		velocity.x = 0.0
 		velocity.z = 0.0
+		block_movement_until_keys_released = true
+
+
+func set_tutorial_input_locked(locked: bool) -> void:
+	if not is_multiplayer_authority():
+		return
+
+	tutorial_input_locked = locked
+
+	_clear_camera_input()
+
+	velocity.x = 0.0
+	velocity.z = 0.0
+
+	if not locked:
 		block_movement_until_keys_released = true
 
 

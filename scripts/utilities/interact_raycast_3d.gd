@@ -40,6 +40,10 @@ func _process(_delta: float) -> void:
 	if not player_character.is_multiplayer_authority():
 		return
 	
+	if player_character.tutorial_input_locked:
+		_clear_interaction()
+		return
+	
 	_update_storage_slot_exceptions()
 	
 	interact_raycast_3d.force_raycast_update()
