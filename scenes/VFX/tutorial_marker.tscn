@@ -1,0 +1,43 @@
+[gd_scene format=3 uid="uid://ivocdq4ktg7f"]
+
+[ext_resource type="Shader" uid="uid://csb4rme2elwtl" path="res://scenes/VFX/tutorial_beam.gdshader" id="1_bs46y"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_bs46y"]
+render_priority = 0
+shader = ExtResource("1_bs46y")
+shader_parameter/beam_color = Color(0.8633648, 0.7568281, 0, 1)
+shader_parameter/opacity = 0.50000002375
+shader_parameter/emission_strength = 3.0000001425
+shader_parameter/pulse_speed = 3.0000001425
+shader_parameter/pulse_strength = 0.250000011875
+shader_parameter/flow_speed = 0.5
+shader_parameter/band_count = 6.0
+shader_parameter/band_strength = 0.70000003325
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_slk2a"]
+material = SubResource("ShaderMaterial_bs46y")
+top_radius = 0.85
+bottom_radius = 0.85
+height = 3.0
+cap_top = false
+cap_bottom = false
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_bs46y"]
+height = 3.0
+radius = 0.65
+
+[node name="TutorialMarker" type="Node3D" unique_id=535050718]
+
+[node name="BeamMesh" type="MeshInstance3D" parent="." unique_id=97164121]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_slk2a")
+
+[node name="DetectionArea" type="Area3D" parent="." unique_id=1979005580]
+collision_layer = 0
+collision_mask = 4
+monitorable = false
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="DetectionArea" unique_id=2019760020]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
+shape = SubResource("CylinderShape3D_bs46y")
