@@ -1,0 +1,353 @@
+[gd_scene format=3 uid="uid://deyfrs40mkks3"]
+
+[ext_resource type="Shader" uid="uid://uveepenscnl6" path="res://scenes/levels/star_material.gdshader" id="1_168xw"]
+[ext_resource type="Script" uid="uid://nre7s2smo4ws" path="res://scripts/levels/basketcart.gd" id="1_tao0e"]
+[ext_resource type="Script" uid="uid://bhp6c3qu34ini" path="res://scripts/levels/basketcart_ice_controller.gd" id="2_iciau"]
+[ext_resource type="Script" uid="uid://ci74c2u0wgxsk" path="res://scripts/menus/shooting_stars.gd" id="2_updsm"]
+[ext_resource type="FontFile" uid="uid://br8fqpsrsbuld" path="res://assets/fonts/Ubuntu_Mono/UbuntuMono-BoldItalic.ttf" id="3_2288y"]
+[ext_resource type="AudioStream" uid="uid://b6lnfrc8rb6nu" path="res://assets/sounds/race-countdown.wav" id="4_c6tue"]
+[ext_resource type="PackedScene" uid="uid://1hei66lsnpc5" path="res://scenes/objects/carts/cart_small.tscn" id="5_how3u"]
+[ext_resource type="PackedScene" uid="uid://b3p4a46kli540" path="res://scenes/objects/minigames/ring_10.tscn" id="6_tao0e"]
+[ext_resource type="PackedScene" uid="uid://bq8wu1dp734d7" path="res://scenes/objects/minigames/ring_50.tscn" id="7_iciau"]
+[ext_resource type="PackedScene" uid="uid://cwnh6ebafcnwi" path="res://scenes/objects/minigames/ring_100.tscn" id="8_hrijk"]
+
+[sub_resource type="Environment" id="Environment_2288y"]
+background_mode = 1
+background_color = Color(0.06457782, 6.690776e-05, 0.13073266, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.91246986, 0.85140187, 0.92122144, 1)
+ambient_light_energy = 0.35
+glow_enabled = true
+glow_intensity = 1.15
+glow_bloom = 0.25
+fog_mode = 1
+fog_light_color = Color(0.64514774, 0.011099817, 0.5348194, 1)
+fog_density = 1.0
+fog_sky_affect = 0.135
+fog_height = -88.28
+fog_height_density = -0.5518
+fog_depth_curve = 5.0982404
+volumetric_fog_enabled = true
+volumetric_fog_density = 0.0
+volumetric_fog_length = 90.0
+
+[sub_resource type="SphereMesh" id="SphereMesh_c6tue"]
+radius = 500.0
+height = 1000.0
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_j6fss"]
+render_priority = -2
+shader = ExtResource("1_168xw")
+shader_parameter/star_visibility = 1.0
+shader_parameter/star_density = 100.000002375
+shader_parameter/star_brightness = 2.000000095
+shader_parameter/star_size = 0.08400000399
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_gg70q"]
+albedo_color = Color(0.85882354, 1, 1, 1)
+emission_enabled = true
+emission = Color(0.6862745, 1, 1, 1)
+emission_energy_multiplier = 2.9
+
+[sub_resource type="BoxMesh" id="BoxMesh_how3u"]
+size = Vector3(1.8, 0.025, 0.015)
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_tao0e"]
+noise_type = 3
+seed = 92
+frequency = 0.02
+
+[sub_resource type="NoiseTexture3D" id="NoiseTexture3D_hd853"]
+noise = SubResource("FastNoiseLite_tao0e")
+
+[sub_resource type="FogMaterial" id="FogMaterial_iciau"]
+density = 0.8
+albedo = Color(0.4792971, 0.0020631729, 0.7340317, 1)
+emission = Color(0.17696914, 0.00022899407, 0.27174124, 1)
+height_falloff = 1.0
+edge_fade = 0.2
+density_texture = SubResource("NoiseTexture3D_hd853")
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_hrijk"]
+albedo_color = Color(0.42851397, 0.5068187, 0.9609017, 1)
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_hx48v"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_iciau"]
+transparency = 1
+metallic = 0.3
+roughness = 0.0
+
+[sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_xjdh6"]
+points = PackedVector3Array(-1, 0, -1, -1, 0, 1, 1, 0, -1, 1, 0, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_j6fss"]
+bg_color = Color(0.6, 0.6, 0.6, 0)
+
+[sub_resource type="FontVariation" id="FontVariation_gg70q"]
+base_font = ExtResource("3_2288y")
+
+[sub_resource type="FontVariation" id="FontVariation_how3u"]
+base_font = ExtResource("3_2288y")
+
+[node name="Basketcart" type="Node3D" unique_id=174622876]
+script = ExtResource("1_tao0e")
+
+[node name="IceController" type="Node3D" parent="." unique_id=1300927710]
+script = ExtResource("2_iciau")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=605621221]
+environment = SubResource("Environment_2288y")
+
+[node name="StarDome" type="MeshInstance3D" parent="." unique_id=1397676419]
+cast_shadow = 0
+extra_cull_margin = 1000.0
+mesh = SubResource("SphereMesh_c6tue")
+surface_material_override/0 = SubResource("ShaderMaterial_j6fss")
+
+[node name="ShootingStars" type="Node3D" parent="." unique_id=838602807]
+script = ExtResource("2_updsm")
+
+[node name="ShootingStar" type="MeshInstance3D" parent="ShootingStars" unique_id=1404563580]
+layers = 3
+material_override = SubResource("StandardMaterial3D_gg70q")
+mesh = SubResource("BoxMesh_how3u")
+
+[node name="SpawnTimer" type="Timer" parent="ShootingStars" unique_id=248106425]
+wait_time = 10.0
+one_shot = true
+
+[node name="FogVolume" type="FogVolume" parent="." unique_id=60770354]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.7248192, -10.346184)
+size = Vector3(90, 50, 200)
+shape = 0
+material = SubResource("FogMaterial_iciau")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=2136150066]
+transform = Transform3D(0.56118006, -0.71877277, -0.41041768, 0.1662412, -0.38787246, 0.9065974, -0.8108272, -0.5769927, -0.098176755, 0, 0, 0)
+light_color = Color(0.6525376, 0.8108198, 0.94237465, 1)
+light_energy = 2.943
+light_indirect_energy = 0.598
+shadow_enabled = true
+
+[node name="Players" type="Node3D" parent="." unique_id=980767705]
+
+[node name="MultiplayerSpawner" type="MultiplayerSpawner" parent="." unique_id=1386028371]
+spawn_path = NodePath("../Players")
+
+[node name="Environment" type="Node3D" parent="." unique_id=1454476224]
+
+[node name="Ground" type="StaticBody3D" parent="." unique_id=897254528]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.55789185, -0.024695903, 0)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Ground" unique_id=1240870330]
+transform = Transform3D(31, 0, 0, 0, 31, 0, 0, 0, 31, 0, 0, -4.3021326)
+material_override = SubResource("StandardMaterial3D_hrijk")
+mesh = SubResource("PlaneMesh_hx48v")
+surface_material_override/0 = SubResource("StandardMaterial3D_iciau")
+
+[node name="CollisionShape3D2" type="CollisionShape3D" parent="Ground" unique_id=1645974603]
+transform = Transform3D(31, 0, 0, 0, 31, 0, 0, 0, 31, 0, 0, -4.3021326)
+shape = SubResource("ConvexPolygonShape3D_xjdh6")
+
+[node name="PlayerSpawnPoints" type="Node3D" parent="." unique_id=1742569976]
+
+[node name="SpawnPoint1" type="Marker3D" parent="PlayerSpawnPoints" unique_id=2109054149]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 10, 0)
+
+[node name="SpawnPoint2" type="Marker3D" parent="PlayerSpawnPoints" unique_id=1420777046]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 10, 0)
+
+[node name="SpawnPoint3" type="Marker3D" parent="PlayerSpawnPoints" unique_id=1649057774]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5, 10, 0)
+
+[node name="SpawnPoint4" type="Marker3D" parent="PlayerSpawnPoints" unique_id=1279427414]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 10, 0)
+
+[node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=20919059]
+
+[node name="SurvivalHUD" type="Control" parent="CanvasLayer" unique_id=567103867]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="PanelContainer" type="PanelContainer" parent="CanvasLayer/SurvivalHUD" unique_id=445704007]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -20.0
+offset_right = 20.0
+offset_bottom = 50.0
+grow_horizontal = 2
+offset_transform_enabled = true
+offset_transform_position = Vector2(0, 80)
+theme_override_styles/panel = SubResource("StyleBoxFlat_j6fss")
+
+[node name="VBoxContainer" type="VBoxContainer" parent="CanvasLayer/SurvivalHUD/PanelContainer" unique_id=142743999]
+layout_mode = 2
+
+[node name="TimerLabel" type="Label" parent="CanvasLayer/SurvivalHUD/PanelContainer/VBoxContainer" unique_id=249375443]
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_colors/font_color = Color(0.9999998, 0.7515134, 0.2795927, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.2627451)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/shadow_offset_x = 6
+theme_override_constants/shadow_offset_y = 6
+theme_override_constants/outline_size = 18
+theme_override_fonts/font = SubResource("FontVariation_gg70q")
+theme_override_font_sizes/font_size = 75
+text = "01:00"
+
+[node name="PlayersLabel" type="Label" parent="CanvasLayer/SurvivalHUD/PanelContainer/VBoxContainer" unique_id=238297906]
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.627451)
+theme_override_constants/shadow_offset_x = 4
+theme_override_constants/shadow_offset_y = 4
+theme_override_constants/outline_size = 10
+theme_override_fonts/font = ExtResource("3_2288y")
+theme_override_font_sizes/font_size = 40
+text = "Players Remaining: 2/2"
+
+[node name="ResultsUI" type="Control" parent="CanvasLayer" unique_id=1633415029]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+offset_transform_enabled = true
+mouse_filter = 2
+
+[node name="PanelContainer" type="PanelContainer" parent="CanvasLayer/ResultsUI" unique_id=1824654889]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -425.0
+offset_right = 425.0
+offset_bottom = 222.0
+grow_horizontal = 2
+offset_transform_enabled = true
+offset_transform_position = Vector2(0, 80)
+theme_override_styles/panel = SubResource("StyleBoxFlat_j6fss")
+
+[node name="VBoxContainer" type="VBoxContainer" parent="CanvasLayer/ResultsUI/PanelContainer" unique_id=233429668]
+layout_mode = 2
+theme_override_constants/separation = 20
+
+[node name="TitleLabel" type="Label" parent="CanvasLayer/ResultsUI/PanelContainer/VBoxContainer" unique_id=1263615537]
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_colors/font_color = Color(0.9999998, 0.7515134, 0.2795927, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.2627451)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/shadow_offset_x = 6
+theme_override_constants/shadow_offset_y = 6
+theme_override_constants/outline_size = 18
+theme_override_fonts/font = SubResource("FontVariation_gg70q")
+theme_override_font_sizes/font_size = 75
+text = "BASKETCART"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="MarginContainer" type="MarginContainer" parent="CanvasLayer/ResultsUI/PanelContainer/VBoxContainer" unique_id=178753138]
+layout_mode = 2
+theme_override_constants/margin_bottom = 40
+
+[node name="ResultsLabel" type="Label" parent="CanvasLayer/ResultsUI/PanelContainer/VBoxContainer" unique_id=2109524685]
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.627451)
+theme_override_constants/shadow_offset_x = 4
+theme_override_constants/shadow_offset_y = 4
+theme_override_constants/outline_size = 10
+theme_override_fonts/font = ExtResource("3_2288y")
+theme_override_font_sizes/font_size = 40
+text = "Results"
+
+[node name="ContinueLabel" type="Label" parent="CanvasLayer/ResultsUI/PanelContainer/VBoxContainer" unique_id=1831324224]
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.627451)
+theme_override_constants/shadow_offset_x = 4
+theme_override_constants/shadow_offset_y = 4
+theme_override_constants/outline_size = 10
+theme_override_fonts/font = ExtResource("3_2288y")
+theme_override_font_sizes/font_size = 40
+text = "Waiting for next round..."
+
+[node name="SpectatorCamera" type="Camera3D" parent="." unique_id=451276000]
+transform = Transform3D(0.53813964, -0.5350717, 0.6512327, -0.021337692, 0.76375407, 0.6451546, -0.8425856, -0.36107904, 0.39958912, 19.487917, 28.318336, 20.756058)
+
+[node name="IntroLayer" type="CanvasLayer" parent="." unique_id=954350750]
+layer = 10
+
+[node name="BlackScreen" type="ColorRect" parent="IntroLayer" unique_id=1596736740]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0, 0, 0, 1)
+metadata/_edit_use_anchors_ = true
+
+[node name="IntroLabel" type="Label" parent="IntroLayer" unique_id=848038979]
+modulate = Color(1, 1, 1, 0)
+custom_minimum_size = Vector2(500, 200)
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_font_sizes/font_size = 42
+text = "You drift off to sleep watching human sports programming..."
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+metadata/_edit_use_anchors_ = true
+
+[node name="CountdownLabel" type="Label" parent="IntroLayer" unique_id=1548675514]
+modulate = Color(1, 1, 1, 0)
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+size_flags_horizontal = 4
+theme_override_colors/font_color = Color(0.9999998, 0.7515134, 0.2795927, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.2627451)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/shadow_offset_x = 6
+theme_override_constants/shadow_offset_y = 6
+theme_override_constants/outline_size = 18
+theme_override_fonts/font = SubResource("FontVariation_how3u")
+theme_override_font_sizes/font_size = 110
+horizontal_alignment = 1
+vertical_alignment = 1
+metadata/_edit_use_anchors_ = true
+
+[node name="CountdownSoundPlayer" type="AudioStreamPlayer" parent="." unique_id=1353174550]
+stream = ExtResource("4_c6tue")
+volume_db = -15.0
+bus = &"UI"
+
+[node name="cart_small" parent="." unique_id=1722978453 instance=ExtResource("5_how3u")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -3.1183467)
+
+[node name="Ring10" parent="." unique_id=1081824723 instance=ExtResource("6_tao0e")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.1672106, -14.894583)
+
+[node name="Ring50" parent="." unique_id=1272046358 instance=ExtResource("7_iciau")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.120461, 4.9990478, -15.087106)
+
+[node name="Ring100" parent="." unique_id=526217782 instance=ExtResource("8_hrijk")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.214533, 5.051098, -14.577297)

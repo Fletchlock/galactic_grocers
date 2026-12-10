@@ -12,12 +12,12 @@ extends RigidBody3D
 
 # === Internal State Variables ===
 @export var is_being_pushed: bool = false
+@export var last_release_peer_id: int = 0
 
 var player_character: CharacterBody3D = null
 
 var last_valid_forward: Vector3 = Vector3.FORWARD
 var current_smoothed_forward: Vector3 = Vector3.FORWARD
-
 # Server tracks who is actually using the cart.
 var _cart_owner_id: int = 0
 
@@ -35,7 +35,6 @@ func is_cart() -> bool:
 # ============================================================
 # MULTIPLAYER AUTHORITY
 # ============================================================
-
 # All authority requests go to the host.
 # The host validates and applies the change BEFORE notifying clients.
 @rpc("any_peer", "call_local", "reliable")
@@ -60,6 +59,14 @@ func request_cart_authority(state: bool) -> void:
 			_reject_cart_request(sender_id)
 			return
 
+	if state:
+		# A newly grabbed cart is no longer eligible to score.
+		last_release_peer_id = 0
+	else:
+		# The server has validated the releasing peer. Preserve that
+		# identity independently of cart physics/authority ownership.
+		last_release_peer_id = sender_id
+
 	var new_authority: int = sender_id if state else 1
 
 	_cart_owner_id = sender_id if state else 0
@@ -67,7 +74,6 @@ func request_cart_authority(state: bool) -> void:
 
 	# STEP 1: Host changes authority locally.
 	_apply_cart_authority(new_authority, state)
-
 	# STEP 2: Host sends the change to all clients.
 	# This RPC is reliable and runs remotely only.
 	receive_cart_authority.rpc(
@@ -115,7 +121,6 @@ func receive_cart_authority(
 		return
 
 	_authority_sequence = sequence
-
 	# STEP 3: Client changes authority only after host approval.
 	_apply_cart_authority(peer_id, state)
 
@@ -143,7 +148,6 @@ func _apply_cart_authority(peer_id: int, state: bool) -> void:
 
 		set_collision_layer_value(1, false)
 		set_collision_mask_value(1, true)
-
 		linear_velocity = Vector3.ZERO
 		angular_velocity = Vector3.ZERO
 	else:
@@ -159,6 +163,7 @@ func _apply_cart_authority(peer_id: int, state: bool) -> void:
 # GRAB / RELEASE
 # ============================================================
 
+
 func grab_cart(player_node: CharacterBody3D) -> void:
 	if _request_pending:
 		return
@@ -170,7 +175,6 @@ func grab_cart(player_node: CharacterBody3D) -> void:
 	current_smoothed_forward = last_valid_forward
 
 	_request_pending = true
-
 	# Ask the host. Do not change authority locally.
 	request_cart_authority.rpc_id(1, true)
 
@@ -190,6 +194,7 @@ func release_cart() -> void:
 # ============================================================
 # CART PHYSICS
 # ============================================================
+
 
 func _physics_process(delta: float) -> void:
 	# ============================================================
@@ -232,7 +237,6 @@ func _physics_process(delta: float) -> void:
 	var desired_velocity: Vector3 = (
 		distance_vector * position_follow_speed
 	)
-
 	linear_velocity = linear_velocity.lerp(
 		desired_velocity,
 		15.0 * delta
@@ -258,6 +262,7 @@ func _physics_process(delta: float) -> void:
 # INTERACTION PROMPT
 # ============================================================
 
+
 func get_interaction_prompt(player: CharacterBody3D) -> String:
 	if player.network_holding_item:
 		return ""
@@ -275,6 +280,7 @@ func get_interaction_prompt(player: CharacterBody3D) -> String:
 # INTERACTION
 # ============================================================
 
+
 func interact(player: CharacterBody3D) -> void:
 	if player != null:
 		if player.has_method("try_release_cart"):
@@ -289,7 +295,6 @@ func interact(player: CharacterBody3D) -> void:
 
 	var closest_player: CharacterBody3D = null
 	var closest_distance: float = INF
-
 	for node: Node in players:
 		if node is CharacterBody3D:
 			var candidate: CharacterBody3D = node as CharacterBody3D
@@ -306,7 +311,10 @@ func interact(player: CharacterBody3D) -> void:
 		closest_player.try_grab_cart(self)
 
 
-# Unload cart at online order checkout
+# ============================================================
+# ONLINE CHECKOUT UNLOADING
+# ============================================================
+
 
 func _try_unload_at_online_checkout(peer_id: int) -> void:
 	if not multiplayer.is_server():

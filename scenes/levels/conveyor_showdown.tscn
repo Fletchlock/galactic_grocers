@@ -64,7 +64,7 @@ height = 1000.0
 render_priority = -2
 shader = ExtResource("19_40ht2")
 shader_parameter/star_visibility = 1.0
-shader_parameter/star_density = 100.00000237500001
+shader_parameter/star_density = 100.000002375
 shader_parameter/star_brightness = 2.000000095
 shader_parameter/star_size = 0.08400000399
 
@@ -82,7 +82,7 @@ noise_type = 3
 seed = 92
 frequency = 0.02
 
-[sub_resource type="NoiseTexture3D" id="NoiseTexture3D_hd853"]
+[sub_resource type="NoiseTexture3D" id="NoiseTexture3D_r2m0n"]
 noise = SubResource("FastNoiseLite_7ajv0")
 
 [sub_resource type="FogMaterial" id="FogMaterial_6aigx"]
@@ -91,7 +91,7 @@ albedo = Color(0.4792971, 0.0020631729, 0.7340317, 1)
 emission = Color(0.17696914, 0.00022899407, 0.27174124, 1)
 height_falloff = 1.0
 edge_fade = 0.2
-density_texture = SubResource("NoiseTexture3D_hd853")
+density_texture = SubResource("NoiseTexture3D_r2m0n")
 
 [sub_resource type="FogMaterial" id="FogMaterial_r2m0n"]
 density = 0.8
@@ -99,7 +99,7 @@ albedo = Color(0.39218375, 0.082365505, 0.81386334, 1)
 emission = Color(0.21568628, 0, 0.40784314, 1)
 height_falloff = 1.0
 edge_fade = 0.2
-density_texture = SubResource("NoiseTexture3D_hd853")
+density_texture = SubResource("NoiseTexture3D_r2m0n")
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_1hqpl"]
 resource_name = "Material.028"
@@ -1047,6 +1047,7 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 color = Color(0, 0, 0, 1)
+metadata/_edit_use_anchors_ = true
 
 [node name="IntroLabel" type="Label" parent="IntroLayer" unique_id=1926410923]
 modulate = Color(1, 1, 1, 0)
@@ -1062,6 +1063,7 @@ text = "After hours scanning at the checkout,
 horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 3
+metadata/_edit_use_anchors_ = true
 
 [node name="CountdownLabel" type="Label" parent="IntroLayer" unique_id=2060375188]
 modulate = Color(1, 1, 1, 0)
@@ -1081,6 +1083,7 @@ theme_override_fonts/font = SubResource("FontVariation_007gi")
 theme_override_font_sizes/font_size = 110
 horizontal_alignment = 1
 vertical_alignment = 1
+metadata/_edit_use_anchors_ = true
 
 [node name="CountdownSoundPlayer" type="AudioStreamPlayer" parent="." unique_id=97405946]
 stream = ExtResource("31_w7x1o")

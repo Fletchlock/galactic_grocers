@@ -33,6 +33,9 @@ func _unhandled_key_input(event: InputEvent) -> void:
 
 		KEY_F7:
 			_start_debug_minigame(1)
+
+		KEY_F11:
+			_start_debug_minigame(2)
 		
 		KEY_F10:
 			start_area51()
