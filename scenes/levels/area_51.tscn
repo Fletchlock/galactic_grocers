@@ -32,13 +32,14 @@
 [ext_resource type="Resource" uid="uid://dklerfmqk4jk0" path="res://resources/products/cereal.tres" id="16_jx7d6"]
 [ext_resource type="PackedScene" uid="uid://c82tfk1gdtjgt" path="res://scenes/objects/area51_machines/tube_screen_machine.tscn" id="17_4ardf"]
 [ext_resource type="Resource" uid="uid://dpcxghxgl7ms" path="res://resources/products/flour.tres" id="17_nsx5h"]
-[ext_resource type="PackedScene" uid="uid://csbkiip4g1ndd" path="res://assets/models/shelves/Stock_Delivery_Shelf.glb" id="17_wy2h0"]
 [ext_resource type="Resource" uid="uid://cusqf2gc2jl7h" path="res://resources/products/sugar.tres" id="18_4ardf"]
 [ext_resource type="PackedScene" uid="uid://bqhpe3u4bpkfq" path="res://scenes/objects/area51_machines/reel_machine.tscn" id="18_qniew"]
 [ext_resource type="Resource" uid="uid://bdoudowbwde22" path="res://resources/products/can_peas.tres" id="18_vytok"]
 [ext_resource type="PackedScene" uid="uid://1hei66lsnpc5" path="res://scenes/objects/carts/cart_small.tscn" id="19_kvj8g"]
 [ext_resource type="Resource" uid="uid://cnkcji1siqb0a" path="res://resources/products/pop_v&d_2l.tres" id="19_qniew"]
 [ext_resource type="Resource" uid="uid://b6yhkf2n1srww" path="res://resources/products/pop_mmm_2l.tres" id="20_wfx4s"]
+[ext_resource type="PackedScene" uid="uid://cs2w7ychgtfqx" path="res://scenes/objects/stock_shelf.tscn" id="31_iqo4q"]
+[ext_resource type="PackedScene" uid="uid://ba5tl3t7umi12" path="res://scenes/objects/delivery_cargo_area.tscn" id="32_h3vo6"]
 [ext_resource type="PackedScene" uid="uid://ivocdq4ktg7f" path="res://scenes/VFX/tutorial_marker.tscn" id="39_pnpds"]
 [ext_resource type="Script" uid="uid://dsbi6ctooq2iq" path="res://scripts/levels/tutorial_manager.gd" id="40_l1nuf"]
 [ext_resource type="PackedScene" uid="uid://p3k2pvr88qdn" path="res://scenes/UI/tutorial_hud.tscn" id="41_iqo4q"]
@@ -201,16 +202,19 @@ script = ExtResource("1_jdqmc")
 world_environment = NodePath("WorldEnvironment")
 bulb_meshes = [NodePath("Lighting/area_51_spot_light/spot_light"), NodePath("Lighting/area_51_spot_light2/spot_light"), NodePath("Lighting/area_51_spot_light3/spot_light"), NodePath("Lighting/area_51_spot_light4/spot_light")]
 bulb_surface_index = 1
+enable_door_timer = false
 door_toggle_interval = 5.0
 
 [node name="TutorialMarker" parent="." unique_id=535050718 instance=ExtResource("39_pnpds")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.9078498, 0, 1.3327231)
 
-[node name="TutorialManager" type="Node" parent="." unique_id=1137764132 node_paths=PackedStringArray("tutorial_marker", "tutorial_hud", "tutorial_popup")]
+[node name="TutorialManager" type="Node" parent="." unique_id=1137764132 node_paths=PackedStringArray("tutorial_marker", "tutorial_hud", "tutorial_popup", "stock_room_door", "required_product_displays")]
 script = ExtResource("40_l1nuf")
 tutorial_marker = NodePath("../TutorialMarker")
 tutorial_hud = NodePath("../TutorialHud")
 tutorial_popup = NodePath("../TutorialPopup")
+stock_room_door = NodePath("../Door2")
+required_product_displays = [NodePath("../Products/Grapefruit"), NodePath("../Products/PearGreen"), NodePath("../Products/AppleRed"), NodePath("../Products/RootBeer2l"), NodePath("../Products/Flour"), NodePath("../Products/Cereal"), NodePath("../Products/MMM2l"), NodePath("../Products/Sugar"), NodePath("../Products/Bread"), NodePath("../Products/PeasCan")]
 
 [node name="TutorialHud" parent="." unique_id=1137761910 instance=ExtResource("41_iqo4q")]
 
@@ -472,7 +476,7 @@ position_variation = 0.02
 rotation_variation = 15.0
 variation_seed = 206
 max_quantity = 40
-quantity = 40
+quantity = 0
 
 [node name="CollisionShape3D" parent="Products/Grapefruit/Area3D" parent_id_path=PackedInt32Array(517944403, 1400837386) index="0" unique_id=211993197]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.46875384, 0.047093473, 0.26785934)
@@ -495,7 +499,7 @@ position_variation = 0.02
 rotation_variation = 25.0
 variation_seed = 104
 max_quantity = 40
-quantity = 40
+quantity = 0
 
 [node name="CollisionShape3D" parent="Products/PearGreen/Area3D" parent_id_path=PackedInt32Array(1704744020, 1400837386) index="0" unique_id=211993197]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.33451915, 0.05152878, 0.18872663)
@@ -518,7 +522,7 @@ position_variation = 0.01
 rotation_variation = 10.0
 variation_seed = 101
 max_quantity = 40
-quantity = 40
+quantity = 0
 
 [node name="CollisionShape3D" parent="Products/AppleRed/Area3D" parent_id_path=PackedInt32Array(1658817678, 1400837386) index="0" unique_id=211993197]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.39882722, 0.047458213, 0.22790128)
@@ -540,7 +544,7 @@ product_gap = 0.03
 position_variation = 0.01
 variation_seed = 205
 max_quantity = 24
-quantity = 24
+quantity = 0
 
 [node name="CollisionShape3D" parent="Products/RootBeer2l/Area3D" parent_id_path=PackedInt32Array(275677061, 1400837386) index="0" unique_id=211993197]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.32847446, 0.16534878, 0.19708467)
@@ -560,7 +564,7 @@ grid_rows = 4
 position_variation = 0.01
 variation_seed = 203
 max_quantity = 20
-quantity = 20
+quantity = 0
 
 [node name="CollisionShape3D" parent="Products/Flour/Area3D" parent_id_path=PackedInt32Array(2122782085, 1400837386) index="0" unique_id=211993197]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.44002, 0.15, 0.18)
@@ -580,7 +584,7 @@ grid_rows = 5
 position_variation = 0.01
 variation_seed = 202
 max_quantity = 25
-quantity = 25
+quantity = 0
 
 [node name="CollisionShape3D" parent="Products/Cereal/Area3D" parent_id_path=PackedInt32Array(1933099740, 1400837386) index="0" unique_id=211993197]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.52, 0.17, 0.2)
@@ -602,7 +606,7 @@ product_gap = 0.03
 position_variation = 0.01
 variation_seed = 206
 max_quantity = 24
-quantity = 24
+quantity = 0
 
 [node name="CollisionShape3D" parent="Products/MMM2l/Area3D" parent_id_path=PackedInt32Array(1279328223, 1400837386) index="0" unique_id=211993197]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.32847446, 0.16534878, 0.19708467)
@@ -624,9 +628,6 @@ text = "Misty Mountain Mist (2L)"
 [node name="ProductPrice" parent="Products/MMM2l/ShelfTag/SubViewport/PanelContainer/MarginContainer/VBoxContainer/HBoxContainer" parent_id_path=PackedInt32Array(1279328223, 1652248112, 924325212) index="0" unique_id=268054111]
 text = "$5.00"
 
-[node name="StockStatus" parent="Products/MMM2l/ShelfTag/SubViewport/PanelContainer/MarginContainer/VBoxContainer/HBoxContainer" parent_id_path=PackedInt32Array(1279328223, 1652248112, 924325212) index="2" unique_id=1901532135]
-text = ""
-
 [node name="Sugar" parent="Products" unique_id=292968835 instance=ExtResource("8_k1tj6")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.0710063, -0.8136779, -0.32511377)
 save_id = "uid://bkqb8jspeplhh"
@@ -635,7 +636,7 @@ grid_rows = 4
 position_variation = 0.01
 variation_seed = 204
 max_quantity = 20
-quantity = 20
+quantity = 0
 
 [node name="CollisionShape3D" parent="Products/Sugar/Area3D" parent_id_path=PackedInt32Array(292968835, 1400837386) index="0" unique_id=211993197]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.29999998, 0.099999994, 0.18)
@@ -657,7 +658,7 @@ position_variation = 0.01
 rotation_variation = 3.0
 variation_seed = 201
 max_quantity = 24
-quantity = 24
+quantity = 0
 
 [node name="CollisionShape3D" parent="Products/Bread/Area3D" parent_id_path=PackedInt32Array(1980748762, 1400837386) index="0" unique_id=211993197]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.34909886, 0.12579845, 0.16000001)
@@ -679,7 +680,7 @@ product_gap = 0.04
 position_variation = 0.01
 variation_seed = 301
 max_quantity = 40
-quantity = 40
+quantity = 0
 
 [node name="CollisionShape3D" parent="Products/PeasCan/Area3D" parent_id_path=PackedInt32Array(2029613110, 1400837386) index="0" unique_id=211993197]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.24, 0.114999995, 0.17999999)
@@ -694,8 +695,11 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.374246, -0.016244916, 0.482
 [node name="Deliveries" type="Node3D" parent="." unique_id=413968661]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.9989549, 5.284322, -6.1)
 
-[node name="Stock_Delivery_Shelf" parent="Deliveries" unique_id=1148734362 groups=["level_geo"] instance=ExtResource("17_wy2h0")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.16091096, -5.284322, -1.6432042)
+[node name="StockShelf" parent="Deliveries" unique_id=316489231 instance=ExtResource("31_iqo4q")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.20514631, -5.284322, -1.6360745)
+
+[node name="DeliveryCargoArea" parent="Deliveries" unique_id=2065019424 instance=ExtResource("32_h3vo6")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -1.1783283, -5.2843213, -0.73107576)
 
 [node name="Shelves" type="Node3D" parent="." unique_id=1592226706 groups=["level_geo"]]
 
@@ -711,6 +715,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.7174406, 0.0061439513, -3.
 [node name="Door1" type="Node3D" parent="." unique_id=1703286239]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 7.1)
 script = ExtResource("2_j4y4f")
+locked = true
 
 [node name="area_51_door_frame" parent="Door1" unique_id=2144665498 instance=ExtResource("2_hsh2i")]
 
@@ -750,6 +755,7 @@ attenuation_filter_db = -6.0
 [node name="Door2" type="Node3D" parent="." unique_id=894372973]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -4.1)
 script = ExtResource("2_j4y4f")
+locked = true
 
 [node name="area_51_door_frame" parent="Door2" unique_id=519758511 instance=ExtResource("2_hsh2i")]
 
@@ -1041,4 +1047,5 @@ transform = Transform3D(-0.70710677, 0, -0.70710677, 0, 1, 0, 0.70710677, 0, -0.
 [editable path="Products/Sugar"]
 [editable path="Products/Bread"]
 [editable path="Products/PeasCan"]
+[editable path="Deliveries/StockShelf"]
 [editable path="Door1/area_51_door_frame"]
