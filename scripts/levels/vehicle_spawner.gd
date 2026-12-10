@@ -60,7 +60,13 @@ func _spawn_vehicle() -> void:
 	vehicle.left_to_right = left_to_right
 	vehicle.right_to_left = right_to_left
 	vehicle.loop_driving = false
+	vehicle.auto_depart = false
 	vehicle.traffic_manager = traffic_manager
+
+	vehicle.destination_reached.connect(
+		_on_vehicle_parked.bind(vehicle),
+		CONNECT_ONE_SHOT
+	)
 
 	vehicles_container.add_child(vehicle, true)
 	
@@ -78,3 +84,32 @@ func _has_available_parking_spot() -> bool:
 			return true
 
 	return false
+
+
+func _on_vehicle_parked(vehicle: AIVehicle) -> void:
+	if not multiplayer.is_server():
+		return
+
+	if not is_instance_valid(vehicle):
+		return
+
+	# Do not spawn new customers after closing.
+	if not DayManager.store_open:
+		vehicle.depart()
+		return
+
+	var shopper_spawner: Node = (
+		get_tree().get_first_node_in_group("shopper_spawner")
+	)
+
+	if not is_instance_valid(shopper_spawner):
+		push_warning("VehicleSpawner: ShopperSpawner not found.")
+		vehicle.depart()
+		return
+
+	var shopper_spawned: bool = shopper_spawner.spawn_vehicle_shopper(
+		vehicle
+	)
+
+	if not shopper_spawned:
+		vehicle.depart()
