@@ -12,8 +12,8 @@
 points = PackedVector3Array(-0.08785046, 1.5668215, -0.5064416, -0.90155154, 0.27121192, 1.9802636, 0.917742, 0.35665998, -1.903722, -0.91862375, 0.3606486, -1.8902848, -0.8395397, 0.95207536, 1.8561186, 0.8211654, 0.94958216, -1.7082593, 0.8939733, 0.27121192, 1.9802636, -0.86812073, 0.831881, -1.9092783, -0.59186816, 0.20931524, -1.9830636, 0.5296212, 1.510573, 0.33524397, -0.59103996, 1.5083743, -0.057122737, 0.8939733, 0.95207536, 1.7323617, 0.5993116, 1.4666227, -0.7479906, -0.0880754, 1.5685468, 0.3360768, 0.6102, 0.24905622, -1.2874779, 0.83196145, 0.95207536, 1.8561186, 0.86054945, 0.831881, -1.9092783, -0.3146765, 1.5148425, -0.7366118, -0.90641695, 0.71752995, 1.5127518, 0.6102, 0.24905622, 1.4015275, -0.6026278, 1.4629385, -0.7429463, -0.53595614, 1.5094069, 0.33457774, -0.82423717, 1.0059952, -1.0763844, 0.58800626, 1.5127287, -0.39576465, 0.75636864, 1.174485, -0.90260196, 0.88964605, 0.77725446, -1.8457174, 0.24935235, 1.5687456, -0.39542022, -0.34419662, 1.013972, 1.7323617, 0.35995996, 1.5084463, -0.7286884, -0.8896072, 0.7784527, -1.6015782, 0.08056224, 1.568916, 0.33626926, -0.7045941, 1.2855934, -0.8424194)
 
 [sub_resource type="Gradient" id="Gradient_at5b1"]
-offsets = PackedFloat32Array(0.0021398002, 0.31994048, 0.69196427, 1)
-colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 0.42745098, 1, 1, 1, 0.6392157, 1, 1, 1, 0)
+offsets = PackedFloat32Array(0, 0.2087087, 1)
+colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 0.2784314, 1, 1, 1, 0)
 
 [sub_resource type="GradientTexture1D" id="GradientTexture1D_nvqky"]
 gradient = SubResource("Gradient_at5b1")
@@ -34,8 +34,8 @@ rotation_3d_min = Vector3(-360, -360, -360)
 rotation_3d_max = Vector3(360, 360, 360)
 velocity_pivot = Vector3(0, 0, 0.2)
 direction = Vector3(0.2, 1, 0)
-spread = 5.0
-initial_velocity_min = 0.45
+spread = 3.0
+initial_velocity_min = 0.25
 initial_velocity_max = 0.7
 radial_velocity_min = -2.2351742e-05
 radial_velocity_max = 0.049977645
@@ -43,8 +43,8 @@ use_rotation_velocity_3d = true
 rotation_velocity_3d_min = Vector3(5, 5, 5)
 rotation_velocity_3d_max = Vector3(10, 10, 10)
 gravity = Vector3(0, -0.08, 0)
-scale_min = 0.35
-scale_max = 0.75
+scale_min = 0.25
+scale_max = 0.65
 scale_curve = SubResource("CurveTexture_gy0h7")
 color_ramp = SubResource("GradientTexture1D_nvqky")
 
@@ -115,10 +115,8 @@ mesh = ExtResource("5_gui81")
 
 [node name="ParticleSmoke" parent="ExhaustParticles" unique_id=473360334 instance=ExtResource("7_1wmq6")]
 transform = Transform3D(0.00700762, -0.04499467, 0.99896246, -0.67574906, 0.73615646, 0.037897836, -0.7370982, -0.67531353, -0.02524635, -0.57908094, 0.23892751, -1.9743739)
-emitting = false
-amount = 30
+amount = 35
 lifetime = 3.0
-speed_scale = 1.2
 process_material = SubResource("ParticleProcessMaterial_1wmq6")
 
 [node name="Lights" type="Node3D" parent="." unique_id=1659858293]

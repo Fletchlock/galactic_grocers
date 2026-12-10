@@ -11,51 +11,50 @@ extends Node3D
 
 @export_group("Spawning")
 @export var max_vehicles: int = 5
-@export var spawn_interval: float = 5.0
 
 @export_group("Traffic")
 @export var traffic_manager: VehicleTrafficManager
 
-var _spawn_timer: float = 0.0
-
 
 func _ready() -> void:
-	_spawn_timer = spawn_interval
+	add_to_group("vehicle_spawner")
 
 
-func _physics_process(delta: float) -> void:
+func can_spawn_vehicle() -> bool:
 	if not multiplayer.is_server():
-		return
+		return false
 
-	if vehicles_container == null:
-		return
+	if not DayManager.store_open:
+		return false
+
+	if vehicle_scene == null:
+		return false
+
+	if not is_instance_valid(vehicles_container):
+		return false
 
 	if vehicles_container.get_child_count() >= max_vehicles:
-		return
-
-	_spawn_timer += delta
-
-	if _spawn_timer >= spawn_interval:
-		_spawn_timer = 0.0
-		_spawn_vehicle()
-
-
-func _spawn_vehicle() -> void:
-	if vehicle_scene == null:
-		return
+		return false
 
 	if is_instance_valid(traffic_manager):
 		if not traffic_manager.can_spawn_vehicle():
-			return
+			return false
 
 	if not _has_available_parking_spot():
-		return
+		return false
+
+	return true
+
+
+func spawn_vehicle() -> bool:
+	if not can_spawn_vehicle():
+		return false
 
 	var vehicle: AIVehicle = vehicle_scene.instantiate() as AIVehicle
 
 	if vehicle == null:
 		push_warning("VehicleSpawner: Invalid vehicle scene.")
-		return
+		return false
 
 	vehicle.left_to_right = left_to_right
 	vehicle.right_to_left = right_to_left
@@ -68,12 +67,17 @@ func _spawn_vehicle() -> void:
 		CONNECT_ONE_SHOT
 	)
 
+	# Reserve capacity for the incoming customer.
+	vehicle.add_to_group("pending_vehicle_shoppers")
+
 	vehicles_container.add_child(vehicle, true)
-	
+
 	if is_instance_valid(traffic_manager):
 		traffic_manager.notify_vehicle_spawned()
 
 	print("VehicleSpawner: Vehicle spawned.")
+
+	return true
 
 
 func _has_available_parking_spot() -> bool:
@@ -92,6 +96,9 @@ func _on_vehicle_parked(vehicle: AIVehicle) -> void:
 
 	if not is_instance_valid(vehicle):
 		return
+
+	# The vehicle is no longer an incoming customer.
+	vehicle.remove_from_group("pending_vehicle_shoppers")
 
 	# Do not spawn new customers after closing.
 	if not DayManager.store_open:
