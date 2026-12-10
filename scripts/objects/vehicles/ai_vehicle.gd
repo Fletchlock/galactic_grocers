@@ -20,6 +20,10 @@ enum State {
 @export var network_smoothing: float = 15.0
 @export var network_position: Vector3 = Vector3.ZERO
 @export var network_rotation: Quaternion = Quaternion.IDENTITY
+@export var network_speed: float = 0.0
+@export var network_steering: float = 0.0
+@export var network_state: int = 0
+@export var network_is_braking: bool = false
 
 @export_group("Road Paths")
 @export var left_to_right: Path3D
@@ -1036,17 +1040,26 @@ func _update_network_state() -> void:
 		.get_rotation_quaternion()
 	)
 
+	network_speed = current_speed
+	network_steering = current_steering
+	network_state = int(current_state)
+	network_is_braking = is_braking or (
+		obstacle_detected and current_speed <= 0.05
+	)
+
 
 func _update_remote_vehicle(delta: float) -> void:
 	var weight: float = 1.0 - exp(
 		-network_smoothing * delta
 	)
 
+	# Position
 	var new_position: Vector3 = global_position.lerp(
 		network_position,
 		weight
 	)
 
+	# Rotation
 	var current_rotation: Quaternion = (
 		global_transform.basis
 		.get_rotation_quaternion()
@@ -1061,3 +1074,31 @@ func _update_remote_vehicle(delta: float) -> void:
 		Basis(new_rotation),
 		new_position
 	)
+
+	# Vehicle state
+	current_state = network_state as State
+	is_braking = network_is_braking
+
+	# Smooth speed
+	current_speed = lerpf(
+		current_speed,
+		network_speed,
+		weight
+	)
+
+	# Wheel rolling
+	var distance_travelled: float = current_speed * delta
+
+	if current_state == State.REVERSING:
+		distance_travelled = -distance_travelled
+
+	if current_state == State.PARKED:
+		distance_travelled = 0.0
+
+	_update_wheel_rotation(distance_travelled)
+
+	# Front wheel steering
+	_update_steering(network_steering, delta)
+
+	# Lights and exhaust
+	_update_vehicle_visuals()
