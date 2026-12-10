@@ -38,6 +38,7 @@ enum State {
 @export var direction_sample_distance: float = 0.5
 @export var rotation_smoothing: float = 12.0
 @export var shift_delay: float = 0.5
+@export var engine_start_delay: float = 2.0
 
 @export_group("Wheels")
 @export var wheel_radius: float = 0.3
@@ -115,6 +116,7 @@ var arriving_from_left: bool = true
 
 var _parking_timer: float = 0.0
 var _shift_timer: float = 0.0
+var _engine_start_timer: float = 0.0
 
 var obstacle_detected: bool = false
 var obstacle_distance: float = INF
@@ -502,10 +504,11 @@ func depart() -> void:
 	if not is_instance_valid(assigned_parking_spot):
 		return
 
+	_engine_start_timer = engine_start_delay
 	current_state = State.WAITING_TO_DEPART
 
 	print(
-		"AIVehicle: Waiting for traffic at ",
+		"AIVehicle: Starting engine at ",
 		assigned_parking_spot.name
 	)
 
@@ -517,7 +520,12 @@ func _update_waiting_to_depart(delta: float) -> void:
 	if not is_instance_valid(assigned_parking_spot):
 		return
 
-	# Request exclusive road access.
+	# Allow the engine to idle before requesting departure.
+	if _engine_start_timer > 0.0:
+		_engine_start_timer -= delta
+		return
+
+	# Request traffic clearance.
 	if is_instance_valid(traffic_manager):
 		if not traffic_manager.request_departure(self):
 			return
