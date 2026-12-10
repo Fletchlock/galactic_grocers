@@ -53,6 +53,13 @@ enum State {
 @export var obstacle_detection_enabled: bool = true
 @export var obstacle_stop_distance: float = 1.0
 
+@export_group("Audio")
+@export var engine_fade_duration: float = 1.0
+@export var engine_crossfade_duration: float = 0.8
+@export var engine_idle_pitch: float = 0.95
+@export var engine_driving_pitch: float = 1.45
+@export var engine_pitch_ramp_duration: float = 1.0
+
 @export_group("Lighting")
 @export var headlight_emission_energy: float = 2.0
 @export var brakelight_emission_energy: float = 3.0
@@ -85,6 +92,11 @@ enum State {
 @onready var front_obstacle_sensor: ShapeCast3D = $FrontObstacleSensor
 @onready var rear_obstacle_sensor: ShapeCast3D = $RearObstacleSensor
 
+# Audio
+
+@onready var engine_start: AudioStreamPlayer3D = $Audio/EngineStart
+@onready var engine_loop: AudioStreamPlayer3D = $Audio/EngineLoop
+
 @onready var body_mesh: MeshInstance3D = $VehicleMesh/Body
 
 @onready var headlight_left: SpotLight3D = $Lights/HeadlightLeft
@@ -103,6 +115,19 @@ var reverselight_material: BaseMaterial3D
 var markerlight_material: BaseMaterial3D
 
 var is_braking: bool = false
+
+# Engine audio
+
+var _engine_start_volume: float = 0.0
+var _engine_loop_volume: float = -5.0
+
+var _engine_fade_tween: Tween
+var _engine_crossfade_tween: Tween
+
+var _engine_audio_initialized: bool = false
+var _engine_audio_running: bool = false
+var _engine_crossfade_pending: bool = false
+var _engine_crossfade_timer: float = 0.0
 
 # Vehicle state
 
@@ -146,6 +171,11 @@ var reverse_path_length: float = 0.0
 # Initialization
 
 func _ready() -> void:
+	_engine_start_volume = engine_start.volume_db
+	_engine_loop_volume = engine_loop.volume_db
+
+	_stop_engine_audio()
+
 	_setup_vehicle_materials()
 	_update_vehicle_visuals()
 
@@ -289,6 +319,7 @@ func _is_valid_path(path: Path3D) -> bool:
 func _physics_process(delta: float) -> void:
 	if not multiplayer.is_server():
 		_update_remote_vehicle(delta)
+		_update_engine_audio(delta)
 		return
 
 	var previous_speed: float = current_speed
@@ -316,6 +347,7 @@ func _physics_process(delta: float) -> void:
 	is_braking = current_speed < previous_speed - 0.001
 
 	_update_vehicle_visuals()
+	_update_engine_audio(delta)
 	_update_network_state()
 
 
@@ -1110,3 +1142,216 @@ func _update_remote_vehicle(delta: float) -> void:
 
 	# Lights and exhaust
 	_update_vehicle_visuals()
+
+
+# ==================== Engine Audio ====================
+
+
+func _update_engine_audio(delta: float) -> void:
+	var engine_running: bool = current_state != State.PARKED
+
+	# Initial audio state.
+	if not _engine_audio_initialized:
+		_engine_audio_initialized = true
+		_engine_audio_running = engine_running
+
+		if engine_running:
+			if current_state == State.WAITING_TO_DEPART:
+				_play_engine_start()
+			else:
+				_play_engine_loop()
+
+	# Detect engine startup or shutdown.
+	elif engine_running != _engine_audio_running:
+		_engine_audio_running = engine_running
+
+		if engine_running:
+			_play_engine_start()
+		else:
+			_fade_engine_audio()
+
+	if not engine_running:
+		return
+
+	# Wait until the startup sound approaches its end.
+	if _engine_crossfade_pending:
+		_engine_crossfade_timer -= delta
+
+		if _engine_crossfade_timer <= 0.0 or not engine_start.playing:
+			_engine_crossfade_pending = false
+			_crossfade_engine_loop()
+
+	_update_engine_pitch(delta)
+
+
+func _play_engine_start() -> void:
+	_stop_engine_audio()
+
+	if engine_start.stream == null:
+		_play_engine_loop()
+		return
+
+	engine_start.volume_db = _engine_start_volume
+	engine_start.play()
+
+	var start_duration: float = (
+		engine_start.stream.get_length()
+		/ maxf(engine_start.pitch_scale, 0.01)
+	)
+
+	_engine_crossfade_timer = maxf(
+		0.0,
+		start_duration - engine_crossfade_duration
+	)
+
+	_engine_crossfade_pending = true
+
+
+func _play_engine_loop() -> void:
+	_stop_engine_audio()
+
+	engine_loop.volume_db = _engine_loop_volume
+	engine_loop.pitch_scale = engine_idle_pitch
+	engine_loop.play()
+
+
+func _crossfade_engine_loop() -> void:
+	_cancel_engine_fade()
+	_cancel_engine_crossfade()
+
+	engine_loop.volume_linear = 0.0
+	engine_loop.play()
+
+	var duration: float = maxf(
+		engine_crossfade_duration,
+		0.01
+	)
+
+	_engine_crossfade_tween = create_tween()
+	_engine_crossfade_tween.set_parallel(true)
+
+	# Bring the idle loop in early.
+	_engine_crossfade_tween.tween_property(
+		engine_loop,
+		"volume_linear",
+		db_to_linear(_engine_loop_volume),
+		duration * 0.6
+	).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+
+	# Keep the starting sound audible for longer.
+	_engine_crossfade_tween.tween_property(
+		engine_start,
+		"volume_linear",
+		0.0,
+		duration * 0.6
+	).set_delay(
+		duration * 0.4
+	).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+
+	_engine_crossfade_tween.chain().tween_callback(
+		_finish_engine_crossfade
+	)
+
+
+func _finish_engine_crossfade() -> void:
+	engine_start.stop()
+	engine_start.volume_db = _engine_start_volume
+	engine_loop.volume_db = _engine_loop_volume
+
+
+func _fade_engine_audio() -> void:
+	_cancel_engine_fade()
+	_cancel_engine_crossfade()
+
+	_engine_crossfade_pending = false
+
+	_engine_fade_tween = create_tween()
+	_engine_fade_tween.set_parallel(true)
+
+	var duration: float = maxf(
+		engine_fade_duration,
+		0.01
+	)
+
+	_engine_fade_tween.tween_property(
+		engine_loop,
+		"volume_db",
+		-60.0,
+		duration
+	)
+
+	_engine_fade_tween.tween_property(
+		engine_start,
+		"volume_db",
+		-60.0,
+		duration
+	)
+
+	_engine_fade_tween.chain().tween_callback(
+		_finish_engine_fade
+	)
+
+
+func _finish_engine_fade() -> void:
+	engine_start.stop()
+	engine_loop.stop()
+
+	engine_start.volume_db = _engine_start_volume
+	engine_loop.volume_db = _engine_loop_volume
+	engine_loop.pitch_scale = engine_idle_pitch
+
+
+func _stop_engine_audio() -> void:
+	_cancel_engine_fade()
+	_cancel_engine_crossfade()
+
+	_engine_crossfade_pending = false
+	_engine_crossfade_timer = 0.0
+
+	engine_start.stop()
+	engine_loop.stop()
+
+	engine_start.volume_db = _engine_start_volume
+	engine_loop.volume_db = _engine_loop_volume
+
+	engine_loop.pitch_scale = engine_idle_pitch
+
+
+func _cancel_engine_fade() -> void:
+	if _engine_fade_tween != null:
+		if _engine_fade_tween.is_valid():
+			_engine_fade_tween.kill()
+
+	_engine_fade_tween = null
+
+
+func _cancel_engine_crossfade() -> void:
+	if _engine_crossfade_tween != null:
+		if _engine_crossfade_tween.is_valid():
+			_engine_crossfade_tween.kill()
+
+	_engine_crossfade_tween = null
+
+
+func _update_engine_pitch(delta: float) -> void:
+	var speed_ratio: float = clampf(
+		current_speed / maxf(driving_speed, 0.01),
+		0.0,
+		1.0
+	)
+
+	var target_pitch: float = lerpf(
+		engine_idle_pitch,
+		engine_driving_pitch,
+		speed_ratio
+	)
+
+	var weight: float = 1.0 - exp(
+		-3.0 * delta / maxf(engine_pitch_ramp_duration, 0.01)
+	)
+
+	engine_loop.pitch_scale = lerpf(
+		engine_loop.pitch_scale,
+		target_pitch,
+		weight
+	)

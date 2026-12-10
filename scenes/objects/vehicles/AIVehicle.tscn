@@ -171,7 +171,7 @@ omni_range = 2.5
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.002804339, 0.6050992, 1.0123674)
 stream = ExtResource("8_gui81")
 volume_db = -10.0
-unit_size = 6.0
+unit_size = 5.0
 max_distance = 60.0
 bus = &"SFX"
 
@@ -179,7 +179,7 @@ bus = &"SFX"
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5724156, 0.3104723, -1.6935861)
 stream = ExtResource("9_434wr")
 volume_db = -10.0
-unit_size = 6.0
+unit_size = 4.0
 max_distance = 60.0
 bus = &"SFX"
 
