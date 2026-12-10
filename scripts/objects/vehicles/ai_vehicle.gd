@@ -16,6 +16,26 @@ enum State {
 	DEPARTING
 }
 
+# Vehicle colour palette
+
+const CAR_COLOURS: Array[Color] = [
+	Color("#004225"), # British Racing Green
+	Color("#E31B23"), # Ferrari Red
+	Color("#89CFF0"), # Baby Blue
+	Color("#702963"), # Plum Purple
+	Color("#F2F2ED"), # Classic White
+	Color("#FF6500")  # Mopar Orange
+]
+
+const TRIM_COLOURS: Array[Color] = [
+	Color("#002619"), # Dark green
+	Color("#E8E5DC"), # Ivory white
+	Color("#F2F2ED"), # Classic white
+	Color("#202024"), # Charcoal black
+	Color("#202024"), # Charcoal black
+	Color("#202024")  # Charcoal black
+]
+
 @export_group("Multiplayer")
 @export var network_smoothing: float = 15.0
 @export var network_position: Vector3 = Vector3.ZERO
@@ -24,6 +44,12 @@ enum State {
 @export var network_steering: float = 0.0
 @export var network_state: int = 0
 @export var network_is_braking: bool = false
+@export var network_colour_index: int = 0:
+	set(value):
+		network_colour_index = value
+
+		if is_node_ready():
+			_apply_vehicle_colour()
 
 @export_group("Road Paths")
 @export var left_to_right: Path3D
@@ -113,6 +139,8 @@ var headlight_material: BaseMaterial3D
 var brakelight_material: BaseMaterial3D
 var reverselight_material: BaseMaterial3D
 var markerlight_material: BaseMaterial3D
+var car_material: BaseMaterial3D
+var trim_material: BaseMaterial3D
 
 var is_braking: bool = false
 
@@ -177,6 +205,8 @@ func _ready() -> void:
 	_stop_engine_audio()
 
 	_setup_vehicle_materials()
+	_setup_vehicle_colours()
+
 	_update_vehicle_visuals()
 
 	if not multiplayer.is_server():
@@ -1355,3 +1385,52 @@ func _update_engine_pitch(delta: float) -> void:
 		target_pitch,
 		weight
 	)
+
+
+# ==================== Vehicle Colours ====================
+
+
+func _setup_vehicle_colours() -> void:
+	car_material = _create_colour_material(0)
+	trim_material = _create_colour_material(1)
+
+	_apply_vehicle_colour()
+
+
+func _create_colour_material(
+	surface_index: int
+) -> BaseMaterial3D:
+
+	var original_material: BaseMaterial3D = (
+		body_mesh.get_active_material(surface_index)
+		as BaseMaterial3D
+	)
+
+	if original_material == null:
+		push_warning("AIVehicle: Invalid colour material.")
+		return null
+
+	var unique_material: BaseMaterial3D = (
+		original_material.duplicate() as BaseMaterial3D
+	)
+
+	body_mesh.set_surface_override_material(
+		surface_index,
+		unique_material
+	)
+
+	return unique_material
+
+
+func _apply_vehicle_colour() -> void:
+	var colour_index: int = clampi(
+		network_colour_index,
+		0,
+		CAR_COLOURS.size() - 1
+	)
+
+	if car_material != null:
+		car_material.albedo_color = CAR_COLOURS[colour_index]
+
+	if trim_material != null:
+		trim_material.albedo_color = TRIM_COLOURS[colour_index]
