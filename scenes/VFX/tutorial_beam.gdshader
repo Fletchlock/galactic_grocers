@@ -5,6 +5,7 @@ render_mode unshaded, blend_add, cull_disabled, depth_draw_never, shadows_disabl
 uniform vec4 beam_color : source_color = vec4(0.1, 0.8, 1.0, 1.0);
 uniform float opacity : hint_range(0.0, 1.0) = 0.2;
 uniform float emission_strength : hint_range(0.0, 10.0) = 2.0;
+uniform float edge_softness : hint_range(0.0, 4.0) = 1.5;
 
 uniform float pulse_speed : hint_range(0.0, 10.0) = 1.5;
 uniform float pulse_strength : hint_range(0.0, 1.0) = 0.15;
@@ -32,9 +33,14 @@ void fragment() {
 
 	ALBEDO = beam_color.rgb;
 	EMISSION = beam_color.rgb * emission_strength * intensity;
-
+	
+	float edge_fade = pow(
+		abs(dot(normalize(NORMAL), normalize(VIEW))),
+		edge_softness
+	);
+	
 	ALPHA = clamp(
-		opacity * height_fade * pulse * intensity,
+		opacity * height_fade * pulse * intensity * edge_fade,
 		0.0,
 		1.0
 	);
