@@ -510,11 +510,11 @@ transform = Transform3D(-0.99999994, 0, -8.742277e-08, 0, 1, 0, 8.742277e-08, 0,
 [node name="ShopperSpawnPoint6" type="Marker3D" parent="NavigationRegion3D" unique_id=1660832603]
 transform = Transform3D(-1.0000001, 0, -8.7422784e-08, 0, 1, 0, 8.7422784e-08, 0, -1.0000001, 14.630297, 0.11083211, 5.4766645)
 
-[node name="ExitPoint" type="Marker3D" parent="NavigationRegion3D" unique_id=1306597697]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.2097716, 0.08148865, 5.864911)
-
 [node name="EnterPoint" type="Marker3D" parent="NavigationRegion3D" unique_id=739019597]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.2076344, 0.20018679, 6.07397)
+
+[node name="ExitPoint" type="Marker3D" parent="NavigationRegion3D" unique_id=1306597697]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.2097716, 0.08148865, 5.864911)
 
 [node name="ShopperStats" type="Node3D" parent="NavigationRegion3D" unique_id=899307097 node_paths=PackedStringArray("stats_label") groups=["shopper_stats"]]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 5.996476, 3.9222722, 10.201011)
