@@ -433,7 +433,10 @@ func go_to_next_shopping_point() -> void:
 
 	var shopper_point: Marker3D = shopping_point.get_node("AIShopperPoint")
 
-	set_navigation_target(shopper_point.global_position)
+	var target_position: Vector3 = shopper_point.global_position
+	target_position.y = global_position.y
+
+	set_navigation_target(target_position)
 
 	state = State.SHOPPING
 
