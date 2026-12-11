@@ -60,6 +60,10 @@ var first_customer_arrived: bool = false
 var barcode_instruction_shown: bool = false
 var produce_instruction_shown: bool = false
 
+var customer_checkout_task_active: bool = false
+
+var barcode_products_bagged: int = 0
+var produce_products_bagged: int = 0
 
 func _ready() -> void:
 	tutorial_marker.player_entered.connect(_on_marker_entered)
@@ -77,6 +81,9 @@ func _process(_delta: float) -> void:
 
 	if checkout_intro_active:
 		_update_checkout_intro()
+
+	if customer_checkout_task_active:
+		_update_customer_checkout_progress()
 
 
 # --------------------------------------------------
@@ -582,19 +589,141 @@ func _show_barcode_instructions() -> void:
 
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
+	barcode_products_bagged = 0
+	produce_products_bagged = 0
+
 	tutorial_hud.show_task(
 		"Process the customer's groceries",
 		[
-			"Scan and bag 3 barcode products.",
-			"Scan and bag 3 produce products."
+			"Scan and bag barcode products (0/3)",
+			"Scan and bag produce products (0/3)"
 		]
 	)
+
+	customer_checkout_task_active = true
 	
 
 func _on_first_customer_finished() -> void:
 	if current_stage != TutorialStage.FIRST_CUSTOMER:
 		return
 
+	customer_checkout_task_active = false
+
 	tutorial_checkout.checkout_exit_locked = false
 
 	print("TUTORIAL: Checkout exit unlocked.")
+
+
+func _update_customer_checkout_progress() -> void:
+	if not is_instance_valid(local_player):
+		return
+
+	if not local_player.checkout_mode_active:
+		return
+
+	if local_player.active_checkout != tutorial_checkout:
+		return
+
+	if tutorial_popup.is_open:
+		return
+
+	# Introduce produce scanning when the first
+	# produce product is picked up.
+	if not produce_instruction_shown:
+		var product: ProductData = local_player.held_item
+
+		if (
+			product != null
+			and local_player.held_item_origin
+				== local_player.ItemOrigin.CHECKOUT_GRID
+			and product.product_category == "produce"
+		):
+			_show_produce_instructions()
+			return
+
+	_update_bagged_product_counts()
+	
+	
+func _show_produce_instructions() -> void:
+	if produce_instruction_shown:
+		return
+
+	if not is_instance_valid(local_player):
+		return
+
+	produce_instruction_shown = true
+
+	local_player.set_tutorial_input_locked(true)
+
+	var message: String = (
+		"Fresh human produce does not contain a barcode.\n\n"
+		+ "Instead, each produce item has a unique product "
+		+ "code that must be entered manually.\n\n"
+		+ "Position the produce over the scanner to "
+		+ "display its product code.\n\n"
+		+ "Enter the directional sequence shown on the "
+		+ "display. An incorrect entry will require you "
+		+ "to repeat the sequence.\n\n"
+		+ "Once the code has been successfully entered, "
+		+ "place the produce above the bag and Interact."
+	)
+
+	tutorial_popup.show_popup(
+		"Produce Product Codes",
+		message
+	)
+
+	await tutorial_popup.accepted
+
+	if not is_instance_valid(local_player):
+		return
+
+	local_player.set_tutorial_input_locked(false)
+
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+
+func _update_bagged_product_counts() -> void:
+	var barcode_count: int = 0
+	var produce_count: int = 0
+
+	for product: ProductData in tutorial_checkout.bag_grid.cart_items:
+		if product == null:
+			continue
+
+		if product.product_category == "produce":
+			produce_count += 1
+		else:
+			barcode_count += 1
+
+	if barcode_count > barcode_products_bagged:
+		barcode_products_bagged = barcode_count
+
+		tutorial_hud.update_objective(
+			0,
+			"Scan and bag barcode products (%d/3)"
+			% barcode_products_bagged
+		)
+
+		if barcode_products_bagged >= 3:
+			tutorial_hud.complete_objective(0)
+
+	if produce_count > produce_products_bagged:
+		produce_products_bagged = produce_count
+
+		tutorial_hud.update_objective(
+			1,
+			"Scan and bag produce products (%d/3)"
+			% produce_products_bagged
+		)
+
+		if produce_products_bagged >= 3:
+			tutorial_hud.complete_objective(1)
+
+	if (
+		barcode_products_bagged >= 3
+		and produce_products_bagged >= 3
+	):
+		customer_checkout_task_active = false
+
+		print("TUTORIAL: All customer products scanned and bagged.")

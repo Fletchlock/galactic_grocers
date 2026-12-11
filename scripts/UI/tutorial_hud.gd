@@ -79,3 +79,15 @@ func _clear_objectives() -> void:
 		child.queue_free()
 
 	objective_labels.clear()
+
+
+func update_objective(index: int, objective: String) -> void:
+	if index < 0 or index >= objective_labels.size():
+		return
+
+	var objective_label: Label = objective_labels[index]
+
+	if objective_label.text.begins_with("✓"):
+		return
+
+	objective_label.text = "○  " + objective
