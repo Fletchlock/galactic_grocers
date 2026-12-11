@@ -174,9 +174,22 @@ func get_pending_quantity(product_path: String) -> int:
 
 
 func _get_deliveries() -> Node3D:
-	return get_tree().root.get_node_or_null(
-		"Main/Game/ThirdPersonLevel/Deliveries"
-	) as Node3D
+	var game: Node = get_tree().root.get_node_or_null(
+		"Main/Game"
+	)
+
+	if game == null:
+		return null
+
+	for level: Node in game.get_children():
+		var deliveries: Node3D = (
+			level.get_node_or_null("Deliveries") as Node3D
+		)
+
+		if deliveries != null:
+			return deliveries
+
+	return null
 
 
 func _get_delivery_cargo_area() -> DeliveryCargoArea:

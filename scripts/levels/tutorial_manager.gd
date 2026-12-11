@@ -31,6 +31,8 @@ enum TutorialStage {
 
 @export_group("Stocking Exercise")
 @export var stock_room_door: Area51AutomaticDoors
+@export var stock_shelf: Node3D
+@export var stock_room_marker: Node3D
 @export var required_product_displays: Array[Node3D] = []
 
 @export_group("Timing")
@@ -47,6 +49,8 @@ var completed_stock_displays: Array[Node3D] = []
 
 func _ready() -> void:
 	tutorial_marker.player_entered.connect(_on_marker_entered)
+	stock_room_marker.player_entered.connect(_on_stock_room_marker_entered)
+	stock_room_marker.deactivate()
 
 
 func _process(_delta: float) -> void:
@@ -61,6 +65,8 @@ func _process(_delta: float) -> void:
 func start_tutorial() -> void:
 	if current_stage != TutorialStage.INTRO:
 		return
+
+	_populate_stock_shelf()
 
 	_set_stage(TutorialStage.REACH_TRAINING_AREA)
 
@@ -115,6 +121,88 @@ func _on_marker_entered(player: Node3D) -> void:
 # --------------------------------------------------
 # STOCK SHELVES
 # --------------------------------------------------
+
+func _on_stock_room_marker_entered(_player: Node3D) -> void:
+	stock_room_marker.deactivate()
+	stocking_task_active = true
+
+
+func _populate_stock_shelf() -> void:
+	if not multiplayer.is_server():
+		return
+
+	if not is_instance_valid(stock_shelf):
+		push_error("Tutorial: Stock shelf not assigned.")
+		return
+
+	var box_slots: Node3D = (
+		stock_shelf.get_node_or_null("BoxSlots") as Node3D
+	)
+
+	if box_slots == null:
+		push_error("Tutorial: BoxSlots not found.")
+		return
+
+	var available_slots: Array[RestockBoxSlot] = []
+
+	for child: Node in box_slots.get_children():
+		var slot: RestockBoxSlot = child as RestockBoxSlot
+
+		if slot == null:
+			continue
+
+		if slot.can_store_box():
+			available_slots.append(slot)
+
+	var slot_index: int = 0
+
+	for display: Node3D in required_product_displays:
+		if not is_instance_valid(display):
+			continue
+
+		var product: ProductData = display.product_data
+
+		if product == null:
+			continue
+
+		var required_quantity: int = (
+			display.max_quantity - display.quantity
+		)
+
+		if required_quantity <= 0:
+			continue
+
+		if slot_index >= available_slots.size():
+			push_error("Tutorial: Not enough stock shelf slots.")
+			return
+
+		var slot: RestockBoxSlot = available_slots[slot_index]
+
+		var success: bool = slot.server_store_box(
+			product.resource_path,
+			required_quantity
+		)
+
+		if not success:
+			push_error(
+				"Tutorial: Failed to spawn box for "
+				+ product.display_name
+			)
+			return
+
+		slot_index += 1
+
+		print(
+			"TUTORIAL: Stock box created | ",
+			product.display_name,
+			" | QTY: ",
+			required_quantity,
+			" | SLOT: ",
+			slot.name
+		)
+
+	print("TUTORIAL: Stock shelf populated.")
+
 
 func _start_stock_shelves_task() -> void:
 	if not is_instance_valid(local_player):
@@ -177,6 +265,7 @@ func _begin_stocking_exercise() -> void:
 		)
 
 	stock_room_door.set_locked(false)
+	stock_room_marker.activate()
 
 	tutorial_hud.show_task(
 		"Stock the shelves",
