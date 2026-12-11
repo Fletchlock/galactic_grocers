@@ -15,6 +15,14 @@ const CHECKOUT_OUTLINE_MATERIAL: Material = preload(
 	$WaitingPoints/WaitingPoint3
 ]
 
+@onready var scanner_guidance: PulsingHighlight = (
+	$GuidanceHighlights/ScannerHighlight
+)
+
+@onready var bag_guidance: PulsingHighlight = (
+	$GuidanceHighlights/BagHighlight
+)
+
 @onready var checkout_grid: CheckoutGrid = $CheckoutGrid
 @onready var bag_grid: CartGrid = $BagGrid
 @onready var checkout_camera: Camera3D = $CheckoutCamera
@@ -1589,3 +1597,11 @@ func _sync_scanned_product_to_player(
 
 	if product_path.is_empty():
 		player.checkout_barcode_product_path = ""
+
+
+func set_scanner_guidance(enabled: bool) -> void:
+	scanner_guidance.set_highlight(enabled)
+
+
+func set_bag_guidance(enabled: bool) -> void:
+	bag_guidance.set_highlight(enabled)

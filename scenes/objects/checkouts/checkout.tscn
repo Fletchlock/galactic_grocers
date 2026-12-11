@@ -12,6 +12,8 @@
 [ext_resource type="AudioStream" uid="uid://gs3bod6iy10j" path="res://assets/sounds/277033__headphaze__ui-completed-status-alert-notification-sfx001.wav" id="7_l61bx"]
 [ext_resource type="Texture2D" uid="uid://ifkotnnto2y6" path="res://assets/images/order_notify_bg_dk_grey.png" id="8_t0cer"]
 [ext_resource type="Script" uid="uid://be1iwunwpnl25" path="res://scripts/checkouts/scanner_flash.gd" id="12_7q1kt"]
+[ext_resource type="Material" uid="uid://b2upgcs63635e" path="res://assets/materials/m_highlight.tres" id="13_hsx8h"]
+[ext_resource type="Script" uid="uid://b4bn4f8r345sc" path="res://scripts/VFX/pulsing_highlight.gd" id="14_dfk4u"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_ibuna"]
 size = Vector3(0.6973034, 0.487508, 0.88288224)
@@ -47,6 +49,14 @@ bg_color = Color(0.08924944, 0.2548345, 0.50531375, 1)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_vdxeb"]
 size = Vector3(0.8942566, 0.8727646, 2.000702)
+
+[sub_resource type="BoxMesh" id="BoxMesh_6aigx"]
+material = ExtResource("13_hsx8h")
+size = Vector3(0.25, 0.05, 0.15)
+
+[sub_resource type="BoxMesh" id="BoxMesh_hd853"]
+material = ExtResource("13_hsx8h")
+size = Vector3(0.5, 0.25, 0.25)
 
 [node name="Checkout" type="Node3D" unique_id=2036172686]
 script = ExtResource("1_ibuna")
@@ -264,5 +274,20 @@ shape = SubResource("BoxShape3D_vdxeb")
 
 [node name="CashierPoint" type="Marker3D" parent="Cashier" unique_id=1207041329]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 0, 0, 0)
+
+[node name="GuidanceHighlights" type="Node3D" parent="." unique_id=841073827]
+
+[node name="ScannerHighlight" type="MeshInstance3D" parent="GuidanceHighlights" unique_id=1949398784]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5590564, 0.93183297, 0.99770033)
+visible = false
+cast_shadow = 0
+mesh = SubResource("BoxMesh_6aigx")
+script = ExtResource("14_dfk4u")
+
+[node name="BagHighlight" type="MeshInstance3D" parent="GuidanceHighlights" unique_id=1381380517]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.37, 1.434826, 0.35)
+visible = false
+mesh = SubResource("BoxMesh_hd853")
+script = ExtResource("14_dfk4u")
 
 [editable path="CheckoutCounterMesh/checkout_sm_left_rework"]
