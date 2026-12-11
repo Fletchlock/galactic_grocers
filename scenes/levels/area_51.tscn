@@ -43,6 +43,16 @@
 [ext_resource type="PackedScene" uid="uid://ivocdq4ktg7f" path="res://scenes/VFX/tutorial_marker.tscn" id="39_pnpds"]
 [ext_resource type="Script" uid="uid://dsbi6ctooq2iq" path="res://scripts/levels/tutorial_manager.gd" id="40_l1nuf"]
 [ext_resource type="PackedScene" uid="uid://p3k2pvr88qdn" path="res://scenes/UI/tutorial_hud.tscn" id="41_iqo4q"]
+[ext_resource type="Script" uid="uid://bowdpcd6qkjw3" path="res://scripts/levels/tutorial_shopper_spawner.gd" id="42_ncsuo"]
+[ext_resource type="PackedScene" uid="uid://bf8g2pgb7xltd" path="res://scenes/npc/shopper_ai.tscn" id="43_f2k64"]
+[ext_resource type="ArrayMesh" uid="uid://ckvy6gvyf5cyy" path="res://assets/models/npc/npc_shopper_02_npc_mesh_02.res" id="44_077qj"]
+[ext_resource type="ArrayMesh" uid="uid://dku6qq8nqkh42" path="res://assets/models/npc/npc_shopper_04_npc_mesh_02_002.res" id="45_xcyna"]
+[ext_resource type="ArrayMesh" uid="uid://fhfti00tx3pt" path="res://assets/models/npc/npc_shopper_08_npc_mesh_02_009.res" id="46_aihn3"]
+[ext_resource type="ArrayMesh" uid="uid://cgkh6e6r2nudi" path="res://assets/models/npc/npc_shopper_05_npc_mesh_02_003.res" id="47_tbp1f"]
+[ext_resource type="ArrayMesh" uid="uid://d0uyecyq5s0kf" path="res://assets/models/npc/oldman_Cube_008.res" id="48_byipa"]
+[ext_resource type="ArrayMesh" uid="uid://b6ld61325l1e8" path="res://assets/models/npc/npc_shopper_03_npc_mesh_02_001.res" id="49_d02fn"]
+[ext_resource type="ArrayMesh" uid="uid://b2xtag85ypoe8" path="res://assets/models/npc/npc_shopper_06_npc_mesh_02_004.res" id="50_a7nea"]
+[ext_resource type="ArrayMesh" uid="uid://cbgg83hnuow8b" path="res://assets/models/npc/npc_shopper_07_npc_mesh_02_005.res" id="51_y74r3"]
 
 [sub_resource type="Environment" id="Environment_6aigx"]
 ambient_light_source = 2
@@ -214,7 +224,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.011839569, -1.1920929e-07,
 [node name="CheckoutMarker" parent="." unique_id=1890684971 instance=ExtResource("39_pnpds")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.9211984, -1.1920929e-07, 2.2603467)
 
-[node name="TutorialManager" type="Node" parent="." unique_id=1137764132 node_paths=PackedStringArray("tutorial_marker", "tutorial_hud", "tutorial_popup", "stock_room_door", "stock_shelf", "stock_room_marker", "required_product_displays", "tutorial_checkout", "checkout_marker", "customer_product_displays")]
+[node name="TutorialManager" type="Node" parent="." unique_id=1137764132 node_paths=PackedStringArray("tutorial_marker", "tutorial_hud", "tutorial_popup", "stock_room_door", "stock_shelf", "stock_room_marker", "required_product_displays", "tutorial_checkout", "checkout_marker", "customer_product_displays", "tutorial_shopper_spawner")]
 script = ExtResource("40_l1nuf")
 tutorial_marker = NodePath("../TutorialMarker")
 tutorial_hud = NodePath("../TutorialHud")
@@ -226,6 +236,7 @@ required_product_displays = [NodePath("../Products/Grapefruit"), NodePath("../Pr
 tutorial_checkout = NodePath("../Checkout")
 checkout_marker = NodePath("../CheckoutMarker")
 customer_product_displays = [NodePath("../Products/RootBeer2l"), NodePath("../Products/Cereal"), NodePath("../Products/PeasCan"), NodePath("../Products/Grapefruit"), NodePath("../Products/PearGreen"), NodePath("../Products/AppleRed")]
+tutorial_shopper_spawner = NodePath("../ShopperSpawner")
 
 [node name="TutorialHud" parent="." unique_id=1137761910 instance=ExtResource("41_iqo4q")]
 
@@ -478,7 +489,7 @@ transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 2.22
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.5123484, 2.239954, -3.1068609)
 
 [node name="Grapefruit" parent="Products" unique_id=517944403 instance=ExtResource("8_k1tj6")]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -5.3888063, -0.47995377, 9.718468)
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -5.3888063, -0.47995377, 9.708362)
 save_id = "uid://c2f6t186rhkuf"
 product_data = ExtResource("14_vytok")
 grid_columns = 8
@@ -494,7 +505,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.46875384, 0.047093473, 0.26
 shape = SubResource("BoxShape3D_h3vo6")
 
 [node name="AIShopperPoint" parent="Products/Grapefruit" index="4" unique_id=2005891054]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0.3296762, 0, 0.9532709)
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0.63043934, -0.19085181, 1.0356388)
 
 [node name="ShelfTag" parent="Products/Grapefruit" index="5" unique_id=1652248112]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.15870953, -0.014349369, 0.633989)
@@ -517,7 +528,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.33451915, 0.05152878, 0.188
 shape = SubResource("BoxShape3D_ncsuo")
 
 [node name="AIShopperPoint" parent="Products/PearGreen" index="4" unique_id=2005891054]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0.4073322, 0, 0.77871084)
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0.31150427, 0, 0.8687272)
 
 [node name="ShelfTag" parent="Products/PearGreen" index="5" unique_id=1652248112]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.14401627, -0.015108613, 0.4597355)
@@ -540,7 +551,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.39882722, 0.047458213, 0.22
 shape = SubResource("BoxShape3D_xoup2")
 
 [node name="AIShopperPoint" parent="Products/AppleRed" index="4" unique_id=2005891054]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0.5, 0, 0.7107258)
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0.5351509, 0, 0.871819)
 
 [node name="ShelfTag" parent="Products/AppleRed" index="5" unique_id=1652248112]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.15118623, 0.065030426, 0.64274514)
@@ -1028,7 +1039,16 @@ gizmo_extents = 2.64
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 0, 0.01, 1.5)
 gizmo_extents = 2.64
 
-[node name="ShopperSpawner" type="Node3D" parent="." unique_id=1825363102]
+[node name="ShopperSpawner" type="Node3D" parent="." unique_id=1825363102 node_paths=PackedStringArray("shopper_parent", "shopping_points_node", "spawn_point", "enter_point", "exit_point", "entrance_door")]
+script = ExtResource("42_ncsuo")
+shopper_scene = ExtResource("43_f2k64")
+shopper_meshes = Array[Mesh]([ExtResource("44_077qj"), ExtResource("45_xcyna"), ExtResource("46_aihn3"), ExtResource("47_tbp1f"), ExtResource("48_byipa"), ExtResource("49_d02fn"), ExtResource("50_a7nea"), ExtResource("51_y74r3")])
+shopper_parent = NodePath("../NavigationRegion3D")
+shopping_points_node = NodePath("../Products")
+spawn_point = NodePath("../ShopperPoints/SpawnPoint1")
+enter_point = NodePath("../ShopperPoints/EnterPoint")
+exit_point = NodePath("../ShopperPoints/ExitPoint")
+entrance_door = NodePath("../Door1")
 
 [node name="ShopperPoints" type="Node3D" parent="." unique_id=2143619359]
 
@@ -1036,10 +1056,10 @@ gizmo_extents = 2.64
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.368517, 0, 7.365123)
 
 [node name="EnterPoint" type="Marker3D" parent="ShopperPoints" unique_id=765246579]
-transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, 0, 0, 7.099)
+transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, -0.19712682, 0, 6.553996)
 
 [node name="ExitPoint" type="Marker3D" parent="ShopperPoints" unique_id=1967437385]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 7.099)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.25860587, 0, 7.653549)
 
 [node name="MultiplayerSpawner" type="MultiplayerSpawner" parent="." unique_id=547507777]
 spawn_path = NodePath("../Players")

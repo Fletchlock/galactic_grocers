@@ -11,6 +11,7 @@ signal shopping_at_point(
 	shopping_point: Node3D,
 	product: ProductData
 )
+signal leaving_store
 
 # Character refs
 @onready var body_mesh: MeshInstance3D = $Armature/Skeleton3D/npc_shopper_01
@@ -46,9 +47,10 @@ var selected_shopper_mesh: Mesh = null
 @export var network_is_grabbing: bool = false
 @export var network_grab_animation: StringName = &""
 
-@onready var shopping_points_node: Node3D = $"../Items"
-@onready var exit_point: Marker3D = $"../ExitPoint"
-@onready var enter_point: Marker3D = $"../EnterPoint"
+@export_group("Navigation References")
+@export var shopping_points_node: Node3D
+@export var exit_point: Marker3D
+@export var enter_point: Marker3D
 
 
 var shopping_points: Array[Node3D] = [] # This is a list of avialable points to shpo at.
@@ -114,7 +116,7 @@ var closed_idle_timer: float = 0.0
 @export var look_back_speed: float = 1.0 ## Speed at which the head turns away from another player.
 @export_range(0.0, 180.0) var look_angle: float = 70.0 ## Maximum angle from forward that the character will look.
 
-@onready var players_node: Node3D = $"../../Players"
+@onready var players_node: Node3D = get_node_or_null("../../Players")
 @onready var look_at_modifier: LookAtModifier3D = $Armature/Skeleton3D/LookAtModifier3D
 var look_target: Node3D = null
 
@@ -186,6 +188,14 @@ func set_shopper_mesh(new_mesh: Mesh) -> void:
 
 
 func _ready() -> void:
+	if shopping_points_node == null:
+		shopping_points_node = get_node_or_null("../Items") as Node3D
+
+	if enter_point == null:
+		enter_point = get_node_or_null("../EnterPoint") as Marker3D
+
+	if exit_point == null:
+		exit_point = get_node_or_null("../ExitPoint") as Marker3D
 	
 	add_to_group("shopper_ai")
 	
@@ -630,6 +640,9 @@ func go_to_enter() -> void:
 
 func go_to_exit() -> void:
 	exit_retry_count = 0
+
+	leaving_store.emit()
+
 	set_navigation_target(exit_point.global_position)
 	state = State.EXITING
 
