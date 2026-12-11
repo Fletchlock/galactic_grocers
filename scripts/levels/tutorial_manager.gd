@@ -562,7 +562,21 @@ func _on_first_customer_arrived(customer: ShopperAI) -> void:
 
 	await get_tree().create_timer(next_task_delay).timeout
 
-	_show_barcode_instructions()
+	barcode_products_bagged = 0
+	produce_products_bagged = 0
+
+	tutorial_hud.show_task(
+		"Process the customer's groceries",
+		[
+			"Scan and bag barcode products (0/3)",
+			"Scan and bag produce products (0/3)",
+			"Wait for the customer to leave."
+		]
+	)
+
+	customer_checkout_task_active = true
+
+	local_player.set_tutorial_input_locked(false)
 
 
 func _show_barcode_instructions() -> void:
@@ -573,6 +587,8 @@ func _show_barcode_instructions() -> void:
 		return
 
 	barcode_instruction_shown = true
+
+	local_player.set_tutorial_input_locked(true)
 
 	var message: String = (
 		"Your first human customer has arrived.\n\n"
@@ -602,20 +618,6 @@ func _show_barcode_instructions() -> void:
 	local_player.set_tutorial_input_locked(false)
 
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-
-	barcode_products_bagged = 0
-	produce_products_bagged = 0
-
-	tutorial_hud.show_task(
-		"Process the customer's groceries",
-		[
-			"Scan and bag barcode products (0/3)",
-			"Scan and bag produce products (0/3)",
-			"Wait for the customer to leave."
-		]
-	)
-	
-	customer_checkout_task_active = true
 	
 
 func _on_first_customer_finished() -> void:
@@ -658,19 +660,21 @@ func _update_customer_checkout_progress() -> void:
 	if tutorial_popup.is_open:
 		return
 
-	# Introduce produce scanning when the first
-	# produce product is picked up.
-	if not produce_instruction_shown:
-		var product: ProductData = local_player.held_item
+	var product: ProductData = local_player.held_item
 
-		if (
-			product != null
-			and local_player.held_item_origin
-				== local_player.ItemOrigin.CHECKOUT_GRID
-			and product.product_category == "produce"
-		):
-			_show_produce_instructions()
-			return
+	if (
+		product != null
+		and local_player.held_item_origin
+			== local_player.ItemOrigin.CHECKOUT_GRID
+	):
+		if product.product_category == "produce":
+			if not produce_instruction_shown:
+				_show_produce_instructions()
+				return
+		else:
+			if not barcode_instruction_shown:
+				_show_barcode_instructions()
+				return
 
 	_update_bagged_product_counts()
 	
