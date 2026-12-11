@@ -22,6 +22,11 @@ const audio_order_accepted = preload("res://assets/sounds/836450__feraly__simple
 ]
 @onready var player_hud: Control = $PlayerHud
 
+
+@export_group("Tutorial")
+@export var tutorial_mode: bool = false
+
+
 @export var available_order_scene: PackedScene
 @export var active_order_scene: PackedScene
 @export var online_order_list_scene: PackedScene
@@ -54,12 +59,16 @@ var active_player_hud_submenu: Control = null
 var player_hud_menu_history: Array[Control] = []
 
 func _ready() -> void:
+	if tutorial_mode:
+		_setup_tutorial_mode()
+		return
+
 	LobbyManager.lobby_player_updated.connect(_on_lobby_player_updated)
 	DayManager.clock_updated.connect(_on_clock_updated)
 	ReputationManager.reputation_changed.connect(_update_reputation_stars)
 	ProductUnlockManager.product_unlocked.connect(_on_product_unlocked)
 	_update_reputation_stars(ReputationManager.store_reputation)
-	
+
 	# Display the current clock immediately, in case the clock
 	# was synchronized before this HUD finished loading.
 	_on_clock_updated(
@@ -67,21 +76,38 @@ func _ready() -> void:
 		DayManager.current_hour,
 		DayManager.current_minute
 	)
-	
+
 	OrderManager.orders_synced.connect(_update_order_notifications)
 	OrderManager.orders_synced.connect(_check_barcode_order_status)
 	_update_order_notifications()
 	call_deferred("_connect_order_carts")
-	
+
 	call_deferred("_position_player_hud")
 
 func _process(_delta: float) -> void:
+	if tutorial_mode:
+		return
+
 	if shopper_stats == null or not is_instance_valid(shopper_stats):
 		shopper_stats = get_tree().get_first_node_in_group("shopper_stats")
 		if shopper_stats == null:
 			return
 
 	_update_clock_label()
+
+
+# ============================================================
+# TUTORIAL MODE
+# ============================================================
+
+func _setup_tutorial_mode() -> void:
+	$TopCenterContainer.hide()
+	$CenterContainer.hide()
+	$OrderNotifications.hide()
+	$OrderList.hide()
+	player_hud.hide()
+
+	_position_player_hud()
 
 
 func _exit_tree() -> void:
@@ -749,8 +775,12 @@ func set_barcode_checkout(checkout: Node) -> void:
 
 
 func _input(event: InputEvent) -> void:
+	if tutorial_mode:
+		return
+
 	if not event is InputEventKey:
 		return
+
 	if not event.pressed or event.echo:
 		return
 
@@ -764,6 +794,9 @@ func _input(event: InputEvent) -> void:
 
 
 func toggle_player_hud() -> void:
+	if tutorial_mode:
+		return
+	
 	player_hud_open = not player_hud_open
 
 	if player_hud_open:

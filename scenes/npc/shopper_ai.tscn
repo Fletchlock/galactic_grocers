@@ -108,7 +108,6 @@ max_neighbors = 9
 time_horizon_agents = 1.5
 time_horizon_obstacles = 2.0
 max_speed = 2.5
-debug_enabled = true
 debug_path_custom_color = Color(1, 0, 0, 1)
 
 [node name="BodyCollision" type="CollisionShape3D" parent="." unique_id=1289089239]
