@@ -39,6 +39,7 @@ enum TutorialStage {
 @export var tutorial_checkout: Checkout
 @export var checkout_marker: TutorialMarker
 @export var customer_product_displays: Array[Node3D] = []
+@export var tutorial_shopper_spawner: TutorialShopperSpawner
 
 @export_group("Timing")
 @export var task_complete_delay: float = 1.0
@@ -489,4 +490,12 @@ func _start_first_customer_task() -> void:
 		["Wait for the customer to arrive."]
 	)
 
-	print("TUTORIAL: Ready to spawn first human customer.")
+	var shopper: ShopperAI = (
+		tutorial_shopper_spawner.spawn_tutorial_shopper(
+			customer_product_displays
+		)
+	)
+
+	if shopper == null:
+		push_error("Tutorial: Failed to spawn customer.")
+		return
