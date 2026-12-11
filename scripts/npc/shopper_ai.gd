@@ -18,6 +18,11 @@ signal shopping_at_point(
 
 var selected_shopper_mesh: Mesh = null
 
+# Tutorial
+@export_group("Tutorial")
+@export var tutorial_shopper: bool = false
+@export var tutorial_shopping_points: Array[Node3D] = []
+
 # Shopping
 @export_group("Shopping")
 @export var shopping_min_points: int = 2
@@ -359,34 +364,41 @@ func collect_shopping_points() -> void:
 
 
 func start_shopping() -> void:
-	if shopping_points.is_empty():
-		push_warning("Shopper has no ShoppingPoints.")
-		return
-
-	var available_points: Array[Node3D] = shopping_points.duplicate()
-	available_points.shuffle()
-
-	var max_points: int = mini(
-		shopping_max_points,
-		available_points.size()
-	)
-
-	var min_points: int = mini(
-		shopping_min_points,
-		max_points
-	)
-
-	var shopping_count: int = randi_range(
-		min_points,
-		max_points
-	)
-
 	shopping_list.clear()
-	
 	missed_shopping_items = 0
-	
-	for i: int in range(shopping_count):
-		shopping_list.append(available_points[i])
+
+	if tutorial_shopper:
+		shopping_list.assign(tutorial_shopping_points)
+
+	else:
+		if shopping_points.is_empty():
+			push_warning("Shopper has no ShoppingPoints.")
+			return
+
+		var available_points: Array[Node3D] = shopping_points.duplicate()
+		available_points.shuffle()
+
+		var max_points: int = mini(
+			shopping_max_points,
+			available_points.size()
+		)
+
+		var min_points: int = mini(
+			shopping_min_points,
+			max_points
+		)
+
+		var shopping_count: int = randi_range(
+			min_points,
+			max_points
+		)
+
+		for i: int in range(shopping_count):
+			shopping_list.append(available_points[i])
+
+	if shopping_list.is_empty():
+		push_warning("Shopper has an empty shopping list.")
+		return
 
 	current_shopping_index = 0
 
@@ -418,6 +430,9 @@ func go_to_next_shopping_point() -> void:
 
 func try_replace_failed_shopping_point() -> bool:
 	release_shopping_point()
+
+	if tutorial_shopper:
+		return false
 
 	if current_shopping_index >= shopping_list.size():
 		return false
@@ -896,7 +911,7 @@ func _on_navigation_agent_3d_target_reached() -> void:
 		navigation_agent_3d.velocity = Vector3.ZERO
 
 		# Store closed while shopper was walking to the entrance.
-		if not DayManager.store_open:
+		if not DayManager.store_open and not tutorial_shopper:
 			shopping_list.clear()
 			current_shopping_index = 0
 			current_shopping_point = null

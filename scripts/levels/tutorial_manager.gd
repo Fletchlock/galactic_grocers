@@ -38,6 +38,7 @@ enum TutorialStage {
 @export_group("Checkout Exercise")
 @export var tutorial_checkout: Checkout
 @export var checkout_marker: TutorialMarker
+@export var customer_product_displays: Array[Node3D] = []
 
 @export_group("Timing")
 @export var task_complete_delay: float = 1.0
