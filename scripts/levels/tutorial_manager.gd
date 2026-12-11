@@ -65,6 +65,10 @@ var customer_checkout_task_active: bool = false
 var barcode_products_bagged: int = 0
 var produce_products_bagged: int = 0
 
+var waiting_for_customer_exit: bool = false
+var checkout_exit_task_active: bool = false
+
+
 func _ready() -> void:
 	tutorial_marker.player_entered.connect(_on_marker_entered)
 	stock_room_marker.player_entered.connect(_on_stock_room_marker_entered)
@@ -84,6 +88,9 @@ func _process(_delta: float) -> void:
 
 	if customer_checkout_task_active:
 		_update_customer_checkout_progress()
+
+	if checkout_exit_task_active:
+		_update_checkout_exit_task()
 
 
 # --------------------------------------------------
@@ -118,6 +125,8 @@ func _set_stage(stage: TutorialStage) -> void:
 		TutorialStage.FIRST_CUSTOMER:
 			_start_first_customer_task()
 
+		TutorialStage.CART_INTRO:
+			_start_cart_intro_task()
 
 # --------------------------------------------------
 # REACH TRAINING AREA
@@ -466,7 +475,9 @@ func _update_checkout_intro() -> void:
 
 	_set_stage(TutorialStage.FIRST_CUSTOMER)
 	
-	
+
+### FIRST CUSTOMER INTRO	
+
 func _start_first_customer_task() -> void:
 	if not is_instance_valid(local_player):
 		return
@@ -596,10 +607,11 @@ func _show_barcode_instructions() -> void:
 		"Process the customer's groceries",
 		[
 			"Scan and bag barcode products (0/3)",
-			"Scan and bag produce products (0/3)"
+			"Scan and bag produce products (0/3)",
+			"Wait for the customer to leave."
 		]
 	)
-
+	
 	customer_checkout_task_active = true
 	
 
@@ -607,11 +619,27 @@ func _on_first_customer_finished() -> void:
 	if current_stage != TutorialStage.FIRST_CUSTOMER:
 		return
 
+	if not waiting_for_customer_exit:
+		push_warning("Tutorial: Customer left before exercise completion.")
+		return
+
+	if not is_instance_valid(local_player):
+		return
+
+	waiting_for_customer_exit = false
 	customer_checkout_task_active = false
 
-	tutorial_checkout.checkout_exit_locked = false
+	local_player.set_tutorial_input_locked(true)
 
-	print("TUTORIAL: Checkout exit unlocked.")
+	tutorial_hud.complete_objective(2)
+
+	await get_tree().create_timer(task_complete_delay).timeout
+
+	await tutorial_hud.hide_task()
+
+	await get_tree().create_timer(next_task_delay).timeout
+
+	_show_checkout_completion()
 
 
 func _update_customer_checkout_progress() -> void:
@@ -725,5 +753,74 @@ func _update_bagged_product_counts() -> void:
 		and produce_products_bagged >= 3
 	):
 		customer_checkout_task_active = false
+		waiting_for_customer_exit = true
+
+		tutorial_hud.complete_objective(0)
+		tutorial_hud.complete_objective(1)
 
 		print("TUTORIAL: All customer products scanned and bagged.")
+
+
+func _show_checkout_completion() -> void:
+	if not is_instance_valid(local_player):
+		return
+
+	var message: String = (
+		"Congratulations, subject. You have successfully "
+		+ "completed your first human retail transaction.\n\n"
+		+ "Accurate and efficient checkout operations "
+		+ "are essential to maintaining customer satisfaction.\n\n"
+		+ "You have demonstrated the ability to process "
+		+ "both packaged merchandise and fresh produce.\n\n"
+		+ "You may now Exit from the checkout station "
+		+ "and prepare for your next assignment."
+	)
+
+	tutorial_popup.show_popup(
+		"Training Exercise 02 — Complete",
+		message
+	)
+
+	await tutorial_popup.accepted
+
+	if not is_instance_valid(local_player):
+		return
+
+	tutorial_checkout.checkout_exit_locked = false
+
+	local_player.set_tutorial_input_locked(false)
+
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+	tutorial_hud.show_task(
+		"Leave the checkout station",
+		["Exit checkout mode."]
+	)
+
+	checkout_exit_task_active = true
+
+
+func _update_checkout_exit_task() -> void:
+	if not is_instance_valid(local_player):
+		return
+
+	if local_player.checkout_mode_active:
+		return
+
+	checkout_exit_task_active = false
+
+	tutorial_hud.complete_objective(0)
+
+	await get_tree().create_timer(task_complete_delay).timeout
+
+	await tutorial_hud.hide_task()
+
+	await get_tree().create_timer(next_task_delay).timeout
+
+	_set_stage(TutorialStage.CART_INTRO)
+
+
+### CART INTRO
+
+func _start_cart_intro_task() -> void:
+	print("TUTORIAL: Ready for cart training.")
