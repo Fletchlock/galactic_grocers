@@ -36,7 +36,7 @@ enum TutorialStage {
 @export var required_product_displays: Array[Node3D] = []
 
 @export_group("Timing")
-@export var task_complete_delay: float = 0.5
+@export var task_complete_delay: float = 1.0
 @export var next_task_delay: float = 0.5
 
 
@@ -101,6 +101,9 @@ func _start_training_area_task() -> void:
 
 	tutorial_marker.activate()
 
+	if is_instance_valid(local_player):
+		local_player.set_movement_locked(false)
+
 
 func _on_marker_entered(player: Node3D) -> void:
 	if current_stage != TutorialStage.REACH_TRAINING_AREA:
@@ -159,7 +162,7 @@ func _on_stock_room_marker_entered(_player: Node3D) -> void:
 	await get_tree().create_timer(next_task_delay).timeout
 
 	tutorial_hud.show_task(
-		"Stock the shelves",
+		"Pickup the boxes and stock the shelves",
 		objectives
 	)
 

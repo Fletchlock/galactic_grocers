@@ -47,7 +47,9 @@ func _ready() -> void:
 	for child: Node in player_spawn_points.get_children():
 		if child is Marker3D:
 			spawn_points.append(child as Marker3D)
-
+	
+	players.child_entered_tree.connect(_on_player_spawned)
+	
 	SpawnManager.setup_level(
 		players,
 		multiplayer_spawner,
@@ -65,6 +67,23 @@ func _ready() -> void:
 	
 	_setup_door_timer()
 	_start_lighting_sequence()
+
+
+func _on_player_spawned(player: Node) -> void:
+	if not player.is_multiplayer_authority():
+		return
+
+	if not player.has_method("set_movement_locked"):
+		return
+
+	if not player.is_node_ready():
+		await player.ready
+
+	if tutorial_manager.current_stage != TutorialManager.TutorialStage.INTRO:
+		return
+
+	tutorial_manager.local_player = player
+	player.set_movement_locked(true)
 
 
 func _setup_door_timer() -> void:
