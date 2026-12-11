@@ -88,6 +88,9 @@ func _process(_delta: float) -> void:
 
 	if customer_checkout_task_active:
 		_update_customer_checkout_progress()
+		_update_checkout_guidance()
+	else:
+		_clear_checkout_guidance()
 
 	if checkout_exit_task_active:
 		_update_checkout_exit_task()
@@ -818,6 +821,56 @@ func _update_checkout_exit_task() -> void:
 	await get_tree().create_timer(next_task_delay).timeout
 
 	_set_stage(TutorialStage.CART_INTRO)
+
+
+func _update_checkout_guidance() -> void:
+	if not is_instance_valid(local_player):
+		_clear_checkout_guidance()
+		return
+
+	if tutorial_popup.is_open:
+		_clear_checkout_guidance()
+		return
+
+	if not local_player.checkout_mode_active:
+		_clear_checkout_guidance()
+		return
+
+	if local_player.active_checkout != tutorial_checkout:
+		_clear_checkout_guidance()
+		return
+
+	var product: ProductData = local_player.held_item
+
+	if product == null:
+		_clear_checkout_guidance()
+		return
+
+	if local_player.held_item_origin != local_player.ItemOrigin.CHECKOUT_GRID:
+		_clear_checkout_guidance()
+		return
+
+	var scanned: bool = (
+		local_player.checkout_scanned_product_path
+		== product.resource_path
+	)
+
+	var entering_code: bool = (
+		not scanned
+		and local_player.checkout_barcode_product_path
+			== product.resource_path
+	)
+
+	tutorial_checkout.set_scanner_guidance(
+		not scanned and not entering_code
+	)
+
+	tutorial_checkout.set_bag_guidance(scanned)
+
+
+func _clear_checkout_guidance() -> void:
+	tutorial_checkout.set_scanner_guidance(false)
+	tutorial_checkout.set_bag_guidance(false)
 
 
 ### CART INTRO
