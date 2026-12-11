@@ -33,6 +33,7 @@ extends Node3D
 @export var initially_locked: bool = false
 @export_range(0.0, 5.0, 0.1) var unlock_rating: float = 1.0
 
+
 var is_unlocked: bool = true
 var _last_preview_locked: bool = false
 
@@ -886,3 +887,11 @@ func _restore_stock_quantity() -> void:
 		0,
 		max_quantity
 	)
+
+
+func set_tutorial_highlight(enabled: bool) -> void:
+	if Engine.is_editor_hint():
+		return
+
+	if is_instance_valid(shelf_tag):
+		shelf_tag.set_tutorial_highlight(enabled)

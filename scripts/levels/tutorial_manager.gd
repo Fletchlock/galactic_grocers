@@ -36,8 +36,8 @@ enum TutorialStage {
 @export var required_product_displays: Array[Node3D] = []
 
 @export_group("Timing")
-@export var task_complete_delay: float = 1.0
-@export var next_task_delay: float = 1.0
+@export var task_complete_delay: float = 0.5
+@export var next_task_delay: float = 0.5
 
 
 var current_stage: TutorialStage = TutorialStage.INTRO
@@ -165,6 +165,11 @@ func _on_stock_room_marker_entered(_player: Node3D) -> void:
 
 	stocking_task_active = true
 
+	for display: Node3D in required_product_displays:
+		if is_instance_valid(display):
+			display.set_tutorial_highlight(
+				display.quantity < display.max_quantity
+			)
 
 func _populate_stock_shelf() -> void:
 	if not multiplayer.is_server():
@@ -313,7 +318,7 @@ func _update_stocking_progress() -> void:
 			continue
 
 		completed_stock_displays.append(display)
-
+		display.set_tutorial_highlight(false)
 		tutorial_hud.complete_objective(i)
 
 		print(
