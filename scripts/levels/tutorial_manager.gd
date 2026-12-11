@@ -43,6 +43,7 @@ enum TutorialStage {
 var current_stage: TutorialStage = TutorialStage.INTRO
 var local_player: Node3D
 
+var stock_room_task_active: bool = false
 var stocking_task_active: bool = false
 var completed_stock_displays: Array[Node3D] = []
 
@@ -123,7 +124,45 @@ func _on_marker_entered(player: Node3D) -> void:
 # --------------------------------------------------
 
 func _on_stock_room_marker_entered(_player: Node3D) -> void:
+	if current_stage != TutorialStage.STOCK_SHELVES:
+		return
+
+	if not stock_room_task_active:
+		return
+
+	stock_room_task_active = false
 	stock_room_marker.deactivate()
+
+	var objectives: Array[String] = []
+
+	for display: Node3D in required_product_displays:
+		if not is_instance_valid(display):
+			push_error("Tutorial: Invalid product display.")
+			return
+
+		var product: ProductData = display.product_data
+
+		if product == null:
+			push_error("Tutorial: ProductData missing.")
+			return
+
+		objectives.append(
+			"Restock " + product.display_name
+		)
+
+	tutorial_hud.complete_objective(0)
+
+	await get_tree().create_timer(task_complete_delay).timeout
+
+	await tutorial_hud.hide_task()
+
+	await get_tree().create_timer(next_task_delay).timeout
+
+	tutorial_hud.show_task(
+		"Stock the shelves",
+		objectives
+	)
+
 	stocking_task_active = true
 
 
@@ -245,34 +284,19 @@ func _begin_stocking_exercise() -> void:
 		push_error("Tutorial: Stock room door not assigned.")
 		return
 
-	var objectives: Array[String] = []
+	stocking_task_active = false
+	stock_room_task_active = true
 
 	completed_stock_displays.clear()
 
-	for display: Node3D in required_product_displays:
-		if not is_instance_valid(display):
-			push_error("Tutorial: Invalid product display.")
-			return
-
-		var product: ProductData = display.product_data
-
-		if product == null:
-			push_error("Tutorial: ProductData missing.")
-			return
-
-		objectives.append(
-			"Restock " + product.display_name
-		)
-
 	stock_room_door.set_locked(false)
-	stock_room_marker.activate()
 
 	tutorial_hud.show_task(
-		"Stock the shelves",
-		objectives
+		"Locate the stock room",
+		["Enter the stock room."]
 	)
 
-	stocking_task_active = true
+	stock_room_marker.activate()
 
 
 func _update_stocking_progress() -> void:
