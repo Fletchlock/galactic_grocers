@@ -35,6 +35,10 @@ enum TutorialStage {
 @export var stock_room_marker: Node3D
 @export var required_product_displays: Array[Node3D] = []
 
+@export_group("Checkout Exercise")
+@export var tutorial_checkout: Checkout
+@export var checkout_marker: TutorialMarker
+
 @export_group("Timing")
 @export var task_complete_delay: float = 1.0
 @export var next_task_delay: float = 0.5
@@ -47,16 +51,24 @@ var stock_room_task_active: bool = false
 var stocking_task_active: bool = false
 var completed_stock_displays: Array[Node3D] = []
 
+var checkout_intro_active: bool = false
+var checkout_marker_reached: bool = false
+
 
 func _ready() -> void:
 	tutorial_marker.player_entered.connect(_on_marker_entered)
 	stock_room_marker.player_entered.connect(_on_stock_room_marker_entered)
 	stock_room_marker.deactivate()
+	checkout_marker.player_entered.connect(_on_checkout_marker_entered)
+	checkout_marker.deactivate()
 
 
 func _process(_delta: float) -> void:
 	if stocking_task_active:
 		_update_stocking_progress()
+
+	if checkout_intro_active:
+		_update_checkout_intro()
 
 
 # --------------------------------------------------
@@ -87,6 +99,9 @@ func _set_stage(stage: TutorialStage) -> void:
 			
 		TutorialStage.CHECKOUT_INTRO:
 			_start_checkout_intro_task()
+			
+		TutorialStage.FIRST_CUSTOMER:
+			_start_first_customer_task()
 
 
 # --------------------------------------------------
@@ -352,4 +367,90 @@ func _complete_stocking_exercise() -> void:
 # --------------------------------------------------
 
 func _start_checkout_intro_task() -> void:
-	print("TUTORIAL: Checkout introduction started.")
+	if not is_instance_valid(local_player):
+		return
+
+	local_player.set_tutorial_input_locked(true)
+
+	var message: String = (
+		"Well done, subject. You have demonstrated an "
+		+ "adequate understanding of merchandise replenishment.\n\n"
+		+ "Your next assignment is to operate a human "
+		+ "retail checkout station.\n\n"
+		+ "Proceed to the illuminated checkout station "
+		+ "and interact with it to prepare for your "
+		+ "first human customer."
+	)
+
+	tutorial_popup.show_popup(
+		"Training Exercise 02 — Checkout Operations",
+		message
+	)
+
+	await tutorial_popup.accepted
+
+	if not is_instance_valid(local_player):
+		return
+
+	local_player.set_tutorial_input_locked(false)
+
+	checkout_intro_active = true
+	checkout_marker_reached = false
+
+	tutorial_hud.show_task(
+		"Prepare the checkout",
+		[
+			"Move to the checkout station.",
+			"Interact with the checkout."
+		]
+	)
+
+	checkout_marker.activate()
+
+
+func _on_checkout_marker_entered(player: Node3D) -> void:
+	if not checkout_intro_active:
+		return
+
+	if checkout_marker_reached:
+		return
+
+	if player != local_player:
+		return
+
+	checkout_marker_reached = true
+	checkout_marker.deactivate()
+
+	tutorial_hud.complete_objective(0)
+	
+	
+func _update_checkout_intro() -> void:
+	if not is_instance_valid(local_player):
+		return
+
+	if not local_player.checkout_mode_active:
+		return
+
+	if local_player.active_checkout != tutorial_checkout:
+		return
+
+	checkout_intro_active = false
+
+	if not checkout_marker_reached:
+		checkout_marker_reached = true
+		checkout_marker.deactivate()
+		tutorial_hud.complete_objective(0)
+
+	tutorial_hud.complete_objective(1)
+
+	await get_tree().create_timer(task_complete_delay).timeout
+
+	await tutorial_hud.hide_task()
+
+	await get_tree().create_timer(next_task_delay).timeout
+
+	_set_stage(TutorialStage.FIRST_CUSTOMER)
+	
+	
+func _start_first_customer_task() -> void:
+	print("TUTORIAL: Ready for first human customer.")
