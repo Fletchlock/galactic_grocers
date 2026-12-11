@@ -103,11 +103,14 @@ func update_display(new_product_code: String) -> void:
 	visible = not product_code.is_empty()
 
 
-func _unhandled_input(event: InputEvent) -> void:
+func _input(event: InputEvent) -> void:
+	if not is_visible_in_tree():
+		return
+
 	if showing_error or product_code.is_empty():
 		return
 
-	var direction := ""
+	var direction: String = ""
 
 	if event.is_action_pressed("barcode_up") and not event.is_echo():
 		direction = "U"
