@@ -499,3 +499,16 @@ func _start_first_customer_task() -> void:
 	if shopper == null:
 		push_error("Tutorial: Failed to spawn customer.")
 		return
+
+	shopper.finished_shopping.connect(
+		_on_first_customer_finished
+	)
+	
+
+func _on_first_customer_finished() -> void:
+	if current_stage != TutorialStage.FIRST_CUSTOMER:
+		return
+
+	tutorial_checkout.checkout_exit_locked = false
+
+	print("TUTORIAL: Checkout exit unlocked.")

@@ -29,6 +29,9 @@ const CHECKOUT_OUTLINE_MATERIAL: Material = preload(
 @onready var checkout_finished_player: AudioStreamPlayer3D = $CheckoutFinishedPlayer
 @onready var scanner_flash: ScannerFlash = $ScannerFlash
 
+@export_group("Tutorial")
+@export var checkout_exit_locked: bool = false
+
 @export_group("Barcode Scanning")
 @export_range(0.0, 90.0, 1.0) var barcode_angle_tolerance: float = 25.0
 @export_range(0.01, 1.0, 0.01) var barcode_scan_distance: float = 0.10

@@ -147,6 +147,10 @@ func exit_checkout_mode() -> void:
 	if not checkout_mode_active:
 		return
 
+	if is_instance_valid(active_checkout):
+		if active_checkout.checkout_exit_locked:
+			return
+
 	# Do not allow checkout mode to be exited while holding a product.
 	if player.held_item != null or player.network_holding_item:
 		return

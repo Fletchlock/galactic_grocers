@@ -12,6 +12,7 @@
 [ext_resource type="PackedScene" uid="uid://dp4op0cd6a822" path="res://assets/models/shelves/Freezer_Open_2row_col.glb" id="5_cjvmt"]
 [ext_resource type="PackedScene" uid="uid://c5xn2nhb0n7o2" path="res://scenes/UI/tutorial_popup.tscn" id="5_iqo4q"]
 [ext_resource type="PackedScene" uid="uid://cduc7hg32e5j7" path="res://assets/models/objects/area51/file_cabinet.glb" id="6_4ardf"]
+[ext_resource type="PackedScene" uid="uid://c44hb0trq21c" path="res://scenes/UI/day_time_hud.tscn" id="6_077qj"]
 [ext_resource type="PackedScene" uid="uid://dd6tc6u6mdtl3" path="res://assets/models/shelves/Shelf_3row_col.glb" id="6_crb0n"]
 [ext_resource type="AudioStream" uid="uid://dcmtthm8lwkti" path="res://assets/sounds/538978__tbirch55__door-open.wav" id="6_j4y4f"]
 [ext_resource type="PackedScene" uid="uid://ck1pxla0tuuds" path="res://assets/models/shelves/Endcap_5row_col.glb" id="7_bs0km"]
@@ -242,6 +243,9 @@ tutorial_shopper_spawner = NodePath("../ShopperSpawner")
 
 [node name="TutorialPopup" parent="." unique_id=253575769 instance=ExtResource("5_iqo4q")]
 
+[node name="DayTimeHud" parent="." unique_id=1121544524 instance=ExtResource("6_077qj")]
+tutorial_mode = true
+
 [node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=1992110501]
 environment = SubResource("Environment_6aigx")
 
@@ -469,6 +473,7 @@ mesh = SubResource("TextMesh_wy2h0")
 
 [node name="Checkout" parent="." unique_id=2036172686 instance=ExtResource("7_wy2h0")]
 transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, 2.1285284, -2.3841858e-07, 3.2297394)
+checkout_exit_locked = true
 
 [node name="WaitingPoints" parent="Checkout" index="2" unique_id=1052031460]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 1.25, 0, 1.6)
