@@ -453,4 +453,39 @@ func _update_checkout_intro() -> void:
 	
 	
 func _start_first_customer_task() -> void:
-	print("TUTORIAL: Ready for first human customer.")
+	if not is_instance_valid(local_player):
+		return
+
+	local_player.set_tutorial_input_locked(true)
+
+	var message: String = (
+		"Excellent, subject. You are now ready to "
+		+ "serve your first human customer.\n\n"
+		+ "We will send a human into the training store "
+		+ "to select several products. Once they have "
+		+ "finished shopping, they will approach your "
+		+ "checkout station.\n\n"
+		+ "Remain at your station and await their arrival. "
+		+ "Further instructions will be provided when required."
+	)
+
+	tutorial_popup.show_popup(
+		"Your First Human Customer",
+		message
+	)
+
+	await tutorial_popup.accepted
+
+	if not is_instance_valid(local_player):
+		return
+
+	local_player.set_tutorial_input_locked(false)
+
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+	tutorial_hud.show_task(
+		"Serve your first customer",
+		["Wait for the customer to arrive."]
+	)
+
+	print("TUTORIAL: Ready to spawn first human customer.")

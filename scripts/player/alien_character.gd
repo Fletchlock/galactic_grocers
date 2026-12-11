@@ -905,6 +905,12 @@ func _update_equipment_ik(delta: float) -> void:
 # ============================================================
 
 func _update_checkout_frame(delta: float) -> void:
+	if tutorial_input_locked:
+		if is_instance_valid(player_checkout.checkout_pointer):
+			player_checkout.checkout_pointer.hide()
+
+		return	
+	
 	player_checkout.update_checkout_controller_cursor(
 		delta,
 		is_multiplayer_authority(),
