@@ -82,8 +82,8 @@ const TRIM_COLOURS: Array[Color] = [
 @export_group("Audio")
 @export var engine_fade_duration: float = 1.0
 @export var engine_crossfade_duration: float = 0.8
-@export var engine_idle_pitch: float = 0.95
-@export var engine_driving_pitch: float = 1.45
+@export var engine_idle_pitch: float = 1.2
+@export var engine_driving_pitch: float = 1.65
 @export var engine_pitch_ramp_duration: float = 1.0
 
 @export_group("Lighting")
