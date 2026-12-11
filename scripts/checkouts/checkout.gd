@@ -2,6 +2,8 @@
 extends Node3D
 class_name Checkout
 
+signal customer_ready_at_checkout(customer: ShopperAI)
+
 const CHECKOUT_OUTLINE_MATERIAL: Material = preload(
 	"res://assets/materials/outline_standard_material_3d.tres"
 )
@@ -1207,6 +1209,8 @@ func customer_arrived_at_checkout(customer: ShopperAI) -> void:
 	else:
 		_stop_checkout_wait()
 
+	customer_ready_at_checkout.emit(customer)
+	
 
 func customer_arrived_at_bag_point(customer: ShopperAI) -> void:
 	if not multiplayer.is_server():

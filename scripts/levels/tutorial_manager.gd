@@ -55,6 +55,10 @@ var completed_stock_displays: Array[Node3D] = []
 
 var checkout_intro_active: bool = false
 var checkout_marker_reached: bool = false
+var first_customer: ShopperAI = null
+var first_customer_arrived: bool = false
+var barcode_instruction_shown: bool = false
+var produce_instruction_shown: bool = false
 
 
 func _ready() -> void:
@@ -63,7 +67,9 @@ func _ready() -> void:
 	stock_room_marker.deactivate()
 	checkout_marker.player_entered.connect(_on_checkout_marker_entered)
 	checkout_marker.deactivate()
-
+	tutorial_checkout.customer_ready_at_checkout.connect(
+		_on_first_customer_arrived
+	)
 
 func _process(_delta: float) -> void:
 	if stocking_task_active:
@@ -500,8 +506,88 @@ func _start_first_customer_task() -> void:
 		push_error("Tutorial: Failed to spawn customer.")
 		return
 
+	first_customer = shopper
+	first_customer_arrived = false
+	barcode_instruction_shown = false
+	produce_instruction_shown = false
+
 	shopper.finished_shopping.connect(
 		_on_first_customer_finished
+	)
+
+
+func _on_first_customer_arrived(customer: ShopperAI) -> void:
+	if current_stage != TutorialStage.FIRST_CUSTOMER:
+		return
+
+	if customer != first_customer:
+		return
+
+	if first_customer_arrived:
+		return
+
+	if not is_instance_valid(local_player):
+		return
+
+	first_customer_arrived = true
+
+	local_player.set_tutorial_input_locked(true)
+
+	tutorial_hud.complete_objective(0)
+
+	await get_tree().create_timer(task_complete_delay).timeout
+
+	await tutorial_hud.hide_task()
+
+	await get_tree().create_timer(next_task_delay).timeout
+
+	_show_barcode_instructions()
+
+
+func _show_barcode_instructions() -> void:
+	if barcode_instruction_shown:
+		return
+
+	if not is_instance_valid(local_player):
+		return
+
+	barcode_instruction_shown = true
+
+	var message: String = (
+		"Your first human customer has arrived.\n\n"
+		+ "Most packaged human merchandise contains "
+		+ "a barcode that identifies the product.\n\n"
+		+ "Pick up a packaged product and locate its barcode. "
+		+ "Hold the Rotate button and move the mouse or left stick "
+		+ "to rotate the product.\n\n"
+		+ "Hold Alternate + Rotate button to rotate the product "
+		+ "on another axis.\n\n"
+		+ "Position the barcode face down over the scanner "
+		+ "and it will scan the product.\n\n"
+		+ "Once successfully scanned, place the product "
+		+ "above the shopping bag and Interact."
+	)
+
+	tutorial_popup.show_popup(
+		"Barcode Scanning",
+		message
+	)
+
+	await tutorial_popup.accepted
+
+	if not is_instance_valid(local_player):
+		return
+
+	local_player.set_tutorial_input_locked(false)
+
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+	tutorial_hud.show_task(
+		"Process the customer's groceries",
+		[
+			"Scan and bag 3 barcode products.",
+			"Scan and bag 3 produce products."
+		]
 	)
 	
 
