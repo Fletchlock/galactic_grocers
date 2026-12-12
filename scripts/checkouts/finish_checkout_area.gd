@@ -4,9 +4,12 @@ class_name FinishCheckoutArea
 
 
 @export var order_grid: OrderGrid
-
+@export var allow_finish_checkout: bool = true
 
 func get_interaction_prompt(player: CharacterBody3D) -> String:
+	if not allow_finish_checkout:
+		return ""
+
 	if player == null:
 		return ""
 
@@ -65,6 +68,9 @@ func request_finish_checkout(player_path: NodePath) -> void:
 
 
 func _finish_checkout(peer_id: int) -> void:
+	if not allow_finish_checkout:
+		return
+
 	if not multiplayer.is_server():
 		return
 

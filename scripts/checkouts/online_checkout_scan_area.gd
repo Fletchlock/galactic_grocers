@@ -5,6 +5,7 @@ class_name OnlineCheckoutScanArea
 
 @export_group("Interaction Area")
 @export var interaction_top_padding: float = 0.0
+@export var allow_scanning: bool = true
 
 
 @onready var order_grid: OrderGrid = $"../OrderGrid"
@@ -27,6 +28,9 @@ func _get_checkout_order(peer_id: int) -> OrderData:
 # ============================================================
 
 func get_interaction_prompt(player: CharacterBody3D) -> String:
+	if not allow_scanning:
+		return ""
+
 	if player == null:
 		return ""
 
@@ -73,6 +77,9 @@ func get_interaction_prompt_position(
 # ============================================================
 
 func interact(player: CharacterBody3D) -> void:
+	if not allow_scanning:
+		return
+
 	if player == null:
 		return
 
@@ -167,6 +174,9 @@ func _submit_product_to_checkout(
 	player: CharacterBody3D,
 	product: ProductData
 ) -> bool:
+	if not allow_scanning:
+		return false
+
 	if not multiplayer.is_server():
 		return false
 

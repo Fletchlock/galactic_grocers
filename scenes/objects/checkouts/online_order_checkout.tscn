@@ -13,7 +13,7 @@
 [ext_resource type="Script" uid="uid://be1iwunwpnl25" path="res://scripts/checkouts/scanner_flash.gd" id="10_k4lt4"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_2bvqw"]
-size = Vector3(0.6973034, 0.487508, 0.88288224)
+size = Vector3(0.627202, 0.487508, 0.8507167)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_6aigx"]
 size = Vector3(1.2986145, 0.91012573, 1.0891113)
@@ -52,7 +52,7 @@ metadata/_custom_type_script = "uid://cjpcpdqhqpcgo"
 collision_layer = 257
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="OrderGrid/InteractionArea" unique_id=1039239870]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.379167, 0.24115086, 0.4252875)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.3336277, 0.24115086, 0.46161652)
 shape = SubResource("BoxShape3D_2bvqw")
 debug_color = Color(0.9847451, 0.4989375, 0.4725191, 1)
 

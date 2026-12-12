@@ -265,7 +265,7 @@ deactivate_on_player_enter = false
 [node name="OrderAcceptMarker" parent="." unique_id=1366926845 instance=ExtResource("39_pnpds")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.9102998, -1.1920929e-07, -2.4771419)
 
-[node name="TutorialManager" type="Node" parent="." unique_id=1137764132 node_paths=PackedStringArray("tutorial_marker", "tutorial_hud", "tutorial_popup", "stock_room_door", "stock_shelf", "stock_room_marker", "required_product_displays", "tutorial_checkout", "checkout_marker", "customer_product_displays", "tutorial_shopper_spawner", "tutorial_cart", "cart_pickup_marker", "cart_parking_marker", "cart_parking_area", "tutorial_order_accept_area", "order_accept_marker")]
+[node name="TutorialManager" type="Node" parent="." unique_id=1137764132 node_paths=PackedStringArray("tutorial_marker", "tutorial_hud", "tutorial_popup", "stock_room_door", "stock_shelf", "stock_room_marker", "required_product_displays", "tutorial_checkout", "checkout_marker", "customer_product_displays", "tutorial_shopper_spawner", "tutorial_cart", "cart_pickup_marker", "cart_parking_marker", "cart_parking_area", "tutorial_order_accept_area", "order_accept_marker", "tutorial_order_scan_area", "tutorial_order_finish_area")]
 script = ExtResource("40_l1nuf")
 tutorial_marker = NodePath("../TutorialMarker")
 tutorial_hud = NodePath("../TutorialHud")
@@ -285,6 +285,8 @@ cart_parking_area = NodePath("../OnlineOrderCheckout/CartParkingArea")
 tutorial_order_accept_area = NodePath("../OnlineOrderCheckout/AcceptOrderArea")
 order_accept_marker = NodePath("../OrderAcceptMarker")
 tutorial_order_items = Array[ExtResource("4_xcyna")]([SubResource("Resource_xcyna"), SubResource("Resource_aihn3"), SubResource("Resource_tbp1f"), SubResource("Resource_byipa"), SubResource("Resource_d02fn")])
+tutorial_order_scan_area = NodePath("../OnlineOrderCheckout/ScanArea")
+tutorial_order_finish_area = NodePath("../OnlineOrderCheckout/FinishCheckoutArea")
 
 [node name="TutorialHud" parent="." unique_id=1137761910 instance=ExtResource("41_iqo4q")]
 

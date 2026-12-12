@@ -51,6 +51,8 @@ enum TutorialStage {
 @export var tutorial_order_accept_area: AcceptOrderArea
 @export var order_accept_marker: TutorialMarker
 @export var tutorial_order_items: Array[OrderItem] = []
+@export var tutorial_order_scan_area: OnlineCheckoutScanArea
+@export var tutorial_order_finish_area: FinishCheckoutArea
 
 @export_group("Timing")
 @export var task_complete_delay: float = 1.0
@@ -95,6 +97,12 @@ var tutorial_cart_grid: CartGrid = null
 var required_order_quantities: Dictionary = {}
 var highlighted_order_displays: Array[Node3D] = []
 
+var order_checkout_active: bool = false
+var order_scanning_complete: bool = false
+
+var order_total_items: int = 0
+var order_scanned_items: int = 0
+
 
 func _ready() -> void:
 	tutorial_marker.player_entered.connect(_on_marker_entered)
@@ -112,6 +120,8 @@ func _ready() -> void:
 	
 	tutorial_order_accept_area.allow_orders = false
 	order_accept_marker.deactivate()
+	tutorial_order_scan_area.allow_scanning = false
+	tutorial_order_finish_area.allow_finish_checkout = false
 
 func _process(_delta: float) -> void:
 	if stocking_task_active:
@@ -137,6 +147,9 @@ func _process(_delta: float) -> void:
 
 	if order_picking_active:
 		_update_order_picking_progress()
+
+	if order_checkout_active:
+		_update_order_checkout_progress()
 
 
 # --------------------------------------------------
@@ -176,6 +189,9 @@ func _set_stage(stage: TutorialStage) -> void:
 
 		TutorialStage.FIRST_ONLINE_ORDER:
 			_start_first_online_order_task()
+
+		TutorialStage.REORDER_STOCK:
+			_start_reorder_stock_task()
 
 
 # --------------------------------------------------
@@ -1444,6 +1460,171 @@ func _complete_order_picking() -> void:
 
 
 func _start_online_order_checkout_task() -> void:
-	print("TUTORIAL: Ready for online order scanning.")
+	if not is_instance_valid(local_player):
+		return
+
+	var message: String = (
+		"Your collected products have been transferred "
+		+ "to the online order checkout.\n\n"
+		+ "Pick up each product and interact with the "
+		+ "scanner to process it.\n\n"
+		+ "Fresh produce will require its product code, "
+		+ "just as it did during your previous checkout "
+		+ "exercise.\n\n"
+		+ "Once all products have been scanned, interact "
+		+ "with Finish Checkout to complete the order."
+		+ "*** WIP ***"
+	)
+
+	tutorial_popup.show_popup(
+		"Processing Online Orders",
+		message
+	)
+
+	await tutorial_popup.accepted
+
+	if not is_instance_valid(local_player):
+		return
+
+	order_total_items = 0
+	order_scanned_items = 0
+	order_scanning_complete = false
+
+	for item: OrderItem in tutorial_order.items:
+		order_total_items += item.quantity
+
+	tutorial_hud.show_task(
+		"Process the online order",
+		[
+			"Scan all products (0/%d)" % order_total_items,
+			"Finish the online order checkout."
+		]
+	)
+
+	tutorial_order_scan_area.allow_scanning = true
+
+	order_checkout_active = true
 
 	local_player.set_tutorial_input_locked(false)
+
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+
+func _update_order_checkout_progress() -> void:
+	if not is_instance_valid(local_player):
+		return
+
+	if tutorial_order == null:
+		return
+
+	# Check whether the order has been completed.
+	if tutorial_order.state == OrderData.OrderState.COMPLETED:
+		_complete_online_order_exercise()
+		return
+
+	# Count successfully scanned products.
+	var scanned_count: int = 0
+
+	for quantity: int in tutorial_order.scanned_items.values():
+		scanned_count += quantity
+
+	if scanned_count != order_scanned_items:
+		order_scanned_items = scanned_count
+
+		tutorial_hud.update_objective(
+			0,
+			"Scan all products (%d/%d)" % [
+				order_scanned_items,
+				order_total_items
+			]
+		)
+
+	var order_grid: OrderGrid = cart_parking_area.order_grid
+
+	var all_scanned: bool = (
+		order_scanned_items >= order_total_items
+		and not order_grid.has_items()
+		and local_player.held_item == null
+	)
+
+	# Enable Finish Checkout once scanning is complete.
+	if all_scanned and not order_scanning_complete:
+		order_scanning_complete = true
+
+		tutorial_hud.complete_objective(0)
+
+		tutorial_order_finish_area.allow_finish_checkout = true
+
+		print("TUTORIAL: All online order products scanned.")
+
+	elif not all_scanned and order_scanning_complete:
+		order_scanning_complete = false
+
+		tutorial_hud.reset_objective(0)
+
+		tutorial_order_finish_area.allow_finish_checkout = false
+
+
+func _complete_online_order_exercise() -> void:
+	order_checkout_active = false
+
+	tutorial_order_scan_area.allow_scanning = false
+	tutorial_order_finish_area.allow_finish_checkout = false
+
+	tutorial_hud.complete_objective(1)
+
+	local_player.set_tutorial_input_locked(true)
+
+	print(
+		"TUTORIAL: Online order completed. Incorrect items: ",
+		tutorial_order.incorrect_item_count
+	)
+
+	await get_tree().create_timer(task_complete_delay).timeout
+
+	await tutorial_hud.hide_task()
+
+	await get_tree().create_timer(next_task_delay).timeout
+
+	var message: String = (
+		"Congratulations, subject.\n\n"
+		+ "You have successfully processed your first "
+		+ "human online order.\n\n"
+		+ "You have now demonstrated the ability to "
+		+ "collect, process and complete customer orders.\n\n"
+		+ "Your next assignment will teach you how to "
+		+ "maintain the store's inventory."
+	)
+
+	if tutorial_order.incorrect_item_count > 0:
+		message = (
+			"You have completed your first human online order.\n\n"
+			+ "However, discrepancies were found in the "
+			+ "products supplied.\n\n"
+			+ "Always ensure that the products and quantities "
+			+ "match the customer's order.\n\n"
+			+ "Your next assignment will teach you how to "
+			+ "maintain the store's inventory."
+		)
+
+	tutorial_popup.show_popup(
+		"Training Exercise 04 — Complete",
+		message
+	)
+
+	await tutorial_popup.accepted
+
+	if not is_instance_valid(local_player):
+		return
+
+	local_player.set_tutorial_input_locked(false)
+
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+	_set_stage(TutorialStage.REORDER_STOCK)
+
+
+### REORDER STOCK
+
+func _start_reorder_stock_task() -> void:
+	print("TUTORIAL: Ready for stock ordering training.")
