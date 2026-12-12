@@ -1169,8 +1169,11 @@ func _start_order_picking_task() -> void:
 		+ "customer and the quantity required of each.\n\n"
 		+ "Retrieve your cart and collect the requested "
 		+ "products from the store shelves.\n\n"
-		+ "For this exercise, the required shelves will "
-		+ "be highlighted to assist you."
+		+ "Online orders normally have a time limit. "
+		+ "The timer has been disabled for this exercise "
+		+ "to allow you to practise at your own pace.\n\n"
+		+ "For this exercise, the required shelf tags will "
+		+ "also be highlighted to assist you."
 	)
 
 	tutorial_popup.show_popup(
@@ -1196,12 +1199,6 @@ func _start_order_picking_task() -> void:
 			"Return the cart to the online order checkout."
 		]
 	)
-
-	cart_pickup_marker.global_position = (
-		tutorial_cart.get_node("HandlePoint").global_position
-	)
-
-	cart_pickup_marker.activate()
 
 	order_picking_active = true
 
@@ -1311,8 +1308,6 @@ func _update_order_picking_progress() -> void:
 			order_cart_retrieved = true
 
 			tutorial_hud.complete_objective(0)
-
-			cart_pickup_marker.deactivate()
 
 	# Count the current contents of the cart.
 	var quantities: Dictionary = (

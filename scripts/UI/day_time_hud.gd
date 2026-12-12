@@ -114,6 +114,22 @@ func enable_tutorial_order_hud() -> void:
 	if not tutorial_mode:
 		return
 
+	var notifications: Control = $OrderNotifications
+
+	notifications.set_anchors_and_offsets_preset(
+		Control.PRESET_BOTTOM_RIGHT
+	)
+
+	notifications.offset_left = -340.0
+	notifications.offset_right = 0.0
+	notifications.offset_top = -150.0
+	notifications.offset_bottom = 0.0
+
+	notifications.offset_transform_position = Vector2(
+		-20.0,
+		-20.0
+	)
+
 	$OrderNotifications.show()
 	$OrderList.show()
 
