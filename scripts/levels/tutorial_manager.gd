@@ -86,6 +86,15 @@ var cart_inside_parking: bool = false
 var tutorial_order: OrderData = null
 var order_accept_task_active: bool = false
 
+var order_picking_active: bool = false
+var order_cart_retrieved: bool = false
+var order_products_collected: bool = false
+
+var tutorial_cart_grid: CartGrid = null
+
+var required_order_quantities: Dictionary = {}
+var highlighted_order_displays: Array[Node3D] = []
+
 
 func _ready() -> void:
 	tutorial_marker.player_entered.connect(_on_marker_entered)
@@ -125,6 +134,9 @@ func _process(_delta: float) -> void:
 
 	if order_accept_task_active:
 		_update_order_accept_progress()
+
+	if order_picking_active:
+		_update_order_picking_progress()
 
 
 # --------------------------------------------------
@@ -1068,7 +1080,14 @@ func _start_first_online_order_task() -> void:
 
 	if not is_instance_valid(local_player):
 		return
+	
+	var hud: Node = get_tree().get_first_node_in_group(
+		"day_time_hud"
+	)
 
+	if is_instance_valid(hud):
+		hud.enable_tutorial_order_hud()	
+	
 	tutorial_order = OrderManager.create_tutorial_order(
 		tutorial_order_items
 	)
@@ -1126,7 +1145,216 @@ func _update_order_accept_progress() -> void:
 
 	await get_tree().create_timer(next_task_delay).timeout
 
+	print("TUTORIAL: Online order accepted.")
+
+	_start_order_picking_task()
+
+
+func _start_order_picking_task() -> void:
+	if not is_instance_valid(local_player):
+		return
+
+	tutorial_cart_grid = tutorial_cart.get_node_or_null(
+		"CartGrid"
+	) as CartGrid
+
+	if tutorial_cart_grid == null:
+		push_error("Tutorial: CartGrid not found.")
+		local_player.set_tutorial_input_locked(false)
+		return
+
+	var message: String = (
+		"Your accepted order is displayed on your screen.\n\n"
+		+ "The order lists the products requested by the "
+		+ "customer and the quantity required of each.\n\n"
+		+ "Retrieve your cart and collect the requested "
+		+ "products from the store shelves.\n\n"
+		+ "For this exercise, the required shelves will "
+		+ "be highlighted to assist you."
+	)
+
+	tutorial_popup.show_popup(
+		"Picking Online Orders",
+		message
+	)
+
+	await tutorial_popup.accepted
+
+	if not is_instance_valid(local_player):
+		return
+
+	order_cart_retrieved = false
+	order_products_collected = false
+
+	_prepare_order_picking()
+
+	tutorial_hud.show_task(
+		"Collect the customer's order",
+		[
+			"Retrieve the cart.",
+			"Collect all required products.",
+			"Return the cart to the online order checkout."
+		]
+	)
+
+	cart_pickup_marker.global_position = (
+		tutorial_cart.get_node("HandlePoint").global_position
+	)
+
+	cart_pickup_marker.activate()
+
+	order_picking_active = true
+
 	local_player.set_tutorial_input_locked(false)
 
-	print("TUTORIAL: Online order accepted.")
-	print("TUTORIAL: Ready for order picking instructions.")
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	
+
+func _prepare_order_picking() -> void:
+	required_order_quantities.clear()
+	highlighted_order_displays.clear()
+
+	# Build the required product quantities.
+	for item: OrderItem in tutorial_order.items:
+		if item.product == null:
+			continue
+
+		var product_path: String = item.product.resource_path
+
+		required_order_quantities[product_path] = (
+			int(required_order_quantities.get(product_path, 0))
+			+ item.quantity
+		)
+
+	# Locate the corresponding product displays.
+	var displays: Array[Node] = (
+		get_tree().get_nodes_in_group("product_displays")
+	)
+
+	for node: Node in displays:
+		var display: Node3D = node as Node3D
+
+		if display == null:
+			continue
+
+		if not get_parent().is_ancestor_of(display):
+			continue
+
+		if display.product_data == null:
+			continue
+
+		var product_path: String = (
+			display.product_data.resource_path
+		)
+
+		if not required_order_quantities.has(product_path):
+			continue
+
+		highlighted_order_displays.append(display)
+
+		display.set_tutorial_highlight(true)
+
+
+func _get_tutorial_cart_quantities() -> Dictionary:
+	var quantities: Dictionary = {}
+
+	for product: ProductData in tutorial_cart_grid.cart_items:
+		if product == null:
+			continue
+
+		var product_path: String = product.resource_path
+
+		quantities[product_path] = (
+			int(quantities.get(product_path, 0)) + 1
+		)
+
+	return quantities
+
+
+func _is_tutorial_cart_complete(
+	quantities: Dictionary
+) -> bool:
+	# Check for missing or excess required products.
+	for product_path: String in required_order_quantities:
+		var required: int = int(
+			required_order_quantities[product_path]
+		)
+
+		var collected: int = int(
+			quantities.get(product_path, 0)
+		)
+
+		if collected != required:
+			return false
+
+	# Check for products that were not ordered.
+	for product_path: String in quantities:
+		if not required_order_quantities.has(product_path):
+			return false
+
+	return true
+
+
+func _update_order_picking_progress() -> void:
+	if not is_instance_valid(local_player):
+		return
+
+	if not is_instance_valid(tutorial_cart_grid):
+		return
+
+	# Objective 1: Retrieve the cart.
+	if not order_cart_retrieved:
+		if (
+			local_player.attached_cart == tutorial_cart
+			and tutorial_cart.is_being_pushed
+		):
+			order_cart_retrieved = true
+
+			tutorial_hud.complete_objective(0)
+
+			cart_pickup_marker.deactivate()
+
+	# Count the current contents of the cart.
+	var quantities: Dictionary = (
+		_get_tutorial_cart_quantities()
+	)
+
+	# Update the required shelf highlights.
+	for display: Node3D in highlighted_order_displays:
+		if not is_instance_valid(display):
+			continue
+
+		var product_path: String = (
+			display.product_data.resource_path
+		)
+
+		var required: int = int(
+			required_order_quantities[product_path]
+		)
+
+		var collected: int = int(
+			quantities.get(product_path, 0)
+		)
+
+		display.set_tutorial_highlight(
+			collected < required
+		)
+
+	var complete: bool = (
+		_is_tutorial_cart_complete(quantities)
+	)
+
+	# Objective 2: Collect the requested products.
+	if complete and not order_products_collected:
+		order_products_collected = true
+
+		tutorial_hud.complete_objective(1)
+
+		cart_parking_marker.activate()
+
+		print("TUTORIAL: All requested products collected.")
+
+	elif not complete and order_products_collected:
+		order_products_collected = false
+
+		cart_parking_marker.deactivate()
