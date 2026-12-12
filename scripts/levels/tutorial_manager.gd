@@ -48,7 +48,7 @@ enum TutorialStage {
 @export var cart_parking_area: CartParkingArea
 
 @export_group("Online Order Exercise")
-@export var tutorial_order_scan_area: OnlineCheckoutScanArea
+@export var tutorial_order_accept_area: AcceptOrderArea
 @export var order_accept_marker: TutorialMarker
 @export var tutorial_order_items: Array[OrderItem] = []
 
@@ -110,7 +110,7 @@ func _ready() -> void:
 	cart_pickup_marker.deactivate()
 	cart_parking_marker.deactivate()
 	
-	tutorial_order_scan_area.allow_orders = false
+	tutorial_order_accept_area.allow_orders = false
 	order_accept_marker.deactivate()
 
 func _process(_delta: float) -> void:
@@ -1068,7 +1068,7 @@ func _start_first_online_order_task() -> void:
 		+ "store shelves and processed at the designated "
 		+ "online order checkout.\n\n"
 		+ "When a new order becomes available, interact "
-		+ "with the online order scanner to accept it."
+		+ "with the online order mouse to accept it."
 	)
 
 	tutorial_popup.show_popup(
@@ -1097,7 +1097,7 @@ func _start_first_online_order_task() -> void:
 		local_player.set_tutorial_input_locked(false)
 		return
 
-	tutorial_order_scan_area.allow_orders = true
+	tutorial_order_accept_area.allow_orders = true
 
 	tutorial_hud.show_task(
 		"Accept an online order",
@@ -1135,7 +1135,7 @@ func _update_order_accept_progress() -> void:
 
 	tutorial_hud.complete_objective(0)
 
-	tutorial_order_scan_area.allow_orders = false
+	tutorial_order_accept_area.allow_orders = false
 
 	local_player.set_tutorial_input_locked(true)
 

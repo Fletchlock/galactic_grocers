@@ -61,7 +61,7 @@ var bag_outline: MeshInstance3D = null
 
 # Desk Bell
 @onready var desk_bell: AudioStreamPlayer3D = $DeskBellPlayer
-const BELL_WAIT_MINUTES: int = 10
+const BELL_WAIT_MINUTES: int = 20
 var last_scan_game_minute: int = 0
 var checkout_active: bool = false
 
