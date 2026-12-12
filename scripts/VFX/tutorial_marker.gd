@@ -4,6 +4,7 @@ class_name TutorialMarker
 
 signal player_entered(player: Node3D)
 
+@export var deactivate_on_player_enter: bool = true
 
 @onready var detection_area: Area3D = $DetectionArea
 @onready var animation_player: AnimationPlayer = $AnimationPlayer
@@ -63,6 +64,9 @@ func _on_body_entered(body: Node3D) -> void:
 		return
 
 	if not body.is_multiplayer_authority():
+		return
+
+	if not deactivate_on_player_enter:
 		return
 
 	deactivate()

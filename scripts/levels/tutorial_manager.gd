@@ -41,6 +41,17 @@ enum TutorialStage {
 @export var customer_product_displays: Array[Node3D] = []
 @export var tutorial_shopper_spawner: TutorialShopperSpawner
 
+@export_group("Cart Exercise")
+@export var tutorial_cart: RigidBody3D
+@export var cart_pickup_marker: TutorialMarker
+@export var cart_parking_marker: TutorialMarker
+@export var cart_parking_area: CartParkingArea
+
+@export_group("Online Order Exercise")
+@export var tutorial_order_scan_area: OnlineCheckoutScanArea
+@export var order_accept_marker: TutorialMarker
+@export var tutorial_order_items: Array[OrderItem] = []
+
 @export_group("Timing")
 @export var task_complete_delay: float = 1.0
 @export var next_task_delay: float = 0.5
@@ -68,6 +79,13 @@ var produce_products_bagged: int = 0
 var waiting_for_customer_exit: bool = false
 var checkout_exit_task_active: bool = false
 
+var cart_intro_active: bool = false
+var cart_retrieved: bool = false
+var cart_inside_parking: bool = false
+
+var tutorial_order: OrderData = null
+var order_accept_task_active: bool = false
+
 
 func _ready() -> void:
 	tutorial_marker.player_entered.connect(_on_marker_entered)
@@ -78,6 +96,13 @@ func _ready() -> void:
 	tutorial_checkout.customer_ready_at_checkout.connect(
 		_on_first_customer_arrived
 	)
+	_set_tutorial_cart_enabled(false)
+
+	cart_pickup_marker.deactivate()
+	cart_parking_marker.deactivate()
+	
+	tutorial_order_scan_area.allow_orders = false
+	order_accept_marker.deactivate()
 
 func _process(_delta: float) -> void:
 	if stocking_task_active:
@@ -94,6 +119,9 @@ func _process(_delta: float) -> void:
 
 	if checkout_exit_task_active:
 		_update_checkout_exit_task()
+
+	if cart_intro_active:
+		_update_cart_intro_progress()
 
 
 # --------------------------------------------------
@@ -130,6 +158,10 @@ func _set_stage(stage: TutorialStage) -> void:
 
 		TutorialStage.CART_INTRO:
 			_start_cart_intro_task()
+
+		TutorialStage.FIRST_ONLINE_ORDER:
+			_start_first_online_order_task()
+
 
 # --------------------------------------------------
 # REACH TRAINING AREA
@@ -879,5 +911,219 @@ func _clear_checkout_guidance() -> void:
 
 ### CART INTRO
 
+
 func _start_cart_intro_task() -> void:
-	print("TUTORIAL: Ready for cart training.")
+	if not is_instance_valid(local_player):
+		return
+
+	cart_retrieved = false
+	cart_inside_parking = false
+
+	local_player.set_tutorial_input_locked(true)
+
+	var message: String = (
+		"The cart is your mobile item holder. "
+		+ "It will come in handy when picking large online orders.\n\n"
+		+ "While you were learning the checkout, we brought you "
+		+ "a small cart to help with the next assignment.\n\n"
+		+ "Retrieve the cart from the stockroom and bring it "
+		+ "to the designated cart parking area in the store."
+	)
+
+	tutorial_popup.show_popup(
+		"Training Exercise 03 — Cart Operations",
+		message
+	)
+
+	await tutorial_popup.accepted
+
+	if not is_instance_valid(local_player):
+		return
+
+	_set_tutorial_cart_enabled(true)
+
+	tutorial_hud.show_task(
+		"Retrieve and park the cart",
+		[
+			"Retrieve the cart from the stockroom.",
+			"Push the cart to the parking area.",
+			"Release the cart inside the parking area."
+		]
+	)
+
+	cart_pickup_marker.activate()
+
+	cart_intro_active = true
+
+	local_player.set_tutorial_input_locked(false)
+
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+
+func _set_tutorial_cart_enabled(enabled: bool) -> void:
+	if not is_instance_valid(tutorial_cart):
+		return
+
+	tutorial_cart.visible = enabled
+
+	tutorial_cart.process_mode = (
+		Node.PROCESS_MODE_INHERIT
+		if enabled
+		else Node.PROCESS_MODE_DISABLED
+	)
+
+
+func _update_cart_intro_progress() -> void:
+	if not is_instance_valid(local_player):
+		return
+
+	if not is_instance_valid(tutorial_cart):
+		return
+
+	var pushing_cart: bool = (
+		local_player.attached_cart == tutorial_cart
+		and tutorial_cart.is_being_pushed
+	)
+
+	# Objective 1: Retrieve the cart.
+	if not cart_retrieved:
+		if not pushing_cart:
+			return
+
+		cart_retrieved = true
+
+		tutorial_hud.complete_objective(0)
+
+		cart_pickup_marker.deactivate()
+		cart_parking_marker.activate()
+
+	# Objective 2: Bring the cart into the parking area.
+	var inside_parking: bool = (
+		cart_parking_area.contains_cart(tutorial_cart)
+	)
+
+	if not cart_inside_parking and inside_parking:
+		cart_inside_parking = true
+
+		tutorial_hud.complete_objective(1)
+
+	# Objective 3: Release the cart inside the parking area.
+	if (
+		inside_parking
+		and not tutorial_cart.is_being_pushed
+		and local_player.attached_cart == null
+		and tutorial_cart.last_release_peer_id
+			== multiplayer.get_unique_id()
+	):
+		_complete_cart_intro()
+
+
+func _complete_cart_intro() -> void:
+	cart_intro_active = false
+
+	cart_pickup_marker.deactivate()
+	cart_parking_marker.deactivate()
+
+	tutorial_hud.complete_objective(2)
+
+	local_player.set_tutorial_input_locked(true)
+
+	await get_tree().create_timer(task_complete_delay).timeout
+
+	await tutorial_hud.hide_task()
+
+	await get_tree().create_timer(next_task_delay).timeout
+
+	local_player.set_tutorial_input_locked(false)
+
+	_set_stage(TutorialStage.FIRST_ONLINE_ORDER)
+
+
+### ONLINE ORDER INTRO
+
+func _start_first_online_order_task() -> void:
+	if not is_instance_valid(local_player):
+		return
+
+	local_player.set_tutorial_input_locked(true)
+
+	var message: String = (
+		"Human customers can also place orders remotely.\n\n"
+		+ "These online orders must be collected from the "
+		+ "store shelves and processed at the designated "
+		+ "online order checkout.\n\n"
+		+ "When a new order becomes available, interact "
+		+ "with the online order scanner to accept it."
+	)
+
+	tutorial_popup.show_popup(
+		"Training Exercise 04 — Online Orders",
+		message
+	)
+
+	await tutorial_popup.accepted
+
+	if not is_instance_valid(local_player):
+		return
+
+	tutorial_order = OrderManager.create_tutorial_order(
+		tutorial_order_items
+	)
+
+	if tutorial_order == null:
+		push_error("Tutorial: Failed to generate online order.")
+		local_player.set_tutorial_input_locked(false)
+		return
+
+	tutorial_order_scan_area.allow_orders = true
+
+	tutorial_hud.show_task(
+		"Accept an online order",
+		["Accept the order at the online order checkout."]
+	)
+
+	order_accept_marker.activate()
+
+	order_accept_task_active = true
+
+	local_player.set_tutorial_input_locked(false)
+
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+
+func _update_order_accept_progress() -> void:
+	if not is_instance_valid(local_player):
+		return
+
+	if tutorial_order == null:
+		return
+
+	if tutorial_order.state != OrderData.OrderState.ACTIVE:
+		return
+
+	if (
+		tutorial_order.accepted_by_peer_id
+		!= local_player.get_multiplayer_authority()
+	):
+		return
+
+	order_accept_task_active = false
+
+	order_accept_marker.deactivate()
+
+	tutorial_hud.complete_objective(0)
+
+	tutorial_order_scan_area.allow_orders = false
+
+	local_player.set_tutorial_input_locked(true)
+
+	await get_tree().create_timer(task_complete_delay).timeout
+
+	await tutorial_hud.hide_task()
+
+	await get_tree().create_timer(next_task_delay).timeout
+
+	local_player.set_tutorial_input_locked(false)
+
+	print("TUTORIAL: Online order accepted.")
+	print("TUTORIAL: Ready for order picking instructions.")
