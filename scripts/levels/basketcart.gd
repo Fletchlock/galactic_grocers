@@ -12,6 +12,9 @@ const RING_100_SCENE: PackedScene = preload(
 	"res://scenes/objects/minigames/ring_100.tscn"
 )
 
+const CART_SCENE: PackedScene = preload(
+	"res://scenes/objects/carts/cart_small.tscn"
+)
 
 @export_group("Game Start")
 @export var intro_delay: float = 1.5
@@ -189,6 +192,80 @@ func _register_existing_carts() -> void:
 		_cart_start_transforms[cart.get_instance_id()] = cart.global_transform
 
 
+
+func _reconcile_cart_count() -> void:
+	if not multiplayer.is_server():
+		return
+
+	var target_count: int = LobbyManager.get_players().size()
+	var current_carts: Array[Node] = _get_carts()
+
+	while current_carts.size() < target_count:
+		var cart_id: int = current_carts.size() + 1
+		var spawn_transform: Transform3D = _get_cart_spawn_transform_for_id(cart_id)
+
+		_spawn_extra_cart.rpc(cart_id, spawn_transform)
+
+		current_carts.append(null)
+
+
+func _get_cart_spawn_transform_for_id(cart_id: int) -> Transform3D:
+	var offsets: Array[Vector3] = [
+		Vector3.ZERO,
+		Vector3(3.5, 0.0, 0.0),
+		Vector3(-3.5, 0.0, 0.0),
+		Vector3(0.0, 0.0, 4.0),
+		Vector3(0.0, 0.0, -4.0),
+		Vector3(3.5, 0.0, 4.0),
+		Vector3(-3.5, 0.0, 4.0),
+		Vector3(3.5, 0.0, -4.0),
+		Vector3(-3.5, 0.0, -4.0)
+	]
+
+	var offset_index: int = clampi(
+		cart_id - 1,
+		0,
+		offsets.size() - 1
+	)
+
+	var position: Vector3 = (
+		starting_cart.global_position + offsets[offset_index]
+	)
+
+	return Transform3D(
+		starting_cart.global_transform.basis,
+		position
+	)
+
+
+@rpc("authority", "call_local", "reliable")
+func _spawn_extra_cart(
+	cart_id: int,
+	spawn_transform: Transform3D
+) -> void:
+	var cart_name: String = "BasketcartCart_%d" % cart_id
+
+	if has_node(cart_name):
+		return
+
+	var cart: RigidBody3D = CART_SCENE.instantiate() as RigidBody3D
+
+	if cart == null:
+		push_error("BASKETCART: Failed to instantiate cart.")
+		return
+
+	cart.name = cart_name
+	cart.add_to_group("blocks_truck_departure")
+	cart.set_multiplayer_authority(1)
+
+	add_child(cart)
+
+	cart.global_transform = spawn_transform
+
+	_cart_start_transforms[cart.get_instance_id()] = spawn_transform
+
+
+
 func _get_carts() -> Array[Node]:
 	var carts: Array[Node] = get_tree().get_nodes_in_group(
 		"blocks_truck_departure"
@@ -286,6 +363,8 @@ func _start_intro_sequence() -> void:
 
 	for peer_id: int in peer_ids:
 		SpawnManager.spawn_player(peer_id)
+
+	_reconcile_cart_count()
 
 	print("BASKETCART: Players spawned.")
 
