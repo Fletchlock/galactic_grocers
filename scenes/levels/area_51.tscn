@@ -263,7 +263,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.1577725, -1.1920929e-07, -2
 deactivate_on_player_enter = false
 
 [node name="OrderAcceptMarker" parent="." unique_id=1366926845 instance=ExtResource("39_pnpds")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.9211984, -1.1920929e-07, 2.2603467)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.9102998, -1.1920929e-07, -2.4771419)
 
 [node name="TutorialManager" type="Node" parent="." unique_id=1137764132 node_paths=PackedStringArray("tutorial_marker", "tutorial_hud", "tutorial_popup", "stock_room_door", "stock_shelf", "stock_room_marker", "required_product_displays", "tutorial_checkout", "checkout_marker", "customer_product_displays", "tutorial_shopper_spawner", "tutorial_cart", "cart_pickup_marker", "cart_parking_marker", "cart_parking_area", "tutorial_order_scan_area", "order_accept_marker")]
 script = ExtResource("40_l1nuf")

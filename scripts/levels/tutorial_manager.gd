@@ -123,6 +123,9 @@ func _process(_delta: float) -> void:
 	if cart_intro_active:
 		_update_cart_intro_progress()
 
+	if order_accept_task_active:
+		_update_order_accept_progress()
+
 
 # --------------------------------------------------
 # STAGE MANAGEMENT
