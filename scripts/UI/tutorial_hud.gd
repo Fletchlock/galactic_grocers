@@ -73,6 +73,19 @@ func complete_objective(index: int) -> void:
 	objective_label.modulate = Color(0.4, 1.0, 0.5)
 
 
+func reset_objective(index: int) -> void:
+	if index < 0 or index >= objective_labels.size():
+		return
+
+	var objective_label: Label = objective_labels[index]
+
+	if not objective_label.text.begins_with("✓"):
+		return
+
+	objective_label.text = objective_label.text.replace("✓", "○")
+	objective_label.modulate = Color.WHITE
+
+
 func _clear_objectives() -> void:
 	for child: Node in objective_list.get_children():
 		objective_list.remove_child(child)

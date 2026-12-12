@@ -1252,10 +1252,13 @@ func _prepare_order_picking() -> void:
 		display.set_tutorial_highlight(true)
 
 
-func _get_tutorial_cart_quantities() -> Dictionary:
+func _get_grid_quantities(grid: CartGrid) -> Dictionary:
 	var quantities: Dictionary = {}
 
-	for product: ProductData in tutorial_cart_grid.cart_items:
+	if not is_instance_valid(grid):
+		return quantities
+
+	for product: ProductData in grid.cart_items:
 		if product == null:
 			continue
 
@@ -1309,10 +1312,31 @@ func _update_order_picking_progress() -> void:
 
 			tutorial_hud.complete_objective(0)
 
-	# Count the current contents of the cart.
+	# Check for successful unloading BEFORE checking
+	# the remaining cart contents.
+	if _is_tutorial_cart_unloaded():
+		_complete_order_picking()
+		return
+
+	# Count products currently in the cart.
 	var quantities: Dictionary = (
-		_get_tutorial_cart_quantities()
+		_get_grid_quantities(tutorial_cart_grid)
 	)
+
+	# Include products already unloaded at the checkout.
+	var order_grid: OrderGrid = cart_parking_area.order_grid
+
+	if is_instance_valid(order_grid):
+		if order_grid.order_owner_peer_id == local_player.get_multiplayer_authority():
+			var checkout_quantities: Dictionary = (
+				_get_grid_quantities(order_grid)
+			)
+
+			for product_path: String in checkout_quantities:
+				quantities[product_path] = (
+					int(quantities.get(product_path, 0))
+					+ int(checkout_quantities[product_path])
+				)
 
 	# Update the required shelf highlights.
 	for display: Node3D in highlighted_order_displays:
@@ -1339,7 +1363,7 @@ func _update_order_picking_progress() -> void:
 		_is_tutorial_cart_complete(quantities)
 	)
 
-	# Objective 2: Collect the requested products.
+	# Objective 2: Collect all required products.
 	if complete and not order_products_collected:
 		order_products_collected = true
 
@@ -1352,4 +1376,74 @@ func _update_order_picking_progress() -> void:
 	elif not complete and order_products_collected:
 		order_products_collected = false
 
+		tutorial_hud.reset_objective(1)
+
 		cart_parking_marker.deactivate()
+
+
+func _is_tutorial_cart_unloaded() -> bool:
+	if not order_cart_retrieved:
+		return false
+
+	if not tutorial_order.checkout_started:
+		return false
+
+	if tutorial_cart.is_being_pushed:
+		return false
+
+	if local_player.attached_cart != null:
+		return false
+
+	if not cart_parking_area.contains_cart(tutorial_cart):
+		return false
+
+	if tutorial_cart_grid.has_items():
+		return false
+
+	var order_grid: OrderGrid = cart_parking_area.order_grid
+
+	if not is_instance_valid(order_grid):
+		return false
+
+	if order_grid.order_owner_peer_id != local_player.get_multiplayer_authority():
+		return false
+
+	var quantities: Dictionary = (
+		_get_grid_quantities(order_grid)
+	)
+
+	return _is_tutorial_cart_complete(quantities)
+
+
+func _complete_order_picking() -> void:
+	order_picking_active = false
+	order_products_collected = true
+
+	cart_parking_marker.deactivate()
+
+	for display: Node3D in highlighted_order_displays:
+		if is_instance_valid(display):
+			display.set_tutorial_highlight(false)
+
+	highlighted_order_displays.clear()
+
+	tutorial_hud.complete_objective(1)
+	tutorial_hud.complete_objective(2)
+
+	local_player.set_tutorial_input_locked(true)
+
+	print("TUTORIAL: Cart parked and order unloaded.")
+
+	await get_tree().create_timer(task_complete_delay).timeout
+
+	await tutorial_hud.hide_task()
+
+	await get_tree().create_timer(next_task_delay).timeout
+
+	_start_online_order_checkout_task()
+
+
+func _start_online_order_checkout_task() -> void:
+	print("TUTORIAL: Ready for online order scanning.")
+
+	local_player.set_tutorial_input_locked(false)
