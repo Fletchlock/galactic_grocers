@@ -64,6 +64,15 @@ properties/3/replication_mode = 1
 properties/4/path = NodePath(".:network_beam_active")
 properties/4/spawn = true
 properties/4/replication_mode = 1
+properties/5/path = NodePath(".:drone_enabled")
+properties/5/spawn = true
+properties/5/replication_mode = 2
+properties/6/path = NodePath(".:network_is_idle")
+properties/6/spawn = true
+properties/6/replication_mode = 2
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_nj7kv"]
+size = Vector3(0.7194824, 0.2406311, 0.71777344)
 
 [node name="OrderPickerDrone" type="Node3D" unique_id=818767136]
 script = ExtResource("1_hnauv")
@@ -116,7 +125,6 @@ stream = ExtResource("7_ps64h")
 volume_db = -12.0
 unit_size = 3.0
 max_db = 0.0
-autoplay = true
 max_distance = 5.0
 bus = &"SFX"
 
@@ -131,7 +139,6 @@ bus = &"SFX"
 [node name="IdleLoopTimer" type="Timer" parent="DroneVisual" unique_id=1241067788]
 wait_time = 8.0
 one_shot = true
-autostart = true
 
 [node name="RidePlatform" type="AnimatableBody3D" parent="." unique_id=1757142886]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, 0)
@@ -145,6 +152,16 @@ debug_color = Color(0.8745098, 0.03137255, 0.83137256, 1)
 [node name="MultiplayerSynchronizer" type="MultiplayerSynchronizer" parent="." unique_id=1459057937]
 replication_interval = 0.05
 replication_config = SubResource("SceneReplicationConfig_hnauv")
+
+[node name="ToggleActiveArea" type="Area3D" parent="." unique_id=489630406]
+collision_layer = 256
+collision_mask = 0
+monitoring = false
+monitorable = false
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="ToggleActiveArea" unique_id=641288456]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.0018310547, 0.17831075, 0.0014648438)
+shape = SubResource("BoxShape3D_nj7kv")
 
 [connection signal="body_entered" from="DroneVisual/TractorBeam/BeamDetection" to="." method="_on_beam_detection_body_entered"]
 [connection signal="body_exited" from="DroneVisual/TractorBeam/BeamDetection" to="." method="_on_beam_detection_body_exited"]
