@@ -56,6 +56,34 @@
 [ext_resource type="ArrayMesh" uid="uid://b2xtag85ypoe8" path="res://assets/models/npc/npc_shopper_06_npc_mesh_02_004.res" id="50_a7nea"]
 [ext_resource type="ArrayMesh" uid="uid://cbgg83hnuow8b" path="res://assets/models/npc/npc_shopper_07_npc_mesh_02_005.res" id="51_y74r3"]
 
+[sub_resource type="Resource" id="Resource_xcyna"]
+script = ExtResource("4_xcyna")
+product = ExtResource("18_4ardf")
+metadata/_custom_type_script = "uid://8fffvbd74pkl"
+
+[sub_resource type="Resource" id="Resource_aihn3"]
+script = ExtResource("4_xcyna")
+product = ExtResource("15_2yjsf")
+quantity = 2
+metadata/_custom_type_script = "uid://8fffvbd74pkl"
+
+[sub_resource type="Resource" id="Resource_tbp1f"]
+script = ExtResource("4_xcyna")
+product = ExtResource("14_vytok")
+quantity = 2
+metadata/_custom_type_script = "uid://8fffvbd74pkl"
+
+[sub_resource type="Resource" id="Resource_byipa"]
+script = ExtResource("4_xcyna")
+product = ExtResource("9_ykn52")
+quantity = 3
+metadata/_custom_type_script = "uid://8fffvbd74pkl"
+
+[sub_resource type="Resource" id="Resource_d02fn"]
+script = ExtResource("4_xcyna")
+product = ExtResource("17_nsx5h")
+metadata/_custom_type_script = "uid://8fffvbd74pkl"
+
 [sub_resource type="Environment" id="Environment_6aigx"]
 ambient_light_source = 2
 ambient_light_color = Color(0.5793327, 0.6357528, 0.7031581, 1)
@@ -256,7 +284,7 @@ cart_parking_marker = NodePath("../CartParkingMarker")
 cart_parking_area = NodePath("../OnlineOrderCheckout/CartParkingArea")
 tutorial_order_scan_area = NodePath("../OnlineOrderCheckout/AcceptOrderArea")
 order_accept_marker = NodePath("../OrderAcceptMarker")
-tutorial_order_items = Array[ExtResource("4_xcyna")]([null, null, null, null, null])
+tutorial_order_items = Array[ExtResource("4_xcyna")]([SubResource("Resource_xcyna"), SubResource("Resource_aihn3"), SubResource("Resource_tbp1f"), SubResource("Resource_byipa"), SubResource("Resource_d02fn")])
 
 [node name="TutorialHud" parent="." unique_id=1137761910 instance=ExtResource("41_iqo4q")]
 
