@@ -110,6 +110,32 @@ func _setup_tutorial_mode() -> void:
 	_position_player_hud()
 
 
+func enable_tutorial_order_hud() -> void:
+	if not tutorial_mode:
+		return
+
+	$OrderNotifications.show()
+	$OrderList.show()
+
+	if not OrderManager.orders_synced.is_connected(
+		_update_order_notifications
+	):
+		OrderManager.orders_synced.connect(
+			_update_order_notifications
+		)
+
+	if not OrderManager.orders_synced.is_connected(
+		_check_barcode_order_status
+	):
+		OrderManager.orders_synced.connect(
+			_check_barcode_order_status
+		)
+
+	_connect_order_carts()
+
+	_update_order_notifications()
+
+
 func _exit_tree() -> void:
 	if LobbyManager.lobby_player_updated.is_connected(_on_lobby_player_updated):
 		LobbyManager.lobby_player_updated.disconnect(_on_lobby_player_updated)
