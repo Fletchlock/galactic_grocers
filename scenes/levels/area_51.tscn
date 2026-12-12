@@ -8,6 +8,7 @@
 [ext_resource type="PackedScene" uid="uid://dxpe8pxgabcbj" path="res://assets/models/buildings/area_51_spot_light.glb" id="2_qrhdr"]
 [ext_resource type="PackedScene" uid="uid://bdjs5bujwx7tp" path="res://assets/models/buildings/area_51_door_right.glb" id="3_j4y4f"]
 [ext_resource type="PackedScene" uid="uid://dhk7lotlv15x0" path="res://assets/models/buildings/area_51_door_left.glb" id="4_n5psj"]
+[ext_resource type="Script" uid="uid://8fffvbd74pkl" path="res://resources/orders/order_item.gd" id="4_xcyna"]
 [ext_resource type="FontFile" uid="uid://c5smmmli4hgm" path="res://assets/fonts/Atmospheric/aAtmospheric.ttf" id="5_bs0km"]
 [ext_resource type="PackedScene" uid="uid://dp4op0cd6a822" path="res://assets/models/shelves/Freezer_Open_2row_col.glb" id="5_cjvmt"]
 [ext_resource type="PackedScene" uid="uid://c5xn2nhb0n7o2" path="res://scenes/UI/tutorial_popup.tscn" id="5_iqo4q"]
@@ -142,7 +143,7 @@ resource_local_to_scene = true
 size = Vector3(0.56, 0.22999999, 0.44)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_6aigx"]
-size = Vector3(1.9372864, 2.8743896, 2.3876953)
+size = Vector3(1.9372864, 2.8743896, 2.9354706)
 
 [sub_resource type="Animation" id="Animation_1q8fr"]
 length = 0.001
@@ -225,7 +226,18 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.011839569, -1.1920929e-07,
 [node name="CheckoutMarker" parent="." unique_id=1890684971 instance=ExtResource("39_pnpds")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.9211984, -1.1920929e-07, 2.2603467)
 
-[node name="TutorialManager" type="Node" parent="." unique_id=1137764132 node_paths=PackedStringArray("tutorial_marker", "tutorial_hud", "tutorial_popup", "stock_room_door", "stock_shelf", "stock_room_marker", "required_product_displays", "tutorial_checkout", "checkout_marker", "customer_product_displays", "tutorial_shopper_spawner")]
+[node name="CartPickupMarker" parent="." unique_id=2090708855 instance=ExtResource("39_pnpds")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.5444655, -1.1920929e-07, -5.5617986)
+deactivate_on_player_enter = false
+
+[node name="CartParkingMarker" parent="." unique_id=1621719920 instance=ExtResource("39_pnpds")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.1577725, -1.1920929e-07, -2.499413)
+deactivate_on_player_enter = false
+
+[node name="OrderAcceptMarker" parent="." unique_id=1366926845 instance=ExtResource("39_pnpds")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.9211984, -1.1920929e-07, 2.2603467)
+
+[node name="TutorialManager" type="Node" parent="." unique_id=1137764132 node_paths=PackedStringArray("tutorial_marker", "tutorial_hud", "tutorial_popup", "stock_room_door", "stock_shelf", "stock_room_marker", "required_product_displays", "tutorial_checkout", "checkout_marker", "customer_product_displays", "tutorial_shopper_spawner", "tutorial_cart", "cart_pickup_marker", "cart_parking_marker", "cart_parking_area", "tutorial_order_scan_area", "order_accept_marker")]
 script = ExtResource("40_l1nuf")
 tutorial_marker = NodePath("../TutorialMarker")
 tutorial_hud = NodePath("../TutorialHud")
@@ -238,6 +250,13 @@ tutorial_checkout = NodePath("../Checkout")
 checkout_marker = NodePath("../CheckoutMarker")
 customer_product_displays = [NodePath("../Products/RootBeer2l"), NodePath("../Products/Cereal"), NodePath("../Products/PeasCan"), NodePath("../Products/Grapefruit"), NodePath("../Products/PearGreen"), NodePath("../Products/AppleRed")]
 tutorial_shopper_spawner = NodePath("../ShopperSpawner")
+tutorial_cart = NodePath("../cart_small")
+cart_pickup_marker = NodePath("../CartPickupMarker")
+cart_parking_marker = NodePath("../CartParkingMarker")
+cart_parking_area = NodePath("../OnlineOrderCheckout/CartParkingArea")
+tutorial_order_scan_area = NodePath("../OnlineOrderCheckout/AcceptOrderArea")
+order_accept_marker = NodePath("../OrderAcceptMarker")
+tutorial_order_items = Array[ExtResource("4_xcyna")]([null, null, null, null, null])
 
 [node name="TutorialHud" parent="." unique_id=1137761910 instance=ExtResource("41_iqo4q")]
 
@@ -800,7 +819,7 @@ locked = true
 [node name="DetectionArea" type="Area3D" parent="Door2" unique_id=1141106395]
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Door2/DetectionArea" unique_id=153424929]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.002609253, 1.4347534, 0.05029297)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.002609253, 1.4347534, 0.013725281)
 shape = SubResource("BoxShape3D_6aigx")
 
 [node name="AnimationPlayer" type="AnimationPlayer" parent="Door2" unique_id=876982819]

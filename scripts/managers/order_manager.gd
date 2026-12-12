@@ -74,6 +74,15 @@ var available_products: Array[ProductData] = []
 @export var closing_multiplier: float = 0.60
 
 
+# Tutorial order isolation
+var tutorial_mode: bool = false
+
+var _saved_orders: Array[OrderData] = []
+var _saved_order_deadlines: Dictionary = {}
+var _saved_collected_order_stock: Dictionary = {}
+var _saved_next_order_id: int = 1
+
+
 var orders: Array[OrderData] = []
 var next_order_id: int = 1
 var order_spawn_timer: float = 0.0
@@ -101,6 +110,9 @@ func _ready() -> void:
 
 
 func initialize_orders() -> void:
+	if tutorial_mode:
+		return
+
 	if not multiplayer.is_server():
 		return
 
@@ -128,6 +140,9 @@ func _initialize_orders() -> void:
 
 
 func _on_day_started(_day: int) -> void:
+	if tutorial_mode:
+		return
+
 	if not multiplayer.is_server():
 		return
 
@@ -139,6 +154,9 @@ func _on_clock_updated(
 	hour: int,
 	minute: int
 ) -> void:
+	if tutorial_mode:
+		return
+
 	if not multiplayer.is_server():
 		return
 
@@ -226,6 +244,9 @@ func _settle_closing_orders(day: int) -> void:
 
 
 func _process(delta: float) -> void:
+	if tutorial_mode:
+		return
+	
 	if not multiplayer.is_server():
 		return
 
@@ -554,6 +575,9 @@ func _create_order() -> OrderData:
 
 
 func debug_spawn_order() -> void:
+	if tutorial_mode:
+		return
+
 	if not multiplayer.is_server():
 		return
 
@@ -1380,3 +1404,46 @@ func _clear_cancelled_order_held_items(order_id: int) -> void:
 				peer_id,
 				order_id
 			)
+
+
+func enter_tutorial_mode() -> void:
+	if tutorial_mode:
+		return
+
+	tutorial_mode = true
+
+	_saved_orders = orders.duplicate()
+	_saved_order_deadlines = waiting_order_deadlines.duplicate(true)
+	_saved_collected_order_stock = collected_order_stock.duplicate(true)
+	_saved_next_order_id = next_order_id
+
+	orders.clear()
+	waiting_order_deadlines.clear()
+	collected_order_stock.clear()
+
+	next_order_id = 1
+
+	orders_synced.emit()
+
+	print("ORDER MANAGER: Tutorial mode enabled.")
+
+
+func exit_tutorial_mode() -> void:
+	if not tutorial_mode:
+		return
+
+	orders = _saved_orders.duplicate()
+	waiting_order_deadlines = _saved_order_deadlines.duplicate(true)
+	collected_order_stock = _saved_collected_order_stock.duplicate(true)
+
+	next_order_id = _saved_next_order_id
+
+	_saved_orders.clear()
+	_saved_order_deadlines.clear()
+	_saved_collected_order_stock.clear()
+
+	tutorial_mode = false
+
+	orders_synced.emit()
+
+	print("ORDER MANAGER: Tutorial mode disabled.")
