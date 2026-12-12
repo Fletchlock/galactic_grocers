@@ -1,0 +1,21 @@
+[gd_scene format=3 uid="uid://cb8mquyrb4evj"]
+
+[ext_resource type="PackedScene" uid="uid://c8ijt0vswptkj" path="res://assets/models/checkouts/desk_bell.glb" id="1_2kist"]
+[ext_resource type="AudioStream" uid="uid://bgixaqs2ln7i" path="res://assets/sounds/desk_bell.wav" id="2_armol"]
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_hd853"]
+height = 0.06254883
+radius = 0.047851563
+
+[node name="DeskBell" unique_id=2085080420 instance=ExtResource("1_2kist")]
+
+[node name="RingBellArea" type="Area3D" parent="." index="1" unique_id=1087495425]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="RingBellArea" index="0" unique_id=1387799049]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04098608, 0)
+shape = SubResource("CylinderShape3D_hd853")
+
+[node name="AudioStreamPlayer3D" type="AudioStreamPlayer3D" parent="." index="2" unique_id=1704174403]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.039505493, 0)
+stream = ExtResource("2_armol")
+unit_size = 3.0

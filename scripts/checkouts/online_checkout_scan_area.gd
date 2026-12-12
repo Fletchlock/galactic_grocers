@@ -5,7 +5,7 @@ class_name OnlineCheckoutScanArea
 
 @export_group("Interaction Area")
 @export var interaction_top_padding: float = 0.0
-@export var allow_orders: bool = true
+
 
 @onready var order_grid: OrderGrid = $"../OrderGrid"
 @onready var order_scanner_beep_player: AudioStreamPlayer3D = $OrderScannerBeepPlayer
@@ -30,34 +30,25 @@ func get_interaction_prompt(player: CharacterBody3D) -> String:
 	if player == null:
 		return ""
 
+	if not player.network_holding_item:
+		return ""
+
+	var product: ProductData = player.held_item as ProductData
+
+	if product == null:
+		return ""
+
+	if player.held_item_origin != player.ItemOrigin.ORDER_GRID:
+		return ""
+
 	var peer_id: int = player.get_multiplayer_authority()
 
-	if player.network_holding_item:
-		var product: ProductData = player.held_item as ProductData
+	var order: OrderData = _get_checkout_order(peer_id)
 
-		if product == null:
-			return ""
-
-		if player.held_item_origin != player.ItemOrigin.ORDER_GRID:
-			return ""
-
-		var order: OrderData = _get_checkout_order(peer_id)
-
-		if order == null or not order.checkout_started:
-			return ""
-
-		return "[E] Scan " + product.display_name
-
-	if not allow_orders:
+	if order == null or not order.checkout_started:
 		return ""
 
-	if OrderManager.get_player_order(peer_id) != null:
-		return ""
-
-	if OrderManager.get_available_order() == null:
-		return ""
-
-	return "[E] Accept Order"
+	return "[E] Scan " + product.display_name
 
 
 func get_interaction_prompt_position(
@@ -85,80 +76,36 @@ func interact(player: CharacterBody3D) -> void:
 	if player == null:
 		return
 
+	if not player.network_holding_item:
+		return
+
+	var product: ProductData = player.held_item as ProductData
+
+	if product == null:
+		return
+
+	if player.held_item_origin != player.ItemOrigin.ORDER_GRID:
+		return
+
 	var peer_id: int = player.get_multiplayer_authority()
 
-	if player.network_holding_item:
-		var product: ProductData = player.held_item as ProductData
+	var order: OrderData = _get_checkout_order(peer_id)
 
-		if product == null:
-			return
-
-		var order: OrderData = _get_checkout_order(peer_id)
-
-		if order == null or not order.checkout_started:
-			return
-
-		if player.held_item_origin != player.ItemOrigin.ORDER_GRID:
-			return
-
-		if product.product_category == "produce":
-			_open_produce_code_hud(player, product)
-			return
-
-		if multiplayer.is_server():
-			_submit_product(player)
-		else:
-			request_submit_product.rpc_id(
-				1,
-				player.get_path(),
-				product.resource_path
-			)
-
+	if order == null or not order.checkout_started:
 		return
 
-	if not allow_orders:
-		return
-
-	if OrderManager.get_player_order(peer_id) != null:
-		return
-
-	if OrderManager.get_available_order() == null:
+	if product.product_category == "produce":
+		_open_produce_code_hud(player, product)
 		return
 
 	if multiplayer.is_server():
-		OrderManager.accept_order(player)
+		_submit_product(player)
 	else:
-		request_accept_order.rpc_id(
+		request_submit_product.rpc_id(
 			1,
-			player.get_path()
+			player.get_path(),
+			product.resource_path
 		)
-
-
-# ============================================================
-# ORDER ACCEPTANCE
-# ============================================================
-
-@rpc("any_peer", "call_remote", "reliable")
-func request_accept_order(player_path: NodePath) -> void:
-	if not multiplayer.is_server():
-		return
-
-	if not allow_orders:
-		return
-
-	var requesting_peer_id: int = multiplayer.get_remote_sender_id()
-
-	var player: CharacterBody3D = get_node_or_null(
-		player_path
-	) as CharacterBody3D
-
-	if player == null:
-		return
-
-	if player.get_multiplayer_authority() != requesting_peer_id:
-		return
-
-	OrderManager.accept_order(player)
 
 
 # ============================================================

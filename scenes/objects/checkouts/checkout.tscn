@@ -10,13 +10,14 @@
 [ext_resource type="AudioStream" uid="uid://v8oalnmtq657" path="res://assets/sounds/scanner_beep.wav" id="6_m1o1u"]
 [ext_resource type="Script" uid="uid://dkmmhbntn6xlq" path="res://scripts/checkouts/checkout_display.gd" id="7_5e8nf"]
 [ext_resource type="AudioStream" uid="uid://gs3bod6iy10j" path="res://assets/sounds/277033__headphaze__ui-completed-status-alert-notification-sfx001.wav" id="7_l61bx"]
+[ext_resource type="PackedScene" uid="uid://cb8mquyrb4evj" path="res://scenes/objects/checkouts/desk_bell.tscn" id="7_ywoij"]
 [ext_resource type="Texture2D" uid="uid://ifkotnnto2y6" path="res://assets/images/order_notify_bg_dk_grey.png" id="8_t0cer"]
 [ext_resource type="Script" uid="uid://be1iwunwpnl25" path="res://scripts/checkouts/scanner_flash.gd" id="12_7q1kt"]
 [ext_resource type="Material" uid="uid://b2upgcs63635e" path="res://assets/materials/m_highlight.tres" id="13_hsx8h"]
 [ext_resource type="Script" uid="uid://b4bn4f8r345sc" path="res://scripts/VFX/pulsing_highlight.gd" id="14_dfk4u"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_ibuna"]
-size = Vector3(0.6973034, 0.487508, 0.88288224)
+size = Vector3(0.6973034, 0.487508, 0.848284)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_36puo"]
 size = Vector3(0.25323957, 0.43623805, 0.51475644)
@@ -28,7 +29,7 @@ size = Vector3(0.24778748, 0.20726776, 0.49278545)
 size = Vector3(0.31628418, 0.06137085, 0.7788086)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_hd853"]
-size = Vector3(0.24414063, 0.027832031, 0.18304443)
+size = Vector3(0.24414063, 0.033447266, 0.18304443)
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_umdtr"]
 texture = ExtResource("8_t0cer")
@@ -90,7 +91,7 @@ metadata/_custom_type_script = "uid://c775jll8k0omd"
 collision_layer = 257
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="CheckoutGrid/InteractionArea" unique_id=437933255]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.379167, 0.24115086, 0.4252875)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.379167, 0.24115086, 0.42657793)
 shape = SubResource("BoxShape3D_ibuna")
 debug_color = Color(0.9847451, 0.4989375, 0.4725191, 1)
 
@@ -123,16 +124,19 @@ shape = SubResource("BoxShape3D_7ajv0")
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 0.18438464, 0, 0)
 
 [node name="CheckoutCamera" type="Camera3D" parent="." unique_id=1698270421]
-transform = Transform3D(-4.3348344e-08, 0.12861587, -0.9916945, 5.6219776e-09, 0.9916945, 0.12861587, 1, 8.881784e-16, -4.3711392e-08, -1.5429606, 1.4605315, 1.1157585)
+transform = Transform3D(-4.3348344e-08, 0.12861587, -0.9916945, 5.6219776e-09, 0.9916945, 0.12861587, 1, 8.881784e-16, -4.3711392e-08, -1.5429606, 1.4794219, 1.1370641)
 fov = 59.0
 
 [node name="CheckoutArea" type="Area3D" parent="." unique_id=957745189]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.2, 0.9, 1)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.2, 0.9, 0.9594581)
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="CheckoutArea" unique_id=741477035]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.006286606, 0.030807495, -0.0026855469)
 shape = SubResource("BoxShape3D_6aigx")
 debug_color = Color(0, 0.62352943, 0.5411765, 0.8627451)
+
+[node name="DeskBell" parent="." unique_id=2085080420 instance=ExtResource("7_ywoij")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.064133525, 0.9000004, 1.4422674)
 
 [node name="DeskBellPlayer" type="AudioStreamPlayer3D" parent="." unique_id=855594360]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.06970975, 0.9000004, 1.4421617)
@@ -161,6 +165,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5590564, 0.9000004, 0.9977
 collision_layer = 256
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="ScanArea" unique_id=1790967742]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.0028076172, 0)
 shape = SubResource("BoxShape3D_hd853")
 debug_color = Color(0.9131919, 0.0074887597, 0.9999998, 1)
 
