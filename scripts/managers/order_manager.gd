@@ -665,6 +665,10 @@ func get_drone_order() -> OrderData:
 
 
 func accept_drone_order() -> OrderData:
+	if tutorial_mode:
+		return null
+		
+	
 	if not multiplayer.is_server():
 		return null
 
@@ -724,7 +728,7 @@ func accept_order(player: CharacterBody3D) -> void:
 	if not multiplayer.is_server():
 		return
 
-	if not DayManager.store_open:
+	if not tutorial_mode and not DayManager.store_open:
 		return
 
 	var peer_id: int = player.get_multiplayer_authority()
@@ -758,7 +762,10 @@ func accept_order(player: CharacterBody3D) -> void:
 		order.accepted_by_peer_id = peer_id
 		waiting_order_deadlines.erase(order.order_id)
 
-		if minutes_since_creation <= QUICK_ACCEPTANCE_MINUTES:
+		if (
+			not tutorial_mode
+			and minutes_since_creation <= QUICK_ACCEPTANCE_MINUTES
+		):
 			ReputationManager.submit_order_reputation(
 				QUICK_ACCEPTANCE_REWARD,
 				"Online order #%d accepted quickly" % order.order_id
@@ -1447,3 +1454,57 @@ func exit_tutorial_mode() -> void:
 	orders_synced.emit()
 
 	print("ORDER MANAGER: Tutorial mode disabled.")
+
+
+func create_tutorial_order(
+	order_items: Array[OrderItem]
+) -> OrderData:
+	if not multiplayer.is_server():
+		return null
+
+	if not tutorial_mode:
+		return null
+
+	if order_items.is_empty():
+		return null
+
+	if not orders.is_empty():
+		return null
+
+	var order: OrderData = OrderData.new()
+
+	order.order_id = next_order_id
+	next_order_id += 1
+
+	for source_item: OrderItem in order_items:
+		if source_item == null:
+			continue
+
+		if source_item.product == null:
+			continue
+
+		if source_item.quantity <= 0:
+			continue
+
+		var item: OrderItem = OrderItem.new()
+
+		item.product = source_item.product
+		item.quantity = source_item.quantity
+
+		order.items.append(item)
+
+	if order.items.is_empty():
+		return null
+
+	order.initialize()
+
+	order.time_limit = _calculate_order_time_limit(order)
+
+	orders.append(order)
+
+	order_generated.emit(order)
+	orders_synced.emit()
+
+	print("TUTORIAL: Generated online order #", order.order_id)
+
+	return order
