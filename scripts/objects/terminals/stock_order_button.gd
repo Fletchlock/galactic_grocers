@@ -38,7 +38,7 @@ func get_interaction_prompt_for_player(
 
 			if (
 				StockOrderManager.get_pending_order_cost()
-				> StoreManager.store_cash
+				> StockOrderManager.get_available_cash()
 			):
 				return "Insufficient Store Cash"
 

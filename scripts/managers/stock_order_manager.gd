@@ -4,6 +4,7 @@ extends Node
 signal pending_order_updated(pending_orders: Dictionary)
 signal placed_orders_updated
 signal stock_order_result(success: bool, message: String)
+signal available_cash_updated
 
 # Product resource path -> quantity requested.
 var pending_orders: Dictionary = {}
@@ -30,7 +31,7 @@ var _saved_pending_order_paths: Array[String] = []
 var _saved_placed_orders: Array[Dictionary] = []
 var _saved_waiting_starter_stock: Dictionary = {}
 var _saved_next_order_id: int = 1
-
+var tutorial_cash: float = 0.0
 
 # Ordering hours.
 const ORDER_OPEN_HOUR: int = 7
@@ -402,7 +403,7 @@ func place_pending_order() -> bool:
 	if total_cost <= 0.0:
 		return false
 
-	if not StoreManager.spend_cash(total_cost):
+	if not _spend_order_cash(total_cost):
 		return false
 
 	# Look for an existing order in this ordering window.
@@ -532,7 +533,7 @@ func _server_place_order(peer_id: int) -> void:
 			message = "No pending stock order"
 		elif not is_ordering_window_open():
 			message = "Stock ordering is closed"
-		elif get_pending_order_cost() > StoreManager.store_cash:
+		elif get_pending_order_cost() > get_available_cash():
 			message = "Insufficient store cash"
 
 	_send_order_result(peer_id, success, message)
@@ -1117,7 +1118,7 @@ func _process_waiting_starter_stock() -> void:
 func enter_tutorial_mode() -> void:
 	if tutorial_mode:
 		return
-
+	
 	# Preserve the regular store's orders.
 	_saved_pending_orders = pending_orders.duplicate(true)
 	_saved_pending_order_paths = pending_order_paths.duplicate()
@@ -1136,7 +1137,9 @@ func enter_tutorial_mode() -> void:
 	waiting_starter_stock.clear()
 
 	next_order_id = 1
-
+	
+	tutorial_cash = 0.0
+	
 	pending_order_updated.emit(pending_orders)
 	placed_orders_updated.emit()
 
@@ -1163,7 +1166,42 @@ func exit_tutorial_mode() -> void:
 	tutorial_allow_ordering = false
 	tutorial_allow_submission = false
 
+	tutorial_cash = 0.0
+
 	pending_order_updated.emit(pending_orders)
 	placed_orders_updated.emit()
 
 	print("STOCK MANAGER: Exited tutorial mode.")
+
+
+func get_available_cash() -> float:
+	if tutorial_mode:
+		return tutorial_cash
+
+	return StoreManager.store_cash
+
+
+func set_tutorial_cash(amount: float) -> void:
+	if not tutorial_mode:
+		return
+
+	tutorial_cash = maxf(amount, 0.0)
+
+	available_cash_updated.emit()
+
+
+func _spend_order_cash(amount: float) -> bool:
+	if not tutorial_mode:
+		return StoreManager.spend_cash(amount)
+
+	if amount <= 0.0:
+		return false
+
+	if amount > tutorial_cash:
+		return false
+
+	tutorial_cash -= amount
+
+	available_cash_updated.emit()
+
+	return true

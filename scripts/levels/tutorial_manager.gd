@@ -118,6 +118,10 @@ var restock_scanner_returned: bool = false
 
 var required_reorder_products: Dictionary = {}
 
+var insufficient_funds_task_active: bool = false
+var insufficient_funds_confirmed: bool = false
+var stock_order_affordable: bool = false
+var revised_scanner_returned: bool = false
 
 func _ready() -> void:
 	tutorial_marker.player_entered.connect(_on_marker_entered)
@@ -144,6 +148,10 @@ func _ready() -> void:
 
 	stock_order_terminal_marker.player_entered.connect(
 		_on_stock_order_terminal_reached
+	)
+
+	StockOrderManager.stock_order_result.connect(
+		_on_tutorial_stock_order_result
 	)
 
 
@@ -177,6 +185,9 @@ func _process(_delta: float) -> void:
 
 	if reorder_task_active:
 		_update_reorder_progress()
+
+	if insufficient_funds_task_active:
+		_update_insufficient_funds_progress()
 
 
 # --------------------------------------------------
@@ -222,6 +233,9 @@ func _set_stage(stage: TutorialStage) -> void:
 
 		TutorialStage.INSUFFICIENT_FUNDS:
 			_start_insufficient_funds_task()
+
+		TutorialStage.SUBMIT_STOCK_ORDER:
+			_start_submit_stock_order_task()
 
 
 # --------------------------------------------------
@@ -1946,4 +1960,270 @@ func _complete_reorder_task() -> void:
 ### INSUFFICIENT FUNDS
 
 func _start_insufficient_funds_task() -> void:
-	print("TUTORIAL: Ready for insufficient funds training.")
+	if not is_instance_valid(local_player):
+		return
+
+	local_player.set_tutorial_input_locked(true)
+
+	insufficient_funds_confirmed = false
+	stock_order_affordable = false
+	revised_scanner_returned = false
+
+	StockOrderManager.set_tutorial_cash(
+		_calculate_training_budget()
+	)
+
+	StockOrderManager.tutorial_allow_ordering = true
+	StockOrderManager.tutorial_allow_submission = false
+
+	var message: String = (
+		"The Stock Order Terminal displays your pending "
+		+ "stock order, its total cost and the cash "
+		+ "currently available to the store.\n\n"
+		+ "Purchasing additional inventory requires "
+		+ "money earned from customer sales.\n\n"
+		+ "For this exercise, you have been provided "
+		+ "with a limited training budget.\n\n"
+		+ "Review your pending order and attempt to "
+		+ "place it using the terminal."
+	)
+
+	tutorial_popup.show_popup(
+		"Training Exercise 06 — Insufficient Funds",
+		message
+	)
+
+	await tutorial_popup.accepted
+
+	if not is_instance_valid(local_player):
+		return
+
+	tutorial_hud.show_task(
+		"Manage the store's budget",
+		[
+			"Attempt to place the pending stock order."
+		]
+	)
+
+	insufficient_funds_task_active = true
+
+	local_player.set_tutorial_input_locked(false)
+
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+
+func _calculate_training_budget() -> float:
+	var initial_cost: float = (
+		StockOrderManager.get_pending_order_cost()
+	)
+
+	var cheapest_order: float = INF
+
+	for product: ProductData in required_reorder_products.values():
+		var minimum_cost: float = product.reorder_cost * 10
+
+		cheapest_order = minf(
+			cheapest_order,
+			minimum_cost
+		)
+
+	if cheapest_order == INF:
+		return 0.0
+
+	# Provide enough cash for a smaller order,
+	# but not enough for the original order.
+	var budget: float = (
+		cheapest_order
+		+ (initial_cost - cheapest_order) * 0.5
+	)
+
+	return floorf(budget * 100.0) / 100.0
+
+
+func _on_tutorial_stock_order_result(
+	success: bool,
+	_message: String
+) -> void:
+	if not insufficient_funds_task_active:
+		return
+
+	if insufficient_funds_confirmed:
+		return
+
+	if success:
+		return
+
+	if StockOrderManager.pending_orders.is_empty():
+		return
+
+	if (
+		StockOrderManager.get_pending_order_cost()
+		<= StockOrderManager.get_available_cash()
+	):
+		return
+
+	insufficient_funds_confirmed = true
+
+	tutorial_hud.complete_objective(0)
+
+	local_player.set_tutorial_input_locked(true)
+
+	print("TUTORIAL: Insufficient funds demonstrated.")
+
+	await get_tree().create_timer(task_complete_delay).timeout
+
+	await tutorial_hud.hide_task()
+
+	await get_tree().create_timer(next_task_delay).timeout
+
+	_show_stock_budget_instructions()
+
+
+func _show_stock_budget_instructions() -> void:
+	var message: String = (
+		"The store does not currently have enough cash "
+		+ "to purchase all the requested stock.\n\n"
+		+ "You must balance the need for additional "
+		+ "inventory with the money available to the store.\n\n"
+		+ "Retrieve the restock scanner and interact "
+		+ "with a product already on the pending order "
+		+ "to remove it.\n\n"
+		+ "You can then add that product again using "
+		+ "a smaller quantity, or leave it off the order "
+		+ "until more cash becomes available.\n\n"
+		+ "Adjust your pending order until its total "
+		+ "cost is within the available budget."
+	)
+
+	tutorial_popup.show_popup(
+		"Managing Stock Purchases",
+		message
+	)
+
+	await tutorial_popup.accepted
+
+	if not is_instance_valid(local_player):
+		return
+
+	tutorial_hud.show_task(
+		"Prepare an affordable stock order",
+		[
+			"Retrieve the restock scanner.",
+			"Reduce the order cost to within the available budget.",
+			"Return the restock scanner."
+		]
+	)
+
+	restock_scanner_retrieved = false
+	stock_order_affordable = false
+	revised_scanner_returned = false
+
+	tutorial_restock_scanner.allow_pickup = true
+
+	restock_scanner_marker.activate()
+
+	local_player.set_tutorial_input_locked(false)
+
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+
+func _update_insufficient_funds_progress() -> void:
+	if not is_instance_valid(local_player):
+		return
+
+	if not insufficient_funds_confirmed:
+		return
+
+	if tutorial_popup.is_open:
+		return
+
+	if local_player.tutorial_input_locked:
+		return
+
+	var holding_scanner: bool = (
+		local_player.network_holding_restock_scanner
+	)
+
+	# Objective 1: Retrieve the scanner.
+	if not restock_scanner_retrieved:
+		if not holding_scanner:
+			return
+
+		restock_scanner_retrieved = true
+
+		tutorial_hud.complete_objective(0)
+
+		restock_scanner_marker.deactivate()
+
+	# Objective 2: Prepare an affordable order.
+	var order_cost: float = (
+		StockOrderManager.get_pending_order_cost()
+	)
+
+	var available_cash: float = (
+		StockOrderManager.get_available_cash()
+	)
+
+	var affordable: bool = (
+		not StockOrderManager.pending_orders.is_empty()
+		and order_cost > 0.0
+		and order_cost <= available_cash
+	)
+
+	if affordable and not stock_order_affordable:
+		stock_order_affordable = true
+
+		tutorial_hud.complete_objective(1)
+
+		print(
+			"TUTORIAL: Affordable stock order prepared. Cost: ",
+			order_cost,
+			" | Cash: ",
+			available_cash
+		)
+
+	elif not affordable and stock_order_affordable:
+		stock_order_affordable = false
+
+		tutorial_hud.reset_objective(1)
+
+	# Objective 3: Return the scanner.
+	if (
+		stock_order_affordable
+		and not holding_scanner
+		and tutorial_restock_scanner.is_available
+		and not revised_scanner_returned
+	):
+		revised_scanner_returned = true
+
+		_complete_insufficient_funds_task()
+
+
+func _complete_insufficient_funds_task() -> void:
+	insufficient_funds_task_active = false
+
+	tutorial_restock_scanner.allow_pickup = false
+
+	restock_scanner_marker.deactivate()
+
+	tutorial_hud.complete_objective(2)
+
+	local_player.set_tutorial_input_locked(true)
+
+	print("TUTORIAL: Insufficient funds exercise complete.")
+
+	await get_tree().create_timer(task_complete_delay).timeout
+
+	await tutorial_hud.hide_task()
+
+	await get_tree().create_timer(next_task_delay).timeout
+
+	local_player.set_tutorial_input_locked(false)
+
+	_set_stage(TutorialStage.SUBMIT_STOCK_ORDER)
+
+
+### SUBMIT STOCK ORDER
+
+func _start_submit_stock_order_task() -> void:
+	print("TUTORIAL: Ready for stock order submission.")

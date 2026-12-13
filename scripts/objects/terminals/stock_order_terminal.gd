@@ -58,6 +58,10 @@ func _ready() -> void:
 		_on_clock_updated
 	)
 
+	StockOrderManager.available_cash_updated.connect(
+		_update_pending_summary
+	)
+
 	_refresh_display()
 
 	if auto_scroll_enabled:
@@ -186,12 +190,16 @@ func _update_pending_summary() -> void:
 		StockOrderManager.get_pending_order_cost()
 	)
 
-	var summary: String = (
-		"Cost: $%.2f   |   Cash: $%.2f"
-		% [total_cost, StoreManager.store_cash]
+	var available_cash: float = (
+		StockOrderManager.get_available_cash()
 	)
 
-	if total_cost > StoreManager.store_cash:
+	var summary: String = (
+		"Cost: $%.2f   |   Cash: $%.2f"
+		% [total_cost, available_cash]
+	)
+
+	if total_cost > available_cash:
 		summary += "   |   INSUFFICIENT CASH"
 
 	if not StockOrderManager.is_ordering_window_open():
