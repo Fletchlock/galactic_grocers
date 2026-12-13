@@ -420,12 +420,12 @@ func _ready() -> void:
 func _initialize_player_authority() -> void:
 	var is_local_player: bool = is_multiplayer_authority()
 
-	audio_listener.current = is_local_player
-
 	if is_local_player:
+		audio_listener.make_current()
 		add_to_group("local_player")
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	else:
+		audio_listener.queue_free()
 		crosshair.hide()
 
 
