@@ -43,6 +43,7 @@ var doors: Array[Area51AutomaticDoors] = []
 
 func _ready() -> void:
 	OrderManager.enter_tutorial_mode()
+	StockOrderManager.enter_tutorial_mode()
 	
 	var spawn_points: Array[Marker3D] = []
 
@@ -73,6 +74,7 @@ func _ready() -> void:
 
 func _exit_tree() -> void:
 	OrderManager.exit_tutorial_mode()
+	StockOrderManager.exit_tutorial_mode()
 
 
 func _on_player_spawned(player: Node) -> void:

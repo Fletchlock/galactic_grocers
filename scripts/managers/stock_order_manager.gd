@@ -19,6 +19,19 @@ var placed_orders: Array[Dictionary] = []
 
 var next_order_id: int = 1
 
+
+# Tutorial state
+var tutorial_mode: bool = false
+var tutorial_allow_ordering: bool = false
+var tutorial_allow_submission: bool = false
+
+var _saved_pending_orders: Dictionary = {}
+var _saved_pending_order_paths: Array[String] = []
+var _saved_placed_orders: Array[Dictionary] = []
+var _saved_waiting_starter_stock: Dictionary = {}
+var _saved_next_order_id: int = 1
+
+
 # Ordering hours.
 const ORDER_OPEN_HOUR: int = 7
 const ORDER_CLOSE_HOUR: int = 22
@@ -52,6 +65,9 @@ func _ready() -> void:
 
 
 func has_due_deliveries() -> bool:
+	if tutorial_mode:
+		return false
+
 	if not waiting_starter_stock.is_empty():
 		return true
 
@@ -250,6 +266,9 @@ func get_current_window_order_index() -> int:
 
 
 func is_ordering_window_open() -> bool:
+	if tutorial_mode:
+		return tutorial_allow_ordering
+
 	return (
 		DayManager.clock_running
 		and DayManager.current_hour >= ORDER_OPEN_HOUR
@@ -286,6 +305,9 @@ func _on_clock_updated(
 	hour: int,
 	minute: int
 ) -> void:
+	if tutorial_mode:
+		return
+
 	if not multiplayer.is_server():
 		return
 
@@ -343,6 +365,9 @@ func _on_clock_updated(
 
 func place_pending_order() -> bool:
 	if not multiplayer.is_server():
+		return false
+
+	if tutorial_mode and not tutorial_allow_submission:
 		return false
 
 	if not is_ordering_window_open():
@@ -1006,6 +1031,9 @@ func reset_stock_orders() -> void:
 
 
 func spawn_unlock_starter_stock(product_path: String) -> void:
+	if tutorial_mode:
+		return
+
 	if not multiplayer.is_server():
 		return
 
@@ -1026,6 +1054,9 @@ func spawn_unlock_starter_stock(product_path: String) -> void:
 
 
 func _process_waiting_starter_stock() -> void:
+	if tutorial_mode:
+		return
+
 	if not multiplayer.is_server():
 		return
 
@@ -1081,3 +1112,58 @@ func _process_waiting_starter_stock() -> void:
 			)
 
 		waiting_starter_stock.erase(product_path)
+
+
+func enter_tutorial_mode() -> void:
+	if tutorial_mode:
+		return
+
+	# Preserve the regular store's orders.
+	_saved_pending_orders = pending_orders.duplicate(true)
+	_saved_pending_order_paths = pending_order_paths.duplicate()
+	_saved_placed_orders = placed_orders.duplicate(true)
+	_saved_waiting_starter_stock = waiting_starter_stock.duplicate(true)
+	_saved_next_order_id = next_order_id
+
+	tutorial_mode = true
+	tutorial_allow_ordering = false
+	tutorial_allow_submission = false
+
+	# Start with a clean training environment.
+	pending_orders.clear()
+	pending_order_paths.clear()
+	placed_orders.clear()
+	waiting_starter_stock.clear()
+
+	next_order_id = 1
+
+	pending_order_updated.emit(pending_orders)
+	placed_orders_updated.emit()
+
+	print("STOCK MANAGER: Entered tutorial mode.")
+	
+	
+func exit_tutorial_mode() -> void:
+	if not tutorial_mode:
+		return
+
+	# Restore the regular store's orders.
+	pending_orders = _saved_pending_orders.duplicate(true)
+	pending_order_paths = _saved_pending_order_paths.duplicate()
+	placed_orders = _saved_placed_orders.duplicate(true)
+	waiting_starter_stock = _saved_waiting_starter_stock.duplicate(true)
+	next_order_id = _saved_next_order_id
+
+	_saved_pending_orders.clear()
+	_saved_pending_order_paths.clear()
+	_saved_placed_orders.clear()
+	_saved_waiting_starter_stock.clear()
+
+	tutorial_mode = false
+	tutorial_allow_ordering = false
+	tutorial_allow_submission = false
+
+	pending_order_updated.emit(pending_orders)
+	placed_orders_updated.emit()
+
+	print("STOCK MANAGER: Exited tutorial mode.")
