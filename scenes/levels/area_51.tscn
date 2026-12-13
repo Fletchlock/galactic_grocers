@@ -305,7 +305,7 @@ tutorial_order_finish_area = NodePath("../OnlineOrderCheckout/FinishCheckoutArea
 tutorial_restock_scanner = NodePath("../ScannerHolder/RestockScanner")
 restock_scanner_marker = NodePath("../RestockScannerMarker")
 stock_order_terminal_marker = NodePath("../StockOrderTerminalMarker")
-reorder_product_displays = [NodePath("../Products/AppleRed"), NodePath("../Products/Bread"), NodePath("../Products/Flour")]
+reorder_product_displays = [NodePath("../Products/AppleRed"), NodePath("../Products/Bread"), NodePath("../Products/Cereal")]
 
 [node name="TutorialHud" parent="." unique_id=1137761910 instance=ExtResource("41_iqo4q")]
 
