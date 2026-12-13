@@ -271,10 +271,10 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.9102998, -1.1920929e-07, -2
 [node name="RestockScannerMarker" parent="." unique_id=311391406 instance=ExtResource("39_pnpds")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.9161675, -1.1920929e-07, -2.6767764)
 
-[node name="StoclOrderTerminalMarker" parent="." unique_id=1272104562 instance=ExtResource("39_pnpds")]
+[node name="StockOrderTerminalMarker" parent="." unique_id=1272104562 instance=ExtResource("39_pnpds")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.6174195, -1.1920929e-07, -5.1506305)
 
-[node name="TutorialManager" type="Node" parent="." unique_id=1137764132 node_paths=PackedStringArray("tutorial_marker", "tutorial_hud", "tutorial_popup", "stock_room_door", "stock_shelf", "stock_room_marker", "required_product_displays", "tutorial_checkout", "checkout_marker", "customer_product_displays", "tutorial_shopper_spawner", "tutorial_cart", "cart_pickup_marker", "cart_parking_marker", "cart_parking_area", "tutorial_order_accept_area", "order_accept_marker", "tutorial_order_scan_area", "tutorial_order_finish_area")]
+[node name="TutorialManager" type="Node" parent="." unique_id=1137764132 node_paths=PackedStringArray("tutorial_marker", "tutorial_hud", "tutorial_popup", "stock_room_door", "stock_shelf", "stock_room_marker", "required_product_displays", "tutorial_checkout", "checkout_marker", "customer_product_displays", "tutorial_shopper_spawner", "tutorial_cart", "cart_pickup_marker", "cart_parking_marker", "cart_parking_area", "tutorial_order_accept_area", "order_accept_marker", "tutorial_order_scan_area", "tutorial_order_finish_area", "tutorial_restock_scanner", "restock_scanner_marker", "stock_order_terminal_marker", "reorder_product_displays")]
 script = ExtResource("40_l1nuf")
 tutorial_marker = NodePath("../TutorialMarker")
 tutorial_hud = NodePath("../TutorialHud")
@@ -296,6 +296,10 @@ order_accept_marker = NodePath("../OrderAcceptMarker")
 tutorial_order_items = Array[ExtResource("4_xcyna")]([SubResource("Resource_xcyna"), SubResource("Resource_aihn3"), SubResource("Resource_tbp1f"), SubResource("Resource_byipa"), SubResource("Resource_d02fn")])
 tutorial_order_scan_area = NodePath("../OnlineOrderCheckout/ScanArea")
 tutorial_order_finish_area = NodePath("../OnlineOrderCheckout/FinishCheckoutArea")
+tutorial_restock_scanner = NodePath("../ScannerHolder/RestockScanner")
+restock_scanner_marker = NodePath("../RestockScannerMarker")
+stock_order_terminal_marker = NodePath("../StockOrderTerminalMarker")
+reorder_product_displays = [NodePath("../Products/AppleRed"), NodePath("../Products/Bread"), NodePath("../Products/Flour")]
 
 [node name="TutorialHud" parent="." unique_id=1137761910 instance=ExtResource("41_iqo4q")]
 
@@ -831,7 +835,7 @@ transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -1.1
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -1.573087, -2.3841858e-07, 6.961454)
 
 [node name="Shelf_3row_col3" parent="Shelves" unique_id=1731619797 groups=["level_geo"] instance=ExtResource("6_crb0n")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.918062, 0, 2.56636)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.9180603, 3.2305717e-05, 2.5663612)
 
 [node name="Endcap_5row_col2" parent="Shelves" unique_id=540714993 groups=["level_geo"] instance=ExtResource("7_bs0km")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.7174406, 0.0061439513, -3.9316912)
