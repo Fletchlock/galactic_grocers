@@ -1,19 +1,18 @@
 extends Node3D
 
 @export var outline_material: Material
+@export var allow_pickup: bool = true
+
+@onready var scanner_mesh: MeshInstance3D = $ScannerMesh
+@onready var mesh_outline: Node3D = $Area3D/MeshOutline
 
 var is_available: bool = true
-
-
-const MIN_ORDER_QUANTITY: int = 10
-
 var order_selection_active: bool = false
 var selected_product_display: Node = null
 var selected_order_quantity: int = 0
 var selected_max_quantity: int = 0
 
-@onready var scanner_mesh: MeshInstance3D = $ScannerMesh
-@onready var mesh_outline: Node3D = $Area3D/MeshOutline
+const MIN_ORDER_QUANTITY: int = 10
 
 
 func _ready() -> void:
@@ -234,6 +233,9 @@ func get_stock_order_prompt(display: Node) -> String:
 
 
 func get_interaction_prompt_for_player(_player: CharacterBody3D) -> String:
+	if not allow_pickup:
+		return ""
+
 	if not is_available:
 		return ""
 	if _player.has_method("is_holding_equipment"):
@@ -249,6 +251,9 @@ func get_interaction_prompt_position(
 
 
 func request_interact(player: CharacterBody3D) -> void:
+	if not allow_pickup:
+		return
+
 	if player == null:
 		return
 
@@ -262,6 +267,9 @@ func request_interact(player: CharacterBody3D) -> void:
 
 
 func server_claim() -> bool:
+	if not allow_pickup:
+		return false
+
 	if not multiplayer.is_server():
 		return false
 

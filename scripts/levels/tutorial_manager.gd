@@ -54,6 +54,13 @@ enum TutorialStage {
 @export var tutorial_order_scan_area: OnlineCheckoutScanArea
 @export var tutorial_order_finish_area: FinishCheckoutArea
 
+@export_group("Stock Ordering Exercise")
+@export var tutorial_restock_scanner: Node3D
+@export var restock_scanner_marker: TutorialMarker
+@export var stock_order_terminal_marker: TutorialMarker
+@export var reorder_product_displays: Array[Node3D] = []
+@export var tutorial_missing_stock: int = 20
+
 @export_group("Timing")
 @export var task_complete_delay: float = 1.0
 @export var next_task_delay: float = 0.5
@@ -103,6 +110,14 @@ var order_scanning_complete: bool = false
 var order_total_items: int = 0
 var order_scanned_items: int = 0
 
+var reorder_task_active: bool = false
+
+var restock_scanner_retrieved: bool = false
+var restock_products_ordered: bool = false
+var restock_scanner_returned: bool = false
+
+var required_reorder_products: Dictionary = {}
+
 
 func _ready() -> void:
 	tutorial_marker.player_entered.connect(_on_marker_entered)
@@ -122,6 +137,15 @@ func _ready() -> void:
 	order_accept_marker.deactivate()
 	tutorial_order_scan_area.allow_scanning = false
 	tutorial_order_finish_area.allow_finish_checkout = false
+	tutorial_restock_scanner.allow_pickup = false
+
+	restock_scanner_marker.deactivate()
+	stock_order_terminal_marker.deactivate()
+
+	stock_order_terminal_marker.player_entered.connect(
+		_on_stock_order_terminal_reached
+	)
+
 
 func _process(_delta: float) -> void:
 	if stocking_task_active:
@@ -150,6 +174,9 @@ func _process(_delta: float) -> void:
 
 	if order_checkout_active:
 		_update_order_checkout_progress()
+
+	if reorder_task_active:
+		_update_reorder_progress()
 
 
 # --------------------------------------------------
@@ -192,6 +219,9 @@ func _set_stage(stage: TutorialStage) -> void:
 
 		TutorialStage.REORDER_STOCK:
 			_start_reorder_stock_task()
+
+		TutorialStage.INSUFFICIENT_FUNDS:
+			_start_insufficient_funds_task()
 
 
 # --------------------------------------------------
@@ -1627,4 +1657,293 @@ func _complete_online_order_exercise() -> void:
 ### REORDER STOCK
 
 func _start_reorder_stock_task() -> void:
-	print("TUTORIAL: Ready for stock ordering training.")
+	if not is_instance_valid(local_player):
+		return
+
+	if not _prepare_reorder_displays():
+		return
+
+	local_player.set_tutorial_input_locked(true)
+
+	var message: String = (
+		"As human customers purchase products, "
+		+ "your store's inventory will gradually decrease.\n\n"
+		+ "It is your responsibility to ensure that "
+		+ "the shelves remain adequately stocked.\n\n"
+		+ "The restock scanner allows you to identify "
+		+ "missing stock and prepare orders for additional "
+		+ "products.\n\n"
+		+ "Stock orders can normally be prepared between "
+		+ "7 AM and 10 PM. This restriction has been "
+		+ "disabled for this exercise.\n\n"
+		+ "Retrieve the restock scanner to begin."
+	)
+
+	tutorial_popup.show_popup(
+		"Training Exercise 05 — Ordering Stock",
+		message
+	)
+
+	await tutorial_popup.accepted
+
+	if not is_instance_valid(local_player):
+		return
+
+	restock_scanner_retrieved = false
+	restock_products_ordered = false
+	restock_scanner_returned = false
+
+	tutorial_hud.show_task(
+		"Prepare a stock order",
+		[
+			"Retrieve the restock scanner.",
+			"Order stock for the highlighted products (0/3).",
+			"Return the restock scanner.",
+			"Visit the Stock Order Terminal."
+		]
+	)
+
+	StockOrderManager.tutorial_allow_ordering = true
+	StockOrderManager.tutorial_allow_submission = false
+
+	tutorial_restock_scanner.allow_pickup = true
+
+	restock_scanner_marker.activate()
+
+	reorder_task_active = true
+
+	local_player.set_tutorial_input_locked(false)
+
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+
+func _prepare_reorder_displays() -> bool:
+	required_reorder_products.clear()
+
+	# Validate the configured displays.
+	for display: Node3D in reorder_product_displays:
+		if not is_instance_valid(display):
+			continue
+
+		var product: ProductData = display.product_data
+
+		if product == null:
+			continue
+
+		if not display.is_unlocked:
+			continue
+
+		if display.max_quantity < 10:
+			continue
+
+		if product.reorder_cost <= 0.0:
+			continue
+
+		required_reorder_products[product.resource_path] = product
+
+	if required_reorder_products.size() != 3:
+		push_error(
+			"Tutorial: Three unique reorder products are required."
+		)
+		return false
+
+	# Create missing stock on the selected shelves.
+	for display: Node3D in reorder_product_displays:
+		var missing_quantity: int = clampi(
+			tutorial_missing_stock,
+			10,
+			display.max_quantity
+		)
+
+		display.quantity = mini(
+			display.quantity,
+			display.max_quantity - missing_quantity
+		)
+
+	return true
+
+
+func _show_restock_scanner_instructions() -> void:
+	local_player.set_tutorial_input_locked(true)
+
+	var message: String = (
+		"Aim the restock scanner at a product display "
+		+ "to see how much stock is missing.\n\n"
+		+ "Interact with the display to begin preparing "
+		+ "an order for that product.\n\n"
+		+ "Use the mouse wheel to adjust the requested "
+		+ "quantity. The minimum order is 10 units.\n\n"
+		+ "Interact again to confirm the quantity and "
+		+ "add the product to the pending stock order.\n\n"
+		+ "For this exercise, order the maximum available "
+		+ "quantity for each of the three highlighted products."
+	)
+
+	tutorial_popup.show_popup(
+		"Using the Restock Scanner",
+		message
+	)
+
+	await tutorial_popup.accepted
+
+	if not is_instance_valid(local_player):
+		return
+
+	for display: Node3D in reorder_product_displays:
+		if is_instance_valid(display):
+			display.set_tutorial_highlight(true)
+
+	local_player.set_tutorial_input_locked(false)
+
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+
+func _update_reorder_progress() -> void:
+	if not is_instance_valid(local_player):
+		return
+
+	if tutorial_popup.is_open:
+		return
+
+	var holding_scanner: bool = (
+		local_player.network_holding_restock_scanner
+	)
+
+	# Objective 1: Retrieve the scanner.
+	if not restock_scanner_retrieved:
+		if holding_scanner:
+			restock_scanner_retrieved = true
+
+			tutorial_hud.complete_objective(0)
+
+			restock_scanner_marker.deactivate()
+
+			_show_restock_scanner_instructions()
+
+		return
+
+	# Count the required products on the pending order.
+	var ordered_products: int = 0
+
+	for product_path: String in required_reorder_products:
+		if StockOrderManager.get_pending_quantity(product_path) >= 10:
+			ordered_products += 1
+
+	# Update the shelf highlights.
+	for display: Node3D in reorder_product_displays:
+		if not is_instance_valid(display):
+			continue
+
+		var product_path: String = (
+			display.product_data.resource_path
+		)
+
+		var ordered: bool = (
+			StockOrderManager.get_pending_quantity(
+				product_path
+			) >= 10
+		)
+
+		display.set_tutorial_highlight(not ordered)
+
+	# Objective 2: Prepare the pending order.
+	var all_ordered: bool = (
+		ordered_products == required_reorder_products.size()
+	)
+
+	if not all_ordered and restock_products_ordered:
+		restock_products_ordered = false
+
+		tutorial_hud.reset_objective(1)
+
+	if not restock_products_ordered:
+		tutorial_hud.update_objective(
+			1,
+			"Order stock for the highlighted products (%d/3)." % (
+				ordered_products
+			)
+		)
+
+	if all_ordered and not restock_products_ordered:
+		restock_products_ordered = true
+
+		tutorial_hud.complete_objective(1)
+
+		print("TUTORIAL: Pending stock order prepared.")
+
+	# Objective 3: Return the scanner.
+	var scanner_returned: bool = (
+		all_ordered
+		and not holding_scanner
+		and tutorial_restock_scanner.is_available
+	)
+
+	if scanner_returned and not restock_scanner_returned:
+		restock_scanner_returned = true
+
+		tutorial_hud.complete_objective(2)
+
+		stock_order_terminal_marker.activate()
+
+		print("TUTORIAL: Restock scanner returned.")
+
+	elif not scanner_returned and restock_scanner_returned:
+		restock_scanner_returned = false
+
+		tutorial_hud.reset_objective(2)
+
+		stock_order_terminal_marker.deactivate()
+
+
+func _on_stock_order_terminal_reached(
+	player: Node3D
+) -> void:
+	if not reorder_task_active:
+		return
+
+	if player != local_player:
+		return
+
+	if not restock_products_ordered:
+		return
+
+	if not restock_scanner_returned:
+		return
+
+	_complete_reorder_task()
+
+
+func _complete_reorder_task() -> void:
+	reorder_task_active = false
+
+	restock_scanner_marker.deactivate()
+	stock_order_terminal_marker.deactivate()
+
+	for display: Node3D in reorder_product_displays:
+		if is_instance_valid(display):
+			display.set_tutorial_highlight(false)
+
+	tutorial_restock_scanner.allow_pickup = false
+	StockOrderManager.tutorial_allow_ordering = false
+
+	tutorial_hud.complete_objective(3)
+
+	local_player.set_tutorial_input_locked(true)
+
+	print("TUTORIAL: Stock order preparation complete.")
+
+	await get_tree().create_timer(task_complete_delay).timeout
+
+	await tutorial_hud.hide_task()
+
+	await get_tree().create_timer(next_task_delay).timeout
+
+	local_player.set_tutorial_input_locked(false)
+
+	_set_stage(TutorialStage.INSUFFICIENT_FUNDS)
+
+
+### INSUFFICIENT FUNDS
+
+func _start_insufficient_funds_task() -> void:
+	print("TUTORIAL: Ready for insufficient funds training.")
