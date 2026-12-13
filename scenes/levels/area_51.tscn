@@ -240,6 +240,12 @@ _data = {
 [sub_resource type="BoxShape3D" id="BoxShape3D_hd853"]
 size = Vector3(1.7352905, 2.3910522, 0.46868896)
 
+[sub_resource type="BoxShape3D" id="BoxShape3D_byipa"]
+size = Vector3(0.22942504, 0.08247681, 0.20274659)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ejcp2"]
+size = Vector3(0.15701294, 0.2653656, 0.21118164)
+
 [node name="Area51" type="Node3D" unique_id=2054922177 node_paths=PackedStringArray("world_environment", "bulb_meshes")]
 script = ExtResource("1_jdqmc")
 world_environment = NodePath("WorldEnvironment")
@@ -1177,11 +1183,19 @@ transform = Transform3D(-0.70710677, 0, -0.70710677, 0, 1, 0, 0.70710677, 0, -0.
 [node name="ScannerHolder" parent="." unique_id=1085281955 instance=ExtResource("56_tbp1f")]
 transform = Transform3D(-0.81399494, 0, 0.580872, 0, 1, 0, -0.580872, 0, -0.81399494, 2.3553474, 0.9000932, -3.2833142)
 
-[node name="RestockScanner" parent="ScannerHolder" unique_id=542482909 instance=ExtResource("57_byipa")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.1641532e-10, 0.03828448, 0.0038643563)
+[node name="CollisionShape3D" parent="ScannerHolder/ScannerHolderArea" parent_id_path=PackedInt32Array(1085281955, 1043357233) index="0" unique_id=500106047]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.6293945e-05, 0.044045985, 0.05490017)
+shape = SubResource("BoxShape3D_byipa")
 
-[node name="StockOrderTerminal" parent="ScannerHolder" unique_id=1021339745 instance=ExtResource("58_byipa")]
-transform = Transform3D(-0.81399494, 0, -0.580872, 0, 1, 0, 0.580872, 0, -0.81399494, 0.33389258, 0.4834894, 0.938741)
+[node name="RestockScanner" parent="ScannerHolder" unique_id=542482909 instance=ExtResource("57_byipa")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.1920929e-07, 0.03828448, 0.0038642883)
+
+[node name="CollisionShape3D" parent="ScannerHolder/RestockScanner/Area3D" parent_id_path=PackedInt32Array(542482909, 14597974) index="0" unique_id=1347022100]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.0009305477, 0.21735376, -0.007684231)
+shape = SubResource("BoxShape3D_ejcp2")
+
+[node name="StockOrderTerminal" parent="." unique_id=1021339745 instance=ExtResource("58_byipa")]
+transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, 2.628849, 1.8292263, -4.2030716)
 
 [editable path="ControllRoom/Scientist2"]
 [editable path="ControllRoom/file_cabinet2"]
@@ -1208,3 +1222,5 @@ transform = Transform3D(-0.81399494, 0, -0.580872, 0, 1, 0, 0.580872, 0, -0.8139
 [editable path="Products/PeasCan"]
 [editable path="Deliveries/StockShelf"]
 [editable path="Door1/area_51_door_frame"]
+[editable path="ScannerHolder"]
+[editable path="ScannerHolder/RestockScanner"]
