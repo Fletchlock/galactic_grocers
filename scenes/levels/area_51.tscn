@@ -57,6 +57,7 @@
 [ext_resource type="ArrayMesh" uid="uid://cbgg83hnuow8b" path="res://assets/models/npc/npc_shopper_07_npc_mesh_02_005.res" id="51_y74r3"]
 [ext_resource type="PackedScene" uid="uid://clwkhisl0383x" path="res://scenes/objects/terminals/scanner_holder.tscn" id="56_tbp1f"]
 [ext_resource type="PackedScene" uid="uid://dccshi4p6fj81" path="res://scenes/objects/terminals/restock_scanner.tscn" id="57_byipa"]
+[ext_resource type="PackedScene" uid="uid://bnq50hel33ipw" path="res://scenes/objects/terminals/stock_order_terminal.tscn" id="58_byipa"]
 
 [sub_resource type="Resource" id="Resource_xcyna"]
 script = ExtResource("4_xcyna")
@@ -266,6 +267,12 @@ deactivate_on_player_enter = false
 
 [node name="OrderAcceptMarker" parent="." unique_id=1366926845 instance=ExtResource("39_pnpds")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.9102998, -1.1920929e-07, -2.4771419)
+
+[node name="RestockScannerMarker" parent="." unique_id=311391406 instance=ExtResource("39_pnpds")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.9161675, -1.1920929e-07, -2.6767764)
+
+[node name="StoclOrderTerminalMarker" parent="." unique_id=1272104562 instance=ExtResource("39_pnpds")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.6174195, -1.1920929e-07, -5.1506305)
 
 [node name="TutorialManager" type="Node" parent="." unique_id=1137764132 node_paths=PackedStringArray("tutorial_marker", "tutorial_hud", "tutorial_popup", "stock_room_door", "stock_shelf", "stock_room_marker", "required_product_displays", "tutorial_checkout", "checkout_marker", "customer_product_displays", "tutorial_shopper_spawner", "tutorial_cart", "cart_pickup_marker", "cart_parking_marker", "cart_parking_area", "tutorial_order_accept_area", "order_accept_marker", "tutorial_order_scan_area", "tutorial_order_finish_area")]
 script = ExtResource("40_l1nuf")
@@ -1168,6 +1175,9 @@ transform = Transform3D(-0.81399494, 0, 0.580872, 0, 1, 0, -0.580872, 0, -0.8139
 
 [node name="RestockScanner" parent="ScannerHolder" unique_id=542482909 instance=ExtResource("57_byipa")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.1641532e-10, 0.03828448, 0.0038643563)
+
+[node name="StockOrderTerminal" parent="ScannerHolder" unique_id=1021339745 instance=ExtResource("58_byipa")]
+transform = Transform3D(-0.81399494, 0, -0.580872, 0, 1, 0, 0.580872, 0, -0.81399494, 0.33389258, 0.4834894, 0.938741)
 
 [editable path="ControllRoom/Scientist2"]
 [editable path="ControllRoom/file_cabinet2"]
