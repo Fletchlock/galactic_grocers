@@ -123,6 +123,11 @@ var insufficient_funds_confirmed: bool = false
 var stock_order_affordable: bool = false
 var revised_scanner_returned: bool = false
 
+var stock_submission_active: bool = false
+var tutorial_placed_stock_order: Dictionary = {}
+var stock_cash_before_purchase: float = 0.0
+
+
 func _ready() -> void:
 	tutorial_marker.player_entered.connect(_on_marker_entered)
 	stock_room_marker.player_entered.connect(_on_stock_room_marker_entered)
@@ -236,6 +241,9 @@ func _set_stage(stage: TutorialStage) -> void:
 
 		TutorialStage.SUBMIT_STOCK_ORDER:
 			_start_submit_stock_order_task()
+
+		TutorialStage.RECEIVE_DELIVERY:
+			_start_receive_delivery_task()
 
 
 # --------------------------------------------------
@@ -1711,9 +1719,9 @@ func _start_reorder_stock_task() -> void:
 		"Prepare a stock order",
 		[
 			"Retrieve the restock scanner.",
-			"Order stock for the highlighted products (0/3).",
+			"Order the maximum quantity for each highlighted product (0/3).",
 			"Return the restock scanner.",
-			"Visit the Stock Order Terminal."
+			"Visit the Stock Order Terminal inside the stock room."
 		]
 	)
 
@@ -1836,14 +1844,9 @@ func _update_reorder_progress() -> void:
 
 		return
 
-	# Count the required products on the pending order.
+	# Count correctly ordered products and update highlights.
 	var ordered_products: int = 0
 
-	for product_path: String in required_reorder_products:
-		if StockOrderManager.get_pending_quantity(product_path) >= 10:
-			ordered_products += 1
-
-	# Update the shelf highlights.
 	for display: Node3D in reorder_product_displays:
 		if not is_instance_valid(display):
 			continue
@@ -1852,11 +1855,21 @@ func _update_reorder_progress() -> void:
 			display.product_data.resource_path
 		)
 
-		var ordered: bool = (
-			StockOrderManager.get_pending_quantity(
-				product_path
-			) >= 10
+		var missing_quantity: int = (
+			display.max_quantity - display.quantity
 		)
+
+		var pending_quantity: int = (
+			StockOrderManager.get_pending_quantity(product_path)
+		)
+
+		var ordered: bool = (
+			pending_quantity == missing_quantity
+			and pending_quantity >= 10
+		)
+
+		if ordered:
+			ordered_products += 1
 
 		display.set_tutorial_highlight(not ordered)
 
@@ -1873,7 +1886,7 @@ func _update_reorder_progress() -> void:
 	if not restock_products_ordered:
 		tutorial_hud.update_objective(
 			1,
-			"Order stock for the highlighted products (%d/3)." % (
+			"Order the maximum quantity for each highlighted product (%d/3)." % (
 				ordered_products
 			)
 		)
@@ -2044,6 +2057,12 @@ func _on_tutorial_stock_order_result(
 	success: bool,
 	_message: String
 ) -> void:
+	if stock_submission_active:
+		if success and not StockOrderManager.placed_orders.is_empty():
+			_complete_stock_submission_task()
+
+		return
+
 	if not insufficient_funds_task_active:
 		return
 
@@ -2226,4 +2245,135 @@ func _complete_insufficient_funds_task() -> void:
 ### SUBMIT STOCK ORDER
 
 func _start_submit_stock_order_task() -> void:
-	print("TUTORIAL: Ready for stock order submission.")
+	if not is_instance_valid(local_player):
+		return
+
+	local_player.set_tutorial_input_locked(true)
+
+	stock_submission_active = false
+	tutorial_placed_stock_order.clear()
+
+	stock_cash_before_purchase = (
+		StockOrderManager.get_available_cash()
+	)
+
+	var message: String = (
+		"Your pending stock order is now within "
+		+ "the available budget.\n\n"
+		+ "Stock orders must be submitted using the "
+		+ "Stock Order Terminal before they are purchased.\n\n"
+		+ "Orders placed before noon will arrive "
+		+ "between 6 PM and 7 PM that evening.\n\n"
+		+ "Orders placed from noon onward will arrive "
+		+ "between 8 AM and 9 AM the following morning.\n\n"
+		+ "Return to the Stock Order Terminal and "
+		+ "place your revised stock order."
+	)
+
+	tutorial_popup.show_popup(
+		"Training Exercise 07 — Submitting Stock Orders",
+		message
+	)
+
+	await tutorial_popup.accepted
+
+	if not is_instance_valid(local_player):
+		return
+
+	tutorial_hud.show_task(
+		"Submit the stock order",
+		[
+			"Place the pending stock order at the terminal."
+		]
+	)
+
+	StockOrderManager.tutorial_allow_ordering = true
+	StockOrderManager.tutorial_allow_submission = true
+
+	stock_submission_active = true
+
+	stock_order_terminal_marker.activate()
+
+	local_player.set_tutorial_input_locked(false)
+
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+
+func _complete_stock_submission_task() -> void:
+	if not stock_submission_active:
+		return
+
+	stock_submission_active = false
+
+	StockOrderManager.tutorial_allow_submission = false
+	StockOrderManager.tutorial_allow_ordering = false
+
+	stock_order_terminal_marker.deactivate()
+
+	tutorial_placed_stock_order = (
+		StockOrderManager.placed_orders.back().duplicate(true)
+	)
+
+	tutorial_hud.complete_objective(0)
+
+	local_player.set_tutorial_input_locked(true)
+
+	var purchase_cost: float = float(
+		tutorial_placed_stock_order["total_cost"]
+	)
+
+	var remaining_cash: float = (
+		StockOrderManager.get_available_cash()
+	)
+
+	print(
+		"TUTORIAL: Stock order successfully placed."
+	)
+
+	print(
+		"TUTORIAL: Cash before purchase: ",
+		stock_cash_before_purchase,
+		" | Cost: ",
+		purchase_cost,
+		" | Remaining cash: ",
+		remaining_cash
+	)
+
+	await get_tree().create_timer(task_complete_delay).timeout
+
+	await tutorial_hud.hide_task()
+
+	await get_tree().create_timer(next_task_delay).timeout
+
+	var message: String = (
+		"Your stock order has been successfully placed.\n\n"
+		+ "Purchase cost: $%.2f\n" % purchase_cost
+		+ "Remaining store cash: $%.2f\n\n" % remaining_cash
+		+ "The Stock Order Terminal now displays your "
+		+ "order under Awaiting Delivery, along with "
+		+ "its scheduled arrival time.\n\n"
+		+ "For training purposes, we will arrange for "
+		+ "your delivery to arrive shortly."
+	)
+
+	tutorial_popup.show_popup(
+		"Training Exercise 07 — Complete",
+		message
+	)
+
+	await tutorial_popup.accepted
+
+	if not is_instance_valid(local_player):
+		return
+
+	local_player.set_tutorial_input_locked(false)
+
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+	_set_stage(TutorialStage.RECEIVE_DELIVERY)
+
+
+### RECEIVE DELIVERY
+
+func _start_receive_delivery_task() -> void:
+	print("TUTORIAL: Ready for delivery training.")

@@ -45,6 +45,12 @@ func get_interaction_prompt_for_player(
 			return "Place Stock Order"
 
 		ButtonAction.CANCEL_ORDER:
+			if (
+				StockOrderManager.tutorial_mode
+				and not StockOrderManager.tutorial_allow_cancellation
+			):
+				return ""
+
 			return "Cancel Stock Order"
 
 	return ""

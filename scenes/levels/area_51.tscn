@@ -275,7 +275,7 @@ deactivate_on_player_enter = false
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.9102998, -1.1920929e-07, -2.4771419)
 
 [node name="RestockScannerMarker" parent="." unique_id=311391406 instance=ExtResource("39_pnpds")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.9161675, -1.1920929e-07, -2.6767764)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.8990211, -1.1920929e-07, 0.9945748)
 
 [node name="StockOrderTerminalMarker" parent="." unique_id=1272104562 instance=ExtResource("39_pnpds")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.6174195, -1.1920929e-07, -5.1506305)
@@ -1181,7 +1181,7 @@ shape = SubResource("BoxShape3D_hd853")
 transform = Transform3D(-0.70710677, 0, -0.70710677, 0, 1, 0, 0.70710677, 0, -0.70710677, 3.8424358, -1.4901161e-07, -5.2096624)
 
 [node name="ScannerHolder" parent="." unique_id=1085281955 instance=ExtResource("56_tbp1f")]
-transform = Transform3D(-0.81399494, 0, 0.580872, 0, 1, 0, -0.580872, 0, -0.81399494, 2.3553474, 0.9000932, -3.2833142)
+transform = Transform3D(-0.9095949, 0, -0.41549632, 0, 1, 0, 0.41549632, 0, -0.9095949, 2.7553058, 0.25249994, 1.0355911)
 
 [node name="CollisionShape3D" parent="ScannerHolder/ScannerHolderArea" parent_id_path=PackedInt32Array(1085281955, 1043357233) index="0" unique_id=500106047]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.6293945e-05, 0.044045985, 0.05490017)

@@ -32,6 +32,7 @@ var _saved_placed_orders: Array[Dictionary] = []
 var _saved_waiting_starter_stock: Dictionary = {}
 var _saved_next_order_id: int = 1
 var tutorial_cash: float = 0.0
+var tutorial_allow_cancellation: bool = false
 
 # Ordering hours.
 const ORDER_OPEN_HOUR: int = 7
@@ -558,6 +559,9 @@ func _request_cancel_order() -> void:
 
 func _server_cancel_order(peer_id: int) -> void:
 	if not multiplayer.is_server():
+		return
+
+	if tutorial_mode and not tutorial_allow_cancellation:
 		return
 
 	if DayManager.is_player_punched_out(peer_id):
