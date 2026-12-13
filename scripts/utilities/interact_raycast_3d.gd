@@ -57,7 +57,7 @@ func _process(_delta: float) -> void:
 	if collider == null:
 		_clear_interaction()
 		return
-
+	
 	# Scanner targeting.
 	if player_character.get("held_restock_scanner") != null:
 		var scanner: Node3D = player_character.get(
