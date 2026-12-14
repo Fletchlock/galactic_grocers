@@ -184,6 +184,7 @@ var _smoothed_checkout_blend: float = 0.0
 # Interaction and equipment.
 @onready var interact_raycast_3d: RayCast3D = $FirstPersonCameraPivot/FirstPersonCamera/InteractRaycast3D
 @onready var held_item_holder: Node3D = $FirstPersonCameraPivot/HeldItemHolder
+@onready var held_mop_holder: Node3D = $FirstPersonCameraPivot/HeldMopHolder
 @onready var held_box_holder: Node3D = $FirstPersonCameraPivot/HeldBoxHolder
 @onready var player_equipment: PlayerEquipment = $PlayerEquipment
 @onready var player_checkout: PlayerCheckout = $PlayerCheckout
@@ -2361,7 +2362,7 @@ func _grant_mop() -> void:
 		return
 
 	held_mop = player_equipment.create_local_mop_visual(
-		held_item_holder,
+		held_mop_holder,
 		mop_hold_position,
 		mop_hold_rotation
 	)
