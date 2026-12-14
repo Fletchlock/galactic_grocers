@@ -177,7 +177,7 @@ depth = 0.03
 
 [sub_resource type="TextMesh" id="TextMesh_a7nea"]
 material = SubResource("StandardMaterial3D_hd853")
-text = "STOCK ROOM"
+text = "STOCKROOM"
 font = ExtResource("5_bs0km")
 font_size = 24
 depth = 0.03
