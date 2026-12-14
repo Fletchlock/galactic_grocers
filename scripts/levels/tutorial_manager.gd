@@ -168,6 +168,7 @@ var delivery_objective_indices: Dictionary = {}
 var completed_delivery_products: Array[String] = []
 
 var final_test_active: bool = false
+var final_checkout_reached: bool = false
 
 var final_customers_spawned: int = 0
 var final_customers_served: int = 0
@@ -648,19 +649,49 @@ func _start_checkout_intro_task() -> void:
 
 
 func _on_checkout_marker_entered(player: Node3D) -> void:
-	if not checkout_intro_active:
-		return
-
-	if checkout_marker_reached:
-		return
-
 	if player != local_player:
 		return
 
-	checkout_marker_reached = true
-	checkout_marker.deactivate()
+	# Checkout introduction.
+	if checkout_intro_active:
+		if checkout_marker_reached:
+			return
 
-	tutorial_hud.complete_objective(0)
+		checkout_marker_reached = true
+
+		checkout_marker.deactivate()
+
+		tutorial_hud.complete_objective(0)
+
+		return
+
+	# Final store operations test.
+	if final_test_active:
+		if final_checkout_reached:
+			return
+
+		final_checkout_reached = true
+
+		checkout_marker.deactivate()
+
+		tutorial_hud.complete_objective(0)
+
+		print("TUTORIAL: Player reached checkout for final test.")
+
+		await get_tree().create_timer(
+			final_test_customer_delay
+		).timeout
+
+		if not is_inside_tree():
+			return
+
+		if not final_test_active:
+			return
+
+		if not is_instance_valid(local_player):
+			return
+
+		_spawn_final_test_customer()
 	
 	
 func _update_checkout_intro() -> void:
@@ -1030,11 +1061,9 @@ func _update_checkout_exit_task() -> void:
 
 	tutorial_hud.complete_objective(0)
 
-	await get_tree().create_timer(task_complete_delay).timeout
+	local_player.set_tutorial_input_locked(false)
 
 	await tutorial_hud.hide_task()
-
-	await get_tree().create_timer(next_task_delay).timeout
 
 	_set_stage(TutorialStage.CART_INTRO)
 
@@ -1047,6 +1076,13 @@ func _update_checkout_guidance() -> void:
 	if tutorial_popup.is_open:
 		_clear_checkout_guidance()
 		return
+
+	# Highlight the scanner during the checkout introduction.
+	if checkout_intro_active and checkout_marker_reached:
+		if not local_player.checkout_mode_active:
+			tutorial_checkout.set_scanner_guidance(true)
+			tutorial_checkout.set_bag_guidance(false)
+			return
 
 	if not local_player.checkout_mode_active:
 		_clear_checkout_guidance()
@@ -1096,6 +1132,10 @@ func _start_cart_intro_task() -> void:
 	if not is_instance_valid(local_player):
 		return
 
+	local_player.set_tutorial_input_locked(false)
+
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
 	cart_retrieved = false
 	cart_inside_parking = false
 
@@ -1113,10 +1153,6 @@ func _start_cart_intro_task() -> void:
 	cart_pickup_marker.activate()
 
 	cart_intro_active = true
-
-	local_player.set_tutorial_input_locked(false)
-
-	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 
 func _set_tutorial_cart_enabled(enabled: bool) -> void:
@@ -2752,6 +2788,8 @@ func _start_final_test_task() -> void:
 	if not _prepare_final_test_inventory():
 		return
 
+	final_checkout_reached = false
+
 	final_customers_spawned = 0
 	final_customers_served = 0
 	final_orders_completed = 0
@@ -2780,6 +2818,7 @@ func _start_final_test_task() -> void:
 	tutorial_hud.show_task(
 		"Final Store Operations Test",
 		[
+			"Stand at the Checkout.",
 			"Serve customers (0/5).",
 			"Complete online orders (0/2)."
 		]
@@ -2789,16 +2828,9 @@ func _start_final_test_task() -> void:
 
 	local_player.set_tutorial_input_locked(false)
 
+	checkout_marker.activate()
+
 	print("TUTORIAL: Final store operations test started.")
-
-	await get_tree().create_timer(
-		final_test_customer_delay
-	).timeout
-
-	if not final_test_active:
-		return
-
-	_spawn_final_test_customer()
 
 
 func _prepare_final_test_inventory() -> bool:
@@ -3041,7 +3073,7 @@ func _on_final_customer_finished(
 	final_customers_served += 1
 
 	tutorial_hud.update_objective(
-		0,
+		1,
 		"Serve customers (%d/5)." % (
 			final_customers_served
 		)
@@ -3056,7 +3088,7 @@ func _on_final_customer_finished(
 	)
 
 	if final_customers_served >= 5:
-		tutorial_hud.complete_objective(0)
+		tutorial_hud.complete_objective(1)
 
 	# Customer 1 has left. Spawn customer 2.
 	if customer_number == 1:
@@ -3162,14 +3194,14 @@ func _update_final_test_order_progress() -> void:
 	tutorial_order_finish_area.allow_finish_checkout = false
 
 	tutorial_hud.update_objective(
-		1,
+		2,
 		"Complete online orders (%d/2)." % (
 			final_orders_completed
 		)
 	)
 
 	# First online order completed.
-	if final_orders_completed == 1:
+	if final_orders_completed == 2:
 		await get_tree().create_timer(
 			final_test_customer_delay
 		).timeout
@@ -3233,6 +3265,7 @@ func _complete_final_test() -> void:
 
 	tutorial_hud.complete_objective(0)
 	tutorial_hud.complete_objective(1)
+	tutorial_hud.complete_objective(2)
 
 	print("TUTORIAL: Final store operations test complete.")
 
