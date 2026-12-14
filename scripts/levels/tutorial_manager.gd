@@ -250,9 +250,8 @@ func _process(_delta: float) -> void:
 
 	if customer_checkout_task_active:
 		_update_customer_checkout_progress()
-		_update_checkout_guidance()
-	else:
-		_clear_checkout_guidance()
+
+	_update_checkout_guidance()
 
 	if checkout_exit_task_active:
 		_update_checkout_exit_task()
@@ -269,10 +268,7 @@ func _process(_delta: float) -> void:
 	if order_checkout_active:
 		_update_order_checkout_progress()
 
-	if current_stage == TutorialStage.FIRST_ONLINE_ORDER:
-		_update_online_order_guidance()
-	else:
-		_clear_online_order_guidance()
+	_update_online_order_guidance()
 
 	if reorder_task_active:
 		_update_reorder_progress()
@@ -1798,6 +1794,12 @@ func _update_online_order_guidance() -> void:
 		).is_empty()
 	)
 
+	var can_finish_checkout: bool = (
+		not tutorial_order_finish_area.get_interaction_prompt(
+			local_player
+		).is_empty()
+	)
+
 	# Disable scanner guidance while entering a produce code.
 	var hud: Node = get_tree().get_first_node_in_group(
 		"day_time_hud"
@@ -1813,6 +1815,10 @@ func _update_online_order_guidance() -> void:
 	if is_instance_valid(online_scanner_highlight):
 		online_scanner_highlight.set_highlight(can_scan_product)
 
+	if is_instance_valid(finish_checkout_highlight):
+		finish_checkout_highlight.set_highlight(
+			can_finish_checkout
+		)
 
 func _clear_online_order_guidance() -> void:
 	if is_instance_valid(accept_order_highlight):
@@ -1821,6 +1827,8 @@ func _clear_online_order_guidance() -> void:
 	if is_instance_valid(online_scanner_highlight):
 		online_scanner_highlight.set_highlight(false)
 
+	if is_instance_valid(finish_checkout_highlight):
+		finish_checkout_highlight.set_highlight(false)
 
 ### REORDER STOCK
 
@@ -2634,7 +2642,7 @@ func _complete_delivery_arrival_task() -> void:
 
 	tutorial_hud.complete_objective(1)
 
-	local_player.set_tutorial_input_locked(true)
+	local_player.set_tutorial_input_locked(false)
 
 	print("TUTORIAL: Player reached delivery area.")
 

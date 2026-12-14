@@ -4,8 +4,8 @@ class_name PulsingHighlight
 
 @export_group("Pulse Settings")
 @export var minimum_alpha: float = 0.05
-@export var maximum_alpha: float = 0.25
-@export var pulse_duration: float = 0.75
+@export var maximum_alpha: float = 0.10
+@export var pulse_duration: float = 0.5
 
 var highlight_material: StandardMaterial3D
 var pulse_tween: Tween
