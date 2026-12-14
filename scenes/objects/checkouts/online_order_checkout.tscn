@@ -221,8 +221,14 @@ visible = false
 mesh = ExtResource("12_eh3w1")
 script = ExtResource("13_vh1sd")
 
-[node name="AcceptOrderHightlight" type="MeshInstance3D" parent="GuidanceHighlights" unique_id=607598796]
+[node name="AcceptOrderHighlight" type="MeshInstance3D" parent="GuidanceHighlights" unique_id=607598796]
 transform = Transform3D(0.23202074, 0, 0, 0, 0.09341507, 0, 0, 0, 0.14440843, -0.25291935, 0.9458987, 1.4350382)
+visible = false
+mesh = SubResource("ArrayMesh_p387g")
+script = ExtResource("13_vh1sd")
+
+[node name="FinishCheckoutHighlight" type="MeshInstance3D" parent="GuidanceHighlights" unique_id=830873683]
+transform = Transform3D(0.30507886, 0, 0, 0, 0.104091555, 0, 0, 0, 0.58561856, -0.20954794, 0.9600337, 0.89311314)
 visible = false
 mesh = SubResource("ArrayMesh_p387g")
 script = ExtResource("13_vh1sd")

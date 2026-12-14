@@ -53,6 +53,9 @@ enum TutorialStage {
 @export var tutorial_order_items: Array[OrderItem] = []
 @export var tutorial_order_scan_area: OnlineCheckoutScanArea
 @export var tutorial_order_finish_area: FinishCheckoutArea
+@export var online_scanner_highlight: PulsingHighlight
+@export var accept_order_highlight: PulsingHighlight
+@export var finish_checkout_highlight: PulsingHighlight
 
 @export_group("Stock Ordering Exercise")
 @export var tutorial_restock_scanner: Node3D
@@ -265,6 +268,11 @@ func _process(_delta: float) -> void:
 
 	if order_checkout_active:
 		_update_order_checkout_progress()
+
+	if current_stage == TutorialStage.FIRST_ONLINE_ORDER:
+		_update_online_order_guidance()
+	else:
+		_clear_online_order_guidance()
 
 	if reorder_task_active:
 		_update_reorder_progress()
@@ -1767,6 +1775,51 @@ func _complete_online_order_exercise() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 	_set_stage(TutorialStage.REORDER_STOCK)
+
+
+func _update_online_order_guidance() -> void:
+	if not is_instance_valid(local_player):
+		_clear_online_order_guidance()
+		return
+
+	if tutorial_popup.is_open:
+		_clear_online_order_guidance()
+		return
+
+	var can_accept_order: bool = (
+		not tutorial_order_accept_area.get_interaction_prompt(
+			local_player
+		).is_empty()
+	)
+
+	var can_scan_product: bool = (
+		not tutorial_order_scan_area.get_interaction_prompt(
+			local_player
+		).is_empty()
+	)
+
+	# Disable scanner guidance while entering a produce code.
+	var hud: Node = get_tree().get_first_node_in_group(
+		"day_time_hud"
+	)
+
+	if is_instance_valid(hud):
+		if is_instance_valid(hud.barcode_hud):
+			can_scan_product = false
+
+	if is_instance_valid(accept_order_highlight):
+		accept_order_highlight.set_highlight(can_accept_order)
+
+	if is_instance_valid(online_scanner_highlight):
+		online_scanner_highlight.set_highlight(can_scan_product)
+
+
+func _clear_online_order_guidance() -> void:
+	if is_instance_valid(accept_order_highlight):
+		accept_order_highlight.set_highlight(false)
+
+	if is_instance_valid(online_scanner_highlight):
+		online_scanner_highlight.set_highlight(false)
 
 
 ### REORDER STOCK
