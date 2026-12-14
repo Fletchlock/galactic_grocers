@@ -79,6 +79,19 @@ enum TutorialStage {
 @export var tutorial_punch_clock: PunchClock
 @export var punch_clock_marker: TutorialMarker
 
+@export_group("Exit Sequence")
+@export var exit_door_1: Area51AutomaticDoors
+@export var exit_door_5: Area51AutomaticDoors
+@export var exit_door_6: Area51AutomaticDoors
+@export var exit_door_7: Area51AutomaticDoors
+
+@export var door_1_marker: TutorialMarker
+@export var hallway_marker_1: TutorialMarker
+@export var hallway_marker_2: TutorialMarker
+@export var hallway_marker_3: TutorialMarker
+@export var hallway_marker_4: TutorialMarker
+@export var exit_marker: TutorialMarker
+
 @export_group("Timing")
 @export var task_complete_delay: float = 1.0
 @export var next_task_delay: float = 0.5
@@ -167,6 +180,11 @@ var final_shopping_lists: Array = []
 
 var punch_out_task_active: bool = false
 
+var exit_sequence_active: bool = false
+var exit_sequence_index: int = 0
+
+var exit_sequence_markers: Array[TutorialMarker] = []
+
 
 func _ready() -> void:
 	tutorial_marker.player_entered.connect(_on_marker_entered)
@@ -216,6 +234,8 @@ func _ready() -> void:
 	tutorial_punch_clock.tutorial_punched_out.connect(
 		_on_tutorial_punched_out
 	)
+
+	_setup_exit_sequence()
 
 
 func _process(_delta: float) -> void:
@@ -3341,4 +3361,148 @@ func _on_tutorial_punched_out() -> void:
 ### EXIT STORE
 
 func _start_exit_store_task() -> void:
-	print("TUTORIAL: Ready to exit Area 51.")
+	if not is_instance_valid(local_player):
+		return
+
+	local_player.set_tutorial_input_locked(true)
+
+	var message: String = (
+		"Congratulations, subject!\n\n"
+		+ "You have successfully completed your "
+		+ "training here at Area 51 and demonstrated "
+		+ "your ability to operate within a human "
+		+ "retail environment.\n\n"
+		+ "You are now cleared to leave the training "
+		+ "facility through the main door.\n\n"
+		+ "Follow the signs through the facility "
+		+ "to the exit.\n\n"
+		+ "Transport to your first Earth assignment "
+		+ "is awaiting you on the surface.\n\n"
+		+ "Good luck, subject. We will be in touch..."
+	)
+
+	tutorial_popup.show_popup(
+		"Training Complete",
+		message
+	)
+
+	await tutorial_popup.accepted
+
+	if not is_instance_valid(local_player):
+		return
+
+	tutorial_hud.show_task(
+		"Depart Area 51",
+		[
+			"Follow the signs to the exit."
+		]
+	)
+
+	exit_sequence_active = true
+	exit_sequence_index = 0
+
+	exit_door_1.set_locked(false)
+
+	# Lower the forcefield barrier here when implemented.
+
+	local_player.set_tutorial_input_locked(false)
+
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+	door_1_marker.activate()
+
+	print("TUTORIAL: Training complete. Exit authorized.")
+
+
+func _setup_exit_sequence() -> void:
+	exit_sequence_markers = [
+		door_1_marker,
+		hallway_marker_1,
+		hallway_marker_2,
+		hallway_marker_3,
+		hallway_marker_4,
+		exit_marker
+	]
+
+	for index: int in range(exit_sequence_markers.size()):
+		var marker: TutorialMarker = (
+			exit_sequence_markers[index]
+		)
+
+		marker.deactivate()
+
+		marker.player_entered.connect(
+			_on_exit_marker_reached.bind(index)
+		)
+
+
+func _on_exit_marker_reached(
+	player: Node3D,
+	marker_index: int
+) -> void:
+	if not exit_sequence_active:
+		return
+
+	if player != local_player:
+		return
+
+	if marker_index != exit_sequence_index:
+		return
+
+	match marker_index:
+		0:
+			# Door1Marker reached.
+			exit_door_5.set_locked(false)
+
+		1:
+			# HallwayMarker1 reached.
+			pass
+
+		2:
+			# HallwayMarker2 reached.
+			pass
+
+		3:
+			# HallwayMarker3 reached.
+			exit_door_6.set_locked(false)
+
+		4:
+			# HallwayMarker4 reached.
+			exit_door_7.set_locked(false)
+
+		5:
+			# ExitMarker reached.
+			_complete_exit_sequence()
+			return
+
+	exit_sequence_index += 1
+
+	print(
+		"TUTORIAL: Exit marker reached: ",
+		marker_index + 1,
+		"/",
+		exit_sequence_markers.size()
+	)
+
+	exit_sequence_markers[exit_sequence_index].activate()
+
+
+func _complete_exit_sequence() -> void:
+	if not exit_sequence_active:
+		return
+
+	exit_sequence_active = false
+
+	tutorial_hud.complete_objective(0)
+
+	print("TUTORIAL: Exit reached.")
+
+	print("TUTORIAL: Area 51 training completed.")
+
+	_set_stage(TutorialStage.COMPLETED)
+
+	await get_tree().create_timer(
+		task_complete_delay
+	).timeout
+
+	await tutorial_hud.hide_task()
