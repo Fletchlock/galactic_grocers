@@ -98,7 +98,6 @@ var cart_inside_parking: bool = false
 
 var tutorial_order: OrderData = null
 var order_accept_task_active: bool = false
-
 var order_picking_active: bool = false
 var order_cart_retrieved: bool = false
 var order_products_collected: bool = false
@@ -110,16 +109,13 @@ var highlighted_order_displays: Array[Node3D] = []
 
 var order_checkout_active: bool = false
 var order_scanning_complete: bool = false
-
 var order_total_items: int = 0
 var order_scanned_items: int = 0
 
 var reorder_task_active: bool = false
-
 var restock_scanner_retrieved: bool = false
 var restock_products_ordered: bool = false
 var restock_scanner_returned: bool = false
-
 var required_reorder_products: Dictionary = {}
 
 var insufficient_funds_task_active: bool = false
@@ -133,8 +129,13 @@ var stock_cash_before_purchase: float = 0.0
 
 var delivery_task_active: bool = false
 var tutorial_delivery_arrived: bool = false
-
 var delivered_product_quantities: Dictionary = {}
+
+var delivery_restock_active: bool = false
+var delivery_restock_displays: Array[Node3D] = []
+var delivery_starting_quantities: Dictionary = {}
+var delivery_objective_indices: Dictionary = {}
+var completed_delivery_products: Array[String] = []
 
 
 func _ready() -> void:
@@ -209,6 +210,9 @@ func _process(_delta: float) -> void:
 	if insufficient_funds_task_active:
 		_update_insufficient_funds_progress()
 
+	if delivery_restock_active:
+		_update_delivery_restock_progress()
+
 
 # --------------------------------------------------
 # STAGE MANAGEMENT
@@ -259,6 +263,9 @@ func _set_stage(stage: TutorialStage) -> void:
 
 		TutorialStage.RECEIVE_DELIVERY:
 			_start_receive_delivery_task()
+
+		TutorialStage.FINAL_TEST:
+			_start_final_test_task()
 
 
 # --------------------------------------------------
@@ -1733,7 +1740,7 @@ func _start_reorder_stock_task() -> void:
 	tutorial_hud.show_task(
 		"Prepare a stock order",
 		[
-			"Retrieve the restock scanner.",
+			"Retrieve the restock scanner from under the checkout counter.",
 			"Order the maximum quantity for each highlighted product (0/3).",
 			"Return the restock scanner.",
 			"Visit the Stock Order Terminal inside the stock room."
@@ -2519,6 +2526,178 @@ func _complete_delivery_arrival_task() -> void:
 
 
 func _start_delivery_restock_task() -> void:
+	if not is_instance_valid(local_player):
+		return
+
+	if not _prepare_delivery_restock():
+		local_player.set_tutorial_input_locked(false)
+		return
+
+	var objectives: Array[String] = []
+
+	for display: Node3D in delivery_restock_displays:
+		var product: ProductData = display.product_data
+		var product_path: String = product.resource_path
+
+		var required_quantity: int = int(
+			delivered_product_quantities[product_path]
+		)
+
+		delivery_objective_indices[product_path] = (
+			objectives.size()
+		)
+
+		objectives.append(
+			"Restock %s (0/%d)." % [
+				product.display_name,
+				required_quantity
+			]
+		)
+
+		display.set_tutorial_highlight(true)
+
+	tutorial_hud.show_task(
+		"Replenish the delivered stock",
+		objectives
+	)
+
+	delivery_restock_active = true
+
 	local_player.set_tutorial_input_locked(false)
 
-	print("TUTORIAL: Ready for delivery restocking.")
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+	print("TUTORIAL: Delivery restocking started.")
+
+
+func _prepare_delivery_restock() -> bool:
+	delivery_restock_displays.clear()
+	delivery_starting_quantities.clear()
+	delivery_objective_indices.clear()
+	completed_delivery_products.clear()
+
+	for product_path: String in delivered_product_quantities:
+		var matching_display: Node3D = null
+
+		for display: Node3D in reorder_product_displays:
+			if not is_instance_valid(display):
+				continue
+
+			if display.product_data == null:
+				continue
+
+			if display.product_data.resource_path != product_path:
+				continue
+
+			matching_display = display
+			break
+
+		if matching_display == null:
+			push_error(
+				"Tutorial: No matching delivery display for "
+				+ product_path
+			)
+
+			return false
+
+		delivery_restock_displays.append(matching_display)
+
+		delivery_starting_quantities[product_path] = (
+			matching_display.quantity
+		)
+
+	return not delivery_restock_displays.is_empty()
+
+
+func _update_delivery_restock_progress() -> void:
+	if not is_instance_valid(local_player):
+		return
+
+	for display: Node3D in delivery_restock_displays:
+		if not is_instance_valid(display):
+			continue
+
+		var product: ProductData = display.product_data
+		var product_path: String = product.resource_path
+
+		if completed_delivery_products.has(product_path):
+			continue
+
+		var starting_quantity: int = int(
+			delivery_starting_quantities[product_path]
+		)
+
+		var required_quantity: int = int(
+			delivered_product_quantities[product_path]
+		)
+
+		var replenished_quantity: int = clampi(
+			display.quantity - starting_quantity,
+			0,
+			required_quantity
+		)
+
+		var objective_index: int = int(
+			delivery_objective_indices[product_path]
+		)
+
+		tutorial_hud.update_objective(
+			objective_index,
+			"Restock %s (%d/%d)." % [
+				product.display_name,
+				replenished_quantity,
+				required_quantity
+			]
+		)
+
+		if replenished_quantity < required_quantity:
+			continue
+
+		completed_delivery_products.append(product_path)
+
+		display.set_tutorial_highlight(false)
+
+		tutorial_hud.complete_objective(objective_index)
+
+		print(
+			"TUTORIAL: Delivered stock replenished: ",
+			product.display_name,
+			" | Quantity: ",
+			replenished_quantity
+		)
+
+	if (
+		completed_delivery_products.size()
+		== delivered_product_quantities.size()
+	):
+		_complete_delivery_restock_task()
+
+
+func _complete_delivery_restock_task() -> void:
+	delivery_restock_active = false
+
+	for display: Node3D in delivery_restock_displays:
+		if is_instance_valid(display):
+			display.set_tutorial_highlight(false)
+
+	print("TUTORIAL: Delivery restocking complete.")
+
+	print("TUTORIAL: Training Exercise 08 complete.")
+
+	await get_tree().create_timer(
+		task_complete_delay
+	).timeout
+
+	await tutorial_hud.hide_task()
+
+	await get_tree().create_timer(
+		next_task_delay
+	).timeout
+
+	_set_stage(TutorialStage.FINAL_TEST)
+
+
+### FINAL TEST
+
+func _start_final_test_task() -> void:
+	print("TUTORIAL: Ready for final store operations test.")

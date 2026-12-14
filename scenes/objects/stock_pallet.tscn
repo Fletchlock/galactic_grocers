@@ -1,0 +1,5 @@
+[gd_scene format=3 uid="uid://c7nfd3w7s3rjj"]
+
+[ext_resource type="PackedScene" uid="uid://nfbyu4vh6q8a" path="res://assets/models/objects/area51/stock_pallet.glb" id="1_d4vv7"]
+
+[node name="stock_pallet" unique_id=170258842 instance=ExtResource("1_d4vv7")]

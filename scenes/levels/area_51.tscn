@@ -42,7 +42,7 @@
 [ext_resource type="Resource" uid="uid://b6yhkf2n1srww" path="res://resources/products/pop_mmm_2l.tres" id="20_wfx4s"]
 [ext_resource type="PackedScene" uid="uid://cs2w7ychgtfqx" path="res://scenes/objects/stock_shelf.tscn" id="31_iqo4q"]
 [ext_resource type="PackedScene" uid="uid://ba5tl3t7umi12" path="res://scenes/objects/delivery_cargo_area.tscn" id="32_h3vo6"]
-[ext_resource type="PackedScene" uid="uid://nfbyu4vh6q8a" path="res://assets/models/objects/area51/stock_pallet.glb" id="35_d02fn"]
+[ext_resource type="PackedScene" uid="uid://c7nfd3w7s3rjj" path="res://scenes/objects/stock_pallet.tscn" id="35_d02fn"]
 [ext_resource type="PackedScene" uid="uid://ivocdq4ktg7f" path="res://scenes/VFX/tutorial_marker.tscn" id="39_pnpds"]
 [ext_resource type="Script" uid="uid://dsbi6ctooq2iq" path="res://scripts/levels/tutorial_manager.gd" id="40_l1nuf"]
 [ext_resource type="PackedScene" uid="uid://p3k2pvr88qdn" path="res://scenes/UI/tutorial_hud.tscn" id="41_iqo4q"]
@@ -838,10 +838,13 @@ spawn_path = NodePath("..")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.20514631, -5.284322, -1.6360745)
 
 [node name="DeliveryCargoArea" parent="Deliveries" unique_id=2065019424 instance=ExtResource("32_h3vo6")]
-transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -1.1783284, -5.104213, -0.73107576)
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -1.1783284, -5.104213, -0.3910656)
+grid_columns = 2
+grid_rows = 2
+stack_height = 2
 
-[node name="stock_pallet2" parent="Deliveries" unique_id=508590029 instance=ExtResource("35_d02fn")]
-transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -1.7329564, -5.284322, -0.08934267)
+[node name="stock_pallet" parent="Deliveries" unique_id=170258842 instance=ExtResource("35_d02fn")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -1.4385996, -5.284322, -0.089342654)
 
 [node name="Shelves" type="Node3D" parent="." unique_id=1592226706 groups=["level_geo"]]
 
