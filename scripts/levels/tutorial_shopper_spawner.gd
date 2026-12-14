@@ -192,7 +192,16 @@ func _remove_shopper(shopper: ShopperAI) -> void:
 
 
 func _update_entrance_door() -> void:
+	if not is_inside_tree():
+		return
+
 	if not is_instance_valid(entrance_door):
+		return
+
+	if not entrance_door.is_inside_tree():
+		return
+
+	if entrance_door.is_queued_for_deletion():
 		return
 
 	var passage_required: bool = (

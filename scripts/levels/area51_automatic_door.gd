@@ -101,6 +101,15 @@ func _update_status_color() -> void:
 # --------------------------------------------------
 
 func set_locked(value: bool) -> void:
+	if not is_inside_tree():
+		return
+
+	if is_queued_for_deletion():
+		return
+
+	if multiplayer == null:
+		return
+
 	# The server controls door state.
 	if not multiplayer.is_server():
 		return
