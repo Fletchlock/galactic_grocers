@@ -1209,3 +1209,42 @@ func _spend_order_cash(amount: float) -> bool:
 	available_cash_updated.emit()
 
 	return true
+
+
+func deliver_tutorial_order(order_id: int) -> bool:
+	if not multiplayer.is_server():
+		return false
+
+	if not tutorial_mode:
+		return false
+
+	for index: int in range(placed_orders.size()):
+		var order: Dictionary = placed_orders[index]
+
+		if int(order["id"]) != order_id:
+			continue
+
+		var delivered: bool = _spawn_delivery(order)
+
+		if not delivered:
+			_sync_placed_orders.rpc(placed_orders)
+
+			push_warning(
+				"Tutorial: Unable to deliver all ordered stock."
+			)
+
+			return false
+
+		placed_orders.remove_at(index)
+
+		_sync_placed_orders.rpc(placed_orders)
+
+		print(
+			"TUTORIAL: Stock order #",
+			order_id,
+			" delivered."
+		)
+
+		return true
+
+	return false
