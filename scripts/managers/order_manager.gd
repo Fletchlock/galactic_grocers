@@ -1472,9 +1472,6 @@ func create_tutorial_order(
 		):
 			return null
 
-	if not orders.is_empty():
-		return null
-
 	var order: OrderData = OrderData.new()
 
 	order.order_id = next_order_id
