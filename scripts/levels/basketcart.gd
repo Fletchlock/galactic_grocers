@@ -228,13 +228,13 @@ func _get_cart_spawn_transform_for_id(cart_id: int) -> Transform3D:
 		offsets.size() - 1
 	)
 
-	var position: Vector3 = (
+	var cart_position: Vector3 = (
 		starting_cart.global_position + offsets[offset_index]
 	)
 
 	return Transform3D(
 		starting_cart.global_transform.basis,
-		position
+		cart_position
 	)
 
 

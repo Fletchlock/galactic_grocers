@@ -347,7 +347,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.1724954, 3.2000003, -6.1735
 [node name="ExitMarker" parent="." unique_id=1374521278 instance=ExtResource("39_pnpds")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.176039, 6.4000006, -22.179476)
 
-[node name="TutorialManager" type="Node" parent="." unique_id=1137764132 node_paths=PackedStringArray("tutorial_marker", "tutorial_hud", "tutorial_popup", "stock_room_door", "stock_shelf", "stock_room_marker", "required_product_displays", "tutorial_checkout", "checkout_marker", "customer_product_displays", "tutorial_shopper_spawner", "tutorial_cart", "cart_pickup_marker", "cart_parking_marker", "cart_parking_area", "tutorial_order_accept_area", "order_accept_marker", "tutorial_order_scan_area", "tutorial_order_finish_area", "tutorial_restock_scanner", "restock_scanner_marker", "stock_order_terminal_marker", "reorder_product_displays", "delivery_arrival_marker", "tutorial_punch_clock", "punch_clock_marker")]
+[node name="TutorialManager" type="Node" parent="." unique_id=1137764132 node_paths=PackedStringArray("tutorial_marker", "tutorial_hud", "tutorial_popup", "stock_room_door", "stock_shelf", "stock_room_marker", "required_product_displays", "tutorial_checkout", "checkout_marker", "customer_product_displays", "tutorial_shopper_spawner", "tutorial_cart", "cart_pickup_marker", "cart_parking_marker", "cart_parking_area", "tutorial_order_accept_area", "order_accept_marker", "tutorial_order_scan_area", "tutorial_order_finish_area", "tutorial_restock_scanner", "restock_scanner_marker", "stock_order_terminal_marker", "reorder_product_displays", "delivery_arrival_marker", "tutorial_punch_clock", "punch_clock_marker", "exit_door_1", "exit_door_5", "exit_door_6", "exit_door_7", "door_1_marker", "hallway_marker_1", "hallway_marker_2", "hallway_marker_3", "hallway_marker_4", "exit_marker")]
 script = ExtResource("40_l1nuf")
 tutorial_marker = NodePath("../TutorialMarker")
 tutorial_hud = NodePath("../TutorialHud")
@@ -378,6 +378,16 @@ final_test_order_one_items = Array[ExtResource("4_xcyna")]([SubResource("Resourc
 final_test_order_two_items = Array[ExtResource("4_xcyna")]([SubResource("Resource_1lj2u"), SubResource("Resource_smlut"), SubResource("Resource_axuqy"), SubResource("Resource_ejcp2")])
 tutorial_punch_clock = NodePath("../PunchClock")
 punch_clock_marker = NodePath("../PunchClockMarker")
+exit_door_1 = NodePath("../Door1")
+exit_door_5 = NodePath("../Door5")
+exit_door_6 = NodePath("../Door6")
+exit_door_7 = NodePath("../Door7")
+door_1_marker = NodePath("../Door1Marker")
+hallway_marker_1 = NodePath("../HallwayMarker1")
+hallway_marker_2 = NodePath("../HallwayMarker2")
+hallway_marker_3 = NodePath("../HallwayMarker3")
+hallway_marker_4 = NodePath("../HallwayMarker4")
+exit_marker = NodePath("../ExitMarker")
 
 [node name="TutorialHud" parent="." unique_id=1137761910 instance=ExtResource("41_iqo4q")]
 
@@ -1087,6 +1097,7 @@ attenuation_filter_db = -6.0
 [node name="Door5" type="Node3D" parent="." unique_id=519896466]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 5.1, 0, 9.2)
 script = ExtResource("2_j4y4f")
+locked = true
 
 [node name="area_51_door_frame" parent="Door5" unique_id=208538676 instance=ExtResource("2_hsh2i")]
 
@@ -1126,6 +1137,7 @@ attenuation_filter_db = -6.0
 [node name="Door6" type="Node3D" parent="." unique_id=1954787160]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.2, 3.2, -8.3)
 script = ExtResource("2_j4y4f")
+locked = true
 
 [node name="area_51_door_frame" parent="Door6" unique_id=591799336 instance=ExtResource("2_hsh2i")]
 
@@ -1165,6 +1177,7 @@ attenuation_filter_db = -6.0
 [node name="Door7" type="Node3D" parent="." unique_id=59482925]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.2, 6.4, -24.3)
 script = ExtResource("2_j4y4f")
+locked = true
 
 [node name="area_51_door_frame" parent="Door7" unique_id=1099618931 instance=ExtResource("2_hsh2i")]
 
