@@ -1123,10 +1123,10 @@ func _start_cart_intro_task() -> void:
 	_set_tutorial_cart_enabled(true)
 
 	tutorial_hud.show_task(
-		"Using carts to pick orders.",
+		"Using carts to pick Online Orders.",
 		[
 			"Retrieve the cart from the Stockroom.",
-			"Push the cart to the parking area.",
+			"Push the cart to the Online Orders area.",
 			"Release the cart inside the parking area."
 		]
 	)
@@ -2275,10 +2275,7 @@ func _start_submit_stock_order_task() -> void:
 	StockOrderManager.tutorial_allow_submission = false
 
 	var message: String = (
-		"The Stock Order Terminal displays your pending "
-		+ "stock order, its total cost and the cash "
-		+ "currently available to the store.\n\n"
-		+ "The store does not currently have enough cash "
+		"The store does not currently have enough cash "
 		+ "to purchase all the requested stock.\n\n"
 		+ "You must balance the need for additional "
 		+ "inventory with the money available to the store.\n\n"
