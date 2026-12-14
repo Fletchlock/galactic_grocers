@@ -1099,27 +1099,6 @@ func _start_cart_intro_task() -> void:
 	cart_retrieved = false
 	cart_inside_parking = false
 
-	local_player.set_tutorial_input_locked(true)
-
-	var message: String = (
-		"The cart is your mobile item holder. "
-		+ "It will come in handy when picking large online orders.\n\n"
-		+ "While you were learning the checkout, we brought you "
-		+ "a small cart to help with the next assignment.\n\n"
-		+ "Retrieve the cart from the stockroom and bring it "
-		+ "to the designated cart parking area in the store."
-	)
-
-	tutorial_popup.show_popup(
-		"Training Exercise 03 — Cart Operations",
-		message
-	)
-
-	await tutorial_popup.accepted
-
-	if not is_instance_valid(local_player):
-		return
-
 	_set_tutorial_cart_enabled(true)
 
 	tutorial_hud.show_task(
