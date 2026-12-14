@@ -241,6 +241,9 @@ func _process(_delta: float) -> void:
 	if delivery_restock_active:
 		_update_delivery_restock_progress()
 
+	if final_test_active:
+		_update_final_test_order_progress()
+
 
 # --------------------------------------------------
 # STAGE MANAGEMENT
@@ -294,6 +297,9 @@ func _set_stage(stage: TutorialStage) -> void:
 
 		TutorialStage.FINAL_TEST:
 			_start_final_test_task()
+
+		TutorialStage.PUNCH_OUT:
+			_start_punch_out_task()
 
 
 # --------------------------------------------------
@@ -1841,11 +1847,9 @@ func _show_restock_scanner_instructions() -> void:
 	var message: String = (
 		"Aim the restock scanner at a product display "
 		+ "to see how much stock is missing.\n\n"
-		+ "Interact with the display to begin preparing "
-		+ "an order for that product.\n\n"
 		+ "Use the mouse wheel to adjust the requested "
 		+ "quantity. The minimum order is 10 units.\n\n"
-		+ "Interact again to confirm the quantity and "
+		+ "Interact to confirm the quantity and "
 		+ "add the product to the pending stock order.\n\n"
 		+ "For this exercise, order the maximum available "
 		+ "quantity for each of the three highlighted products."
@@ -2773,6 +2777,15 @@ func _start_final_test_task() -> void:
 
 	print("TUTORIAL: Final store operations test started.")
 
+	await get_tree().create_timer(
+		final_test_customer_delay
+	).timeout
+
+	if not final_test_active:
+		return
+
+	_spawn_final_test_customer()
+
 
 func _prepare_final_test_inventory() -> bool:
 	final_shopping_lists.clear()
@@ -2936,4 +2949,301 @@ func _on_final_customer_at_checkout(
 	if customer != final_third_customer:
 		return
 
-	print("TUTORIAL: Third customer reached checkout.")
+	if final_second_order_requested:
+		return
+
+	print(
+		"TUTORIAL: Third customer reached checkout."
+	)
+
+	if _generate_final_test_order(2):
+		final_second_order_requested = true
+
+
+func _spawn_final_test_customer() -> bool:
+	if not final_test_active:
+		return false
+
+	if final_customers_spawned >= 5:
+		return false
+
+	var customer_number: int = final_customers_spawned + 1
+
+	var shopping_list: Array[Node3D] = []
+	shopping_list.assign(
+		final_shopping_lists[final_customers_spawned]
+	)
+
+	var shopper: ShopperAI = (
+		tutorial_shopper_spawner.spawn_tutorial_shopper(
+			shopping_list
+		)
+	)
+
+	if shopper == null:
+		push_error(
+			"Tutorial: Failed to spawn customer %d."
+			% customer_number
+		)
+
+		return false
+
+	final_customers_spawned += 1
+
+	final_test_shoppers.append(shopper)
+
+	shopper.finished_shopping.connect(
+		_on_final_customer_finished.bind(
+			shopper,
+			customer_number
+		),
+		CONNECT_ONE_SHOT
+	)
+
+	if customer_number == 3:
+		final_third_customer = shopper
+
+	print(
+		"TUTORIAL: Final test customer ",
+		customer_number,
+		"/5 spawned."
+	)
+
+	return true
+
+
+func _on_final_customer_finished(
+	shopper: ShopperAI,
+	customer_number: int
+) -> void:
+	if not final_test_active:
+		return
+
+	if not final_test_shoppers.has(shopper):
+		return
+
+	final_test_shoppers.erase(shopper)
+
+	final_customers_served += 1
+
+	tutorial_hud.update_objective(
+		0,
+		"Serve customers (%d/5)." % (
+			final_customers_served
+		)
+	)
+
+	print(
+		"TUTORIAL: Customer ",
+		customer_number,
+		" finished. Total served: ",
+		final_customers_served,
+		"/5"
+	)
+
+	if final_customers_served >= 5:
+		tutorial_hud.complete_objective(0)
+
+	# Customer 1 has left. Spawn customer 2.
+	if customer_number == 1:
+		await get_tree().create_timer(
+			final_test_customer_delay
+		).timeout
+
+		if not final_test_active:
+			return
+
+		_spawn_final_test_customer()
+
+	# Customer 2 has left. Generate online order 1.
+	elif customer_number == 2:
+		await get_tree().create_timer(
+			final_test_order_delay
+		).timeout
+
+		if not final_test_active:
+			return
+
+		_generate_final_test_order(1)
+
+	_check_final_test_completion()
+
+
+func _generate_final_test_order(
+	order_number: int
+) -> bool:
+	if not final_test_active:
+		return false
+
+	if final_test_order != null:
+		return false
+
+	var order_items: Array[OrderItem] = []
+
+	match order_number:
+		1:
+			order_items.assign(
+				final_test_order_one_items
+			)
+
+		2:
+			order_items.assign(
+				final_test_order_two_items
+			)
+
+		_:
+			return false
+
+	final_test_order = (
+		OrderManager.create_tutorial_order(order_items)
+	)
+
+	if final_test_order == null:
+		push_error(
+			"Tutorial: Failed to generate final order %d."
+			% order_number
+		)
+
+		return false
+
+	tutorial_order_accept_area.allow_orders = true
+	tutorial_order_scan_area.allow_scanning = true
+	tutorial_order_finish_area.allow_finish_checkout = true
+
+	print(
+		"TUTORIAL: Final test online order ",
+		order_number,
+		"/2 generated."
+	)
+
+	return true
+
+
+func _update_final_test_order_progress() -> void:
+	if not final_test_active:
+		return
+
+	if final_test_order == null:
+		return
+
+	if (
+		final_test_order.state
+		!= OrderData.OrderState.COMPLETED
+	):
+		return
+
+	print(
+		"TUTORIAL: Final test order completed. ID: ",
+		final_test_order.order_id,
+		" | Incorrect items: ",
+		final_test_order.incorrect_item_count
+	)
+
+	final_test_order = null
+
+	final_orders_completed += 1
+
+	tutorial_order_accept_area.allow_orders = false
+	tutorial_order_scan_area.allow_scanning = false
+	tutorial_order_finish_area.allow_finish_checkout = false
+
+	tutorial_hud.update_objective(
+		1,
+		"Complete online orders (%d/2)." % (
+			final_orders_completed
+		)
+	)
+
+	# First online order completed.
+	if final_orders_completed == 1:
+		await get_tree().create_timer(
+			final_test_customer_delay
+		).timeout
+
+		if not final_test_active:
+			return
+
+		_spawn_final_test_customer()
+
+	# Second online order completed.
+	elif final_orders_completed == 2:
+		tutorial_hud.complete_objective(1)
+
+		_start_final_customer_rush()
+
+	_check_final_test_completion()
+
+
+func _start_final_customer_rush() -> void:
+	if not final_test_active:
+		return
+
+	print("TUTORIAL: Final customer rush started.")
+
+	# Spawn customer 4 immediately.
+	if not _spawn_final_test_customer():
+		return
+
+	await get_tree().create_timer(
+		final_test_customer_delay
+	).timeout
+
+	if not final_test_active:
+		return
+
+	# Spawn customer 5.
+	_spawn_final_test_customer()
+
+
+func _check_final_test_completion() -> void:
+	if not final_test_active:
+		return
+
+	if final_customers_served < 5:
+		return
+
+	if final_orders_completed < 2:
+		return
+
+	_complete_final_test()
+
+
+func _complete_final_test() -> void:
+	final_test_active = false
+
+	tutorial_shopper_spawner.allow_multiple_shoppers = false
+
+	tutorial_order_accept_area.allow_orders = false
+	tutorial_order_scan_area.allow_scanning = false
+	tutorial_order_finish_area.allow_finish_checkout = false
+
+	tutorial_hud.complete_objective(0)
+	tutorial_hud.complete_objective(1)
+
+	print("TUTORIAL: Final store operations test complete.")
+
+	print(
+		"TUTORIAL: Customers served: ",
+		final_customers_served,
+		"/5 | Online orders completed: ",
+		final_orders_completed,
+		"/2"
+	)
+
+	await get_tree().create_timer(
+		task_complete_delay
+	).timeout
+
+	await tutorial_hud.hide_task()
+
+	await get_tree().create_timer(
+		next_task_delay
+	).timeout
+
+	_set_stage(TutorialStage.PUNCH_OUT)
+
+
+### PUNCH OUT
+
+func _start_punch_out_task() -> void:
+	print("TUTORIAL: Ready for punch-out training.")
