@@ -88,6 +88,47 @@ script = ExtResource("4_xcyna")
 product = ExtResource("17_nsx5h")
 metadata/_custom_type_script = "uid://8fffvbd74pkl"
 
+[sub_resource type="Resource" id="Resource_q5ofh"]
+script = ExtResource("4_xcyna")
+product = ExtResource("20_wfx4s")
+quantity = 2
+metadata/_custom_type_script = "uid://8fffvbd74pkl"
+
+[sub_resource type="Resource" id="Resource_a7nea"]
+script = ExtResource("4_xcyna")
+product = ExtResource("12_eywh1")
+quantity = 3
+metadata/_custom_type_script = "uid://8fffvbd74pkl"
+
+[sub_resource type="Resource" id="Resource_y74r3"]
+script = ExtResource("4_xcyna")
+product = ExtResource("16_jx7d6")
+metadata/_custom_type_script = "uid://8fffvbd74pkl"
+
+[sub_resource type="Resource" id="Resource_1lj2u"]
+script = ExtResource("4_xcyna")
+product = ExtResource("14_vytok")
+quantity = 3
+metadata/_custom_type_script = "uid://8fffvbd74pkl"
+
+[sub_resource type="Resource" id="Resource_smlut"]
+script = ExtResource("4_xcyna")
+product = ExtResource("19_qniew")
+quantity = 2
+metadata/_custom_type_script = "uid://8fffvbd74pkl"
+
+[sub_resource type="Resource" id="Resource_axuqy"]
+script = ExtResource("4_xcyna")
+product = ExtResource("18_4ardf")
+quantity = 2
+metadata/_custom_type_script = "uid://8fffvbd74pkl"
+
+[sub_resource type="Resource" id="Resource_ejcp2"]
+script = ExtResource("4_xcyna")
+product = ExtResource("18_vytok")
+quantity = 3
+metadata/_custom_type_script = "uid://8fffvbd74pkl"
+
 [sub_resource type="Environment" id="Environment_6aigx"]
 ambient_light_source = 2
 ambient_light_color = Color(0.5793327, 0.6357528, 0.7031581, 1)
@@ -311,6 +352,8 @@ restock_scanner_marker = NodePath("../RestockScannerMarker")
 stock_order_terminal_marker = NodePath("../StockOrderTerminalMarker")
 reorder_product_displays = [NodePath("../Products/AppleRed"), NodePath("../Products/Bread"), NodePath("../Products/Cereal")]
 delivery_arrival_marker = NodePath("../DeliveryArrivalMarker")
+final_test_order_one_items = Array[ExtResource("4_xcyna")]([SubResource("Resource_q5ofh"), SubResource("Resource_a7nea"), SubResource("Resource_y74r3")])
+final_test_order_two_items = Array[ExtResource("4_xcyna")]([SubResource("Resource_1lj2u"), SubResource("Resource_smlut"), SubResource("Resource_axuqy"), SubResource("Resource_ejcp2")])
 
 [node name="TutorialHud" parent="." unique_id=1137761910 instance=ExtResource("41_iqo4q")]
 

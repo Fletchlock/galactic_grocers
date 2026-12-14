@@ -65,6 +65,16 @@ enum TutorialStage {
 @export var delivery_arrival_marker: TutorialMarker
 @export var tutorial_delivery_delay: float = 3.0
 
+@export_group("Final Test")
+@export var final_test_customer_delay: float = 5.0
+@export var final_test_order_delay: float = 5.0
+
+@export var final_test_shopping_min: int = 3
+@export var final_test_shopping_max: int = 5
+
+@export var final_test_order_one_items: Array[OrderItem] = []
+@export var final_test_order_two_items: Array[OrderItem] = []
+
 @export_group("Timing")
 @export var task_complete_delay: float = 1.0
 @export var next_task_delay: float = 0.5
@@ -137,6 +147,20 @@ var delivery_starting_quantities: Dictionary = {}
 var delivery_objective_indices: Dictionary = {}
 var completed_delivery_products: Array[String] = []
 
+var final_test_active: bool = false
+
+var final_customers_spawned: int = 0
+var final_customers_served: int = 0
+var final_orders_completed: int = 0
+
+var final_test_shoppers: Array[ShopperAI] = []
+var final_test_order: OrderData = null
+
+var final_third_customer: ShopperAI = null
+var final_second_order_requested: bool = false
+
+var final_shopping_lists: Array = []
+
 
 func _ready() -> void:
 	tutorial_marker.player_entered.connect(_on_marker_entered)
@@ -174,6 +198,10 @@ func _ready() -> void:
 	delivery_arrival_marker.player_entered.connect(
 		_on_delivery_area_reached
 	)	
+
+	tutorial_checkout.customer_ready_at_checkout.connect(
+		_on_final_customer_at_checkout
+	)
 
 
 func _process(_delta: float) -> void:
@@ -2700,4 +2728,212 @@ func _complete_delivery_restock_task() -> void:
 ### FINAL TEST
 
 func _start_final_test_task() -> void:
-	print("TUTORIAL: Ready for final store operations test.")
+	if not is_instance_valid(local_player):
+		return
+
+	if not _prepare_final_test_inventory():
+		return
+
+	final_customers_spawned = 0
+	final_customers_served = 0
+	final_orders_completed = 0
+
+	final_test_shoppers.clear()
+
+	final_test_order = null
+	final_third_customer = null
+	final_second_order_requested = false
+
+	tutorial_shopper_spawner.allow_multiple_shoppers = true
+
+	tutorial_checkout.checkout_exit_locked = false
+
+	StockOrderManager.tutorial_allow_ordering = false
+	StockOrderManager.tutorial_allow_submission = false
+
+	tutorial_restock_scanner.allow_pickup = false
+
+	tutorial_order_accept_area.allow_orders = false
+	tutorial_order_scan_area.allow_scanning = false
+	tutorial_order_finish_area.allow_finish_checkout = false
+
+	_clear_checkout_guidance()
+
+	tutorial_hud.show_task(
+		"Final Store Operations Test",
+		[
+			"Serve customers (0/5).",
+			"Complete online orders (0/2)."
+		]
+	)
+
+	final_test_active = true
+
+	local_player.set_tutorial_input_locked(false)
+
+	print("TUTORIAL: Final store operations test started.")
+
+
+func _prepare_final_test_inventory() -> bool:
+	final_shopping_lists.clear()
+
+	var required_quantities: Dictionary = {}
+	var available_displays: Dictionary = {}
+
+	# Find all unlocked product displays in Area 51.
+	for node: Node in get_tree().get_nodes_in_group(
+		"product_displays"
+	):
+		if not get_parent().is_ancestor_of(node):
+			continue
+
+		if not node.is_unlocked:
+			continue
+
+		var product: ProductData = node.product_data
+
+		if product == null:
+			continue
+
+		var product_path: String = product.resource_path
+
+		if not available_displays.has(product_path):
+			available_displays[product_path] = []
+
+		available_displays[product_path].append(node)
+
+	# Prepare five customer shopping lists.
+	for customer_index: int in range(5):
+		var shopping_list: Array[Node3D] = []
+		var candidates: Array[Node3D] = []
+
+		for display: Node3D in customer_product_displays:
+			if not is_instance_valid(display):
+				continue
+
+			if display.product_data == null:
+				continue
+
+			if not display.is_unlocked:
+				continue
+
+			candidates.append(display)
+
+		if candidates.is_empty():
+			push_error(
+				"Tutorial: No final test shopping displays."
+			)
+			return false
+
+		candidates.shuffle()
+
+		var maximum: int = clampi(
+			final_test_shopping_max,
+			1,
+			candidates.size()
+		)
+
+		var minimum: int = clampi(
+			final_test_shopping_min,
+			1,
+			maximum
+		)
+
+		var product_count: int = randi_range(
+			minimum,
+			maximum
+		)
+
+		for index: int in range(product_count):
+			var display: Node3D = candidates[index]
+
+			shopping_list.append(display)
+
+			var product_path: String = (
+				display.product_data.resource_path
+			)
+
+			required_quantities[product_path] = (
+				int(required_quantities.get(product_path, 0))
+				+ 1
+			)
+
+		final_shopping_lists.append(shopping_list)
+
+	# Include both online orders in the stock requirements.
+	for order_items: Array in [
+		final_test_order_one_items,
+		final_test_order_two_items
+	]:
+		if order_items.is_empty():
+			push_error(
+				"Tutorial: Final test order is empty."
+			)
+			return false
+
+		for item: OrderItem in order_items:
+			if item == null:
+				return false
+
+			if item.product == null or item.quantity <= 0:
+				return false
+
+			var product_path: String = (
+				item.product.resource_path
+			)
+
+			required_quantities[product_path] = (
+				int(required_quantities.get(product_path, 0))
+				+ item.quantity
+			)
+
+	# Verify that the shelves have sufficient capacity.
+	for product_path: String in required_quantities:
+		if not available_displays.has(product_path):
+			push_error(
+				"Tutorial: Missing final test product: "
+				+ product_path
+			)
+			return false
+
+		var available_capacity: int = 0
+
+		for display: Node3D in available_displays[product_path]:
+			available_capacity += display.max_quantity
+
+		if available_capacity < int(required_quantities[product_path]):
+			push_error(
+				"Tutorial: Insufficient shelf capacity for "
+				+ product_path
+			)
+			return false
+
+	# Fully replenish the store before the final test.
+	for displays: Array in available_displays.values():
+		for display: Node3D in displays:
+			display.quantity = display.max_quantity
+
+			display.set_tutorial_highlight(false)
+
+	print(
+		"TUTORIAL: Final test inventory prepared."
+	)
+
+	print(
+		"TUTORIAL: Required stock: ",
+		required_quantities
+	)
+
+	return true
+
+
+func _on_final_customer_at_checkout(
+	customer: ShopperAI
+) -> void:
+	if not final_test_active:
+		return
+
+	if customer != final_third_customer:
+		return
+
+	print("TUTORIAL: Third customer reached checkout.")
