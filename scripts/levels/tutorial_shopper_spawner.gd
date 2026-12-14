@@ -16,7 +16,13 @@ class_name TutorialShopperSpawner
 @export_group("Store Entrance")
 @export var entrance_door: Area51AutomaticDoors
 
+
+var allow_multiple_shoppers: bool = false
+
 var active_shopper: ShopperAI = null
+var active_shoppers: Array[ShopperAI] = []
+var entering_shoppers: Array[ShopperAI] = []
+var leaving_shoppers: Array[ShopperAI] = []
 
 
 func spawn_tutorial_shopper(
@@ -25,8 +31,9 @@ func spawn_tutorial_shopper(
 	if not multiplayer.is_server():
 		return null
 
-	if is_instance_valid(active_shopper):
-		return null
+	if not allow_multiple_shoppers:
+		if not active_shoppers.is_empty():
+			return null
 
 	if shopper_scene == null:
 		return null
@@ -49,8 +56,7 @@ func spawn_tutorial_shopper(
 	if not is_instance_valid(entrance_door):
 		return null
 
-	if shopping_points.size() != 6:
-		push_error("Tutorial: Expected six shopping displays.")
+	if shopping_points.is_empty():
 		return null
 
 	var selected_products: Array[ProductData] = []
@@ -75,6 +81,7 @@ func spawn_tutorial_shopper(
 				"Tutorial: Product unavailable: "
 				+ product.display_name
 			)
+
 			return null
 
 	var shopper: ShopperAI = (
@@ -103,41 +110,94 @@ func spawn_tutorial_shopper(
 	)
 
 	shopper.reached_enter_point.connect(
-		_on_shopper_entered
+		_on_shopper_entered.bind(shopper)
 	)
 
 	shopper.finished_shopping.connect(
-		_on_shopper_finished
+		_on_shopper_finished.bind(shopper)
 	)
-	
+
 	shopper.leaving_store.connect(
-		_on_shopper_leaving
+		_on_shopper_leaving.bind(shopper)
+	)
+
+	shopper.tree_exiting.connect(
+		_on_shopper_removed.bind(shopper),
+		CONNECT_ONE_SHOT
 	)
 
 	active_shopper = shopper
 
-	entrance_door.set_locked(false)
+	active_shoppers.append(shopper)
+	entering_shoppers.append(shopper)
+
+	_update_entrance_door()
 
 	shopper_parent.add_child(shopper)
 
-	print("TUTORIAL: First human customer spawned.")
+	print("TUTORIAL: Human customer spawned.")
 
 	return shopper
 
 
-func _on_shopper_entered() -> void:
-	entrance_door.set_locked(true)
+# --------------------------------------------------
+# SHOPPER TRACKING
+# --------------------------------------------------
+
+
+func _on_shopper_entered(shopper: ShopperAI) -> void:
+	entering_shoppers.erase(shopper)
+
+	_update_entrance_door()
 
 	print("TUTORIAL: Human customer entered store.")
 
 
-func _on_shopper_finished() -> void:
-	entrance_door.set_locked(true)
+func _on_shopper_finished(shopper: ShopperAI) -> void:
+	_remove_shopper(shopper)
 
 	print("TUTORIAL: Human customer left store.")
 
 
-func _on_shopper_leaving() -> void:
-	entrance_door.set_locked(false)
+func _on_shopper_leaving(shopper: ShopperAI) -> void:
+	if not leaving_shoppers.has(shopper):
+		leaving_shoppers.append(shopper)
+
+	_update_entrance_door()
 
 	print("TUTORIAL: Human customer leaving store.")
+
+
+func _on_shopper_removed(shopper: ShopperAI) -> void:
+	_remove_shopper(shopper)
+
+
+func _remove_shopper(shopper: ShopperAI) -> void:
+	active_shoppers.erase(shopper)
+	entering_shoppers.erase(shopper)
+	leaving_shoppers.erase(shopper)
+
+	if active_shopper == shopper:
+		active_shopper = null
+
+		if not active_shoppers.is_empty():
+			active_shopper = active_shoppers.back()
+
+	_update_entrance_door()
+
+
+# --------------------------------------------------
+# ENTRANCE DOOR
+# --------------------------------------------------
+
+
+func _update_entrance_door() -> void:
+	if not is_instance_valid(entrance_door):
+		return
+
+	var passage_required: bool = (
+		not entering_shoppers.is_empty()
+		or not leaving_shoppers.is_empty()
+	)
+
+	entrance_door.set_locked(not passage_required)

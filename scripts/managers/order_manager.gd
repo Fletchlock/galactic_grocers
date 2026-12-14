@@ -1465,8 +1465,12 @@ func create_tutorial_order(
 	if not tutorial_mode:
 		return null
 
-	if order_items.is_empty():
-		return null
+	for existing_order: OrderData in orders:
+		if (
+			existing_order.state == OrderData.OrderState.WAITING
+			or existing_order.state == OrderData.OrderState.ACTIVE
+		):
+			return null
 
 	if not orders.is_empty():
 		return null
