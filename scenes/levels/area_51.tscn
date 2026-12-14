@@ -347,7 +347,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.1724954, 3.2000003, -6.1735
 [node name="ExitMarker" parent="." unique_id=1374521278 instance=ExtResource("39_pnpds")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.176039, 6.4000006, -22.179476)
 
-[node name="TutorialManager" type="Node" parent="." unique_id=1137764132 node_paths=PackedStringArray("tutorial_marker", "tutorial_hud", "tutorial_popup", "stock_room_door", "stock_shelf", "stock_room_marker", "required_product_displays", "tutorial_checkout", "checkout_marker", "customer_product_displays", "tutorial_shopper_spawner", "tutorial_cart", "cart_pickup_marker", "cart_parking_marker", "cart_parking_area", "tutorial_order_accept_area", "order_accept_marker", "tutorial_order_scan_area", "tutorial_order_finish_area", "tutorial_restock_scanner", "restock_scanner_marker", "stock_order_terminal_marker", "reorder_product_displays", "delivery_arrival_marker")]
+[node name="TutorialManager" type="Node" parent="." unique_id=1137764132 node_paths=PackedStringArray("tutorial_marker", "tutorial_hud", "tutorial_popup", "stock_room_door", "stock_shelf", "stock_room_marker", "required_product_displays", "tutorial_checkout", "checkout_marker", "customer_product_displays", "tutorial_shopper_spawner", "tutorial_cart", "cart_pickup_marker", "cart_parking_marker", "cart_parking_area", "tutorial_order_accept_area", "order_accept_marker", "tutorial_order_scan_area", "tutorial_order_finish_area", "tutorial_restock_scanner", "restock_scanner_marker", "stock_order_terminal_marker", "reorder_product_displays", "delivery_arrival_marker", "tutorial_punch_clock", "punch_clock_marker")]
 script = ExtResource("40_l1nuf")
 tutorial_marker = NodePath("../TutorialMarker")
 tutorial_hud = NodePath("../TutorialHud")
@@ -376,6 +376,8 @@ reorder_product_displays = [NodePath("../Products/AppleRed"), NodePath("../Produ
 delivery_arrival_marker = NodePath("../DeliveryArrivalMarker")
 final_test_order_one_items = Array[ExtResource("4_xcyna")]([SubResource("Resource_q5ofh"), SubResource("Resource_a7nea"), SubResource("Resource_y74r3")])
 final_test_order_two_items = Array[ExtResource("4_xcyna")]([SubResource("Resource_1lj2u"), SubResource("Resource_smlut"), SubResource("Resource_axuqy"), SubResource("Resource_ejcp2")])
+tutorial_punch_clock = NodePath("../PunchClock")
+punch_clock_marker = NodePath("../PunchClockMarker")
 
 [node name="TutorialHud" parent="." unique_id=1137761910 instance=ExtResource("41_iqo4q")]
 
@@ -1275,6 +1277,7 @@ transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, 2.62
 
 [node name="PunchClock" parent="." unique_id=167766037 instance=ExtResource("60_a7nea")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.348074, 1.3089501, -8.099996)
+tutorial_mode = true
 
 [editable path="ControllRoom/Scientist2"]
 [editable path="ControllRoom/file_cabinet2"]
