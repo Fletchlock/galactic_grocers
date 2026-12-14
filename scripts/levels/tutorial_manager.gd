@@ -3201,7 +3201,7 @@ func _update_final_test_order_progress() -> void:
 	)
 
 	# First online order completed.
-	if final_orders_completed == 2:
+	if final_orders_completed == 1:
 		await get_tree().create_timer(
 			final_test_customer_delay
 		).timeout
@@ -3213,7 +3213,7 @@ func _update_final_test_order_progress() -> void:
 
 	# Second online order completed.
 	elif final_orders_completed == 2:
-		tutorial_hud.complete_objective(1)
+		tutorial_hud.complete_objective(2)
 
 		_start_final_customer_rush()
 
