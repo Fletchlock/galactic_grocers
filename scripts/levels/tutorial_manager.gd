@@ -75,6 +75,10 @@ enum TutorialStage {
 @export var final_test_order_one_items: Array[OrderItem] = []
 @export var final_test_order_two_items: Array[OrderItem] = []
 
+@export_group("Punch Out Exercise")
+@export var tutorial_punch_clock: PunchClock
+@export var punch_clock_marker: TutorialMarker
+
 @export_group("Timing")
 @export var task_complete_delay: float = 1.0
 @export var next_task_delay: float = 0.5
@@ -161,6 +165,8 @@ var final_second_order_requested: bool = false
 
 var final_shopping_lists: Array = []
 
+var punch_out_task_active: bool = false
+
 
 func _ready() -> void:
 	tutorial_marker.player_entered.connect(_on_marker_entered)
@@ -201,6 +207,14 @@ func _ready() -> void:
 
 	tutorial_checkout.customer_ready_at_checkout.connect(
 		_on_final_customer_at_checkout
+	)
+
+	punch_clock_marker.deactivate()
+
+	tutorial_punch_clock.tutorial_allow_punch_out = false
+
+	tutorial_punch_clock.tutorial_punched_out.connect(
+		_on_tutorial_punched_out
 	)
 
 
@@ -300,6 +314,9 @@ func _set_stage(stage: TutorialStage) -> void:
 
 		TutorialStage.PUNCH_OUT:
 			_start_punch_out_task()
+
+		TutorialStage.EXIT_STORE:
+			_start_exit_store_task()
 
 
 # --------------------------------------------------
@@ -3246,4 +3263,82 @@ func _complete_final_test() -> void:
 ### PUNCH OUT
 
 func _start_punch_out_task() -> void:
-	print("TUTORIAL: Ready for punch-out training.")
+	if not is_instance_valid(local_player):
+		return
+
+	local_player.set_tutorial_input_locked(true)
+
+	var message: String = (
+		"At the end of each shift, you must punch out "
+		+ "using the store's punch clock.\n\n"
+		+ "Before you can punch out, the store must "
+		+ "be closed (after 10 PM), all customers must "
+		+ "have left the store, and all active online "
+		+ "orders must be completed.\n\n"
+		+ "In multiplayer, all employees must punch "
+		+ "out before the shift can end.\n\n"
+		+ "The next day begins at 7:30am before the 8:00am opening " 
+		+ "and your game is automatically saved.\n\n"
+		+ "Your training shift is now complete. "
+		+ "Proceed to the punch clock and punch out."
+	)
+
+	tutorial_popup.show_popup(
+		"Training Exercise 10 — Punching Out",
+		message
+	)
+
+	await tutorial_popup.accepted
+
+	if not is_instance_valid(local_player):
+		return
+
+	punch_out_task_active = true
+
+	tutorial_punch_clock.tutorial_allow_punch_out = true
+
+	tutorial_hud.show_task(
+		"End your training shift",
+		[
+			"Punch out at the punch clock."
+		]
+	)
+
+	punch_clock_marker.activate()
+
+	local_player.set_tutorial_input_locked(false)
+
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+	print("TUTORIAL: Punch-out exercise started.")
+
+
+func _on_tutorial_punched_out() -> void:
+	if not punch_out_task_active:
+		return
+
+	punch_out_task_active = false
+
+	punch_clock_marker.deactivate()
+
+	tutorial_hud.complete_objective(0)
+
+	print("TUTORIAL: Punch-out exercise complete.")
+
+	await get_tree().create_timer(
+		task_complete_delay
+	).timeout
+
+	await tutorial_hud.hide_task()
+
+	await get_tree().create_timer(
+		next_task_delay
+	).timeout
+
+	_set_stage(TutorialStage.EXIT_STORE)
+
+
+### EXIT STORE
+
+func _start_exit_store_task() -> void:
+	print("TUTORIAL: Ready to exit Area 51.")
