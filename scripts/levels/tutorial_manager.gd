@@ -61,6 +61,10 @@ enum TutorialStage {
 @export var reorder_product_displays: Array[Node3D] = []
 @export var tutorial_missing_stock: int = 20
 
+@export_group("Delivery Exercise")
+@export var delivery_arrival_marker: TutorialMarker
+@export var tutorial_delivery_delay: float = 3.0
+
 @export_group("Timing")
 @export var task_complete_delay: float = 1.0
 @export var next_task_delay: float = 0.5
@@ -127,6 +131,11 @@ var stock_submission_active: bool = false
 var tutorial_placed_stock_order: Dictionary = {}
 var stock_cash_before_purchase: float = 0.0
 
+var delivery_task_active: bool = false
+var tutorial_delivery_arrived: bool = false
+
+var delivered_product_quantities: Dictionary = {}
+
 
 func _ready() -> void:
 	tutorial_marker.player_entered.connect(_on_marker_entered)
@@ -158,6 +167,12 @@ func _ready() -> void:
 	StockOrderManager.stock_order_result.connect(
 		_on_tutorial_stock_order_result
 	)
+
+	delivery_arrival_marker.deactivate()
+
+	delivery_arrival_marker.player_entered.connect(
+		_on_delivery_area_reached
+	)	
 
 
 func _process(_delta: float) -> void:
@@ -2376,4 +2391,134 @@ func _complete_stock_submission_task() -> void:
 ### RECEIVE DELIVERY
 
 func _start_receive_delivery_task() -> void:
-	print("TUTORIAL: Ready for delivery training.")
+	if not is_instance_valid(local_player):
+		return
+
+	if tutorial_placed_stock_order.is_empty():
+		push_error("Tutorial: No placed stock order found.")
+		return
+
+	local_player.set_tutorial_input_locked(true)
+
+	delivery_task_active = false
+	tutorial_delivery_arrived = false
+
+	delivered_product_quantities = (
+		tutorial_placed_stock_order["products"].duplicate(true)
+	)
+
+	var message: String = (
+		"Purchased stock is delivered to the store's "
+		+ "designated delivery area.\n\n"
+		+ "Each delivery consists of boxes containing "
+		+ "the products and quantities you ordered.\n\n"
+		+ "The contents of each box are displayed "
+		+ "on its label.\n\n"
+		+ "Your training delivery will arrive shortly. "
+		+ "Once it arrives, proceed to the delivery area."
+	)
+
+	tutorial_popup.show_popup(
+		"Training Exercise 08 — Receiving Deliveries",
+		message
+	)
+
+	await tutorial_popup.accepted
+
+	if not is_instance_valid(local_player):
+		return
+
+	tutorial_hud.show_task(
+		"Receive the stock delivery",
+		[
+			"Wait for the stock delivery.",
+			"Proceed to the delivery area."
+		]
+	)
+
+	delivery_task_active = true
+
+	local_player.set_tutorial_input_locked(false)
+
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+	await get_tree().create_timer(
+		tutorial_delivery_delay
+	).timeout
+
+	if not is_instance_valid(local_player):
+		return
+
+	_deliver_tutorial_stock()
+
+
+func _deliver_tutorial_stock() -> void:
+	if not delivery_task_active:
+		return
+
+	if tutorial_delivery_arrived:
+		return
+
+	var order_id: int = int(
+		tutorial_placed_stock_order["id"]
+	)
+
+	var delivered: bool = (
+		StockOrderManager.deliver_tutorial_order(order_id)
+	)
+
+	if not delivered:
+		push_error("Tutorial: Stock delivery failed.")
+		return
+
+	tutorial_delivery_arrived = true
+
+	tutorial_hud.complete_objective(0)
+
+	delivery_arrival_marker.activate()
+
+	print("TUTORIAL: Training delivery arrived.")
+
+	print(
+		"TUTORIAL: Delivered products: ",
+		delivered_product_quantities
+	)
+
+
+func _on_delivery_area_reached(player: Node3D) -> void:
+	if not delivery_task_active:
+		return
+
+	if not tutorial_delivery_arrived:
+		return
+
+	if player != local_player:
+		return
+
+	_complete_delivery_arrival_task()
+
+
+func _complete_delivery_arrival_task() -> void:
+	delivery_task_active = false
+
+	delivery_arrival_marker.deactivate()
+
+	tutorial_hud.complete_objective(1)
+
+	local_player.set_tutorial_input_locked(true)
+
+	print("TUTORIAL: Player reached delivery area.")
+
+	await get_tree().create_timer(task_complete_delay).timeout
+
+	await tutorial_hud.hide_task()
+
+	await get_tree().create_timer(next_task_delay).timeout
+
+	_start_delivery_restock_task()
+
+
+func _start_delivery_restock_task() -> void:
+	local_player.set_tutorial_input_locked(false)
+
+	print("TUTORIAL: Ready for delivery restocking.")
