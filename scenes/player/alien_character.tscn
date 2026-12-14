@@ -649,7 +649,7 @@ mouse_filter = 2
 color = Color(1, 1, 1, 0.5882353)
 
 [node name="HeldItemHolder" type="Node3D" parent="FirstPersonCameraPivot" unique_id=1664927062]
-transform = Transform3D(1, 0, 0, 0, 0.9848077, 0.17364818, 0, -0.17364818, 0.9848077, 0.301, -0.33938873, -0.61532307)
+transform = Transform3D(1, 0, 0, 0, 0.9848077, 0.17364818, 0, -0.17364818, 0.9848077, 0.1725995, -0.16393065, -0.5241617)
 
 [node name="HeldBoxHolder" type="Node3D" parent="FirstPersonCameraPivot" unique_id=1185508351]
 transform = Transform3D(1, 0, 0, 0, 0.99999994, 0, 0, 0, 0.99999994, 0, -0.45, -0.68)

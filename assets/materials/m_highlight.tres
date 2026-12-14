@@ -2,6 +2,7 @@
 
 [resource]
 transparency = 1
-albedo_color = Color(0, 1, 1, 0.14901961)
+albedo_color = Color(0.9999996, 0.87399733, 0.31066954, 0.14901961)
 emission_enabled = true
-emission = Color(0, 1, 1, 1)
+emission = Color(0.96513516, 0.8696729, 0.12186054, 1)
+emission_energy_multiplier = 1.5

@@ -61,6 +61,21 @@
 [ext_resource type="PackedScene" uid="uid://bnq50hel33ipw" path="res://scenes/objects/terminals/stock_order_terminal.tscn" id="58_byipa"]
 [ext_resource type="PackedScene" uid="uid://dsfutqoanfei1" path="res://scenes/objects/terminals/punch_clock.tscn" id="60_a7nea"]
 
+[sub_resource type="BoxShape3D" id="BoxShape3D_7fdmk"]
+size = Vector3(0.85, 4, 3)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_4tfdu"]
+size = Vector3(0.85, 4, 3)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_utlnl"]
+size = Vector3(3, 4, 0.85)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_6epi8"]
+size = Vector3(0.85, 4, 3)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_p7qdp"]
+size = Vector3(3, 4, 0.85)
+
 [sub_resource type="Resource" id="Resource_xcyna"]
 script = ExtResource("4_xcyna")
 product = ExtResource("18_4ardf")
@@ -157,14 +172,21 @@ vertices_per_polygon = 8.0
 material = SubResource("StandardMaterial3D_hd853")
 text = "ONLINE ORDERS"
 font = ExtResource("5_bs0km")
-font_size = 30
+font_size = 24
+depth = 0.03
+
+[sub_resource type="TextMesh" id="TextMesh_a7nea"]
+material = SubResource("StandardMaterial3D_hd853")
+text = "STOCK ROOM"
+font = ExtResource("5_bs0km")
+font_size = 24
 depth = 0.03
 
 [sub_resource type="TextMesh" id="TextMesh_wy2h0"]
 material = SubResource("StandardMaterial3D_hd853")
 text = "CHECKOUT"
 font = ExtResource("5_bs0km")
-font_size = 30
+font_size = 24
 depth = 0.03
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_a7nea"]
@@ -327,7 +349,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.6174195, -1.1920929e-07, -5
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.9532051, 0, -6.0423326)
 
 [node name="PunchClockMarker" parent="." unique_id=1133788287 instance=ExtResource("39_pnpds")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.3666623, 0, -7.1261425)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.899, 0, 5)
 
 [node name="Door1Marker" parent="." unique_id=1729598292 instance=ExtResource("39_pnpds")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.0012708232, 0, 5.8455386)
@@ -335,19 +357,35 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.0012708232, 0, 5.8455386)
 [node name="HallwayMarker1" parent="." unique_id=1826225243 instance=ExtResource("39_pnpds")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.8631196, 0, 9.202318)
 
+[node name="CollisionShape3D" parent="HallwayMarker1/DetectionArea" parent_id_path=PackedInt32Array(1826225243, 1979005580) index="0" unique_id=2019760020]
+shape = SubResource("BoxShape3D_7fdmk")
+
 [node name="HallwayMarker2" parent="." unique_id=1891509807 instance=ExtResource("39_pnpds")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.177444, 3.2000003, 9.202318)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.459267, 3.2000003, 9.202318)
+
+[node name="CollisionShape3D" parent="HallwayMarker2/DetectionArea" parent_id_path=PackedInt32Array(1891509807, 1979005580) index="0" unique_id=2019760020]
+transform = Transform3D(0.9709737, 0, 0.23918648, 0, 1, 0, -0.23918648, 0, 0.9709737, -0.07310499, 1.5, -0.29676855)
+shape = SubResource("BoxShape3D_4tfdu")
 
 [node name="HallwayMarker3" parent="." unique_id=1001201435 instance=ExtResource("39_pnpds")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.177444, 3.2000003, -6.1735606)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.177444, 3.2000003, -4.2528768)
+
+[node name="CollisionShape3D" parent="HallwayMarker3/DetectionArea" parent_id_path=PackedInt32Array(1001201435, 1979005580) index="0" unique_id=2019760020]
+shape = SubResource("BoxShape3D_utlnl")
 
 [node name="HallwayMarker4" parent="." unique_id=27311760 instance=ExtResource("39_pnpds")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.1724954, 3.2000003, -6.1735606)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.973327, 3.2000003, -6.1735606)
+
+[node name="CollisionShape3D" parent="HallwayMarker4/DetectionArea" parent_id_path=PackedInt32Array(27311760, 1979005580) index="0" unique_id=2019760020]
+shape = SubResource("BoxShape3D_6epi8")
 
 [node name="ExitMarker" parent="." unique_id=1374521278 instance=ExtResource("39_pnpds")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.176039, 6.4000006, -22.179476)
 
-[node name="TutorialManager" type="Node" parent="." unique_id=1137764132 node_paths=PackedStringArray("tutorial_marker", "tutorial_hud", "tutorial_popup", "stock_room_door", "stock_shelf", "stock_room_marker", "required_product_displays", "tutorial_checkout", "checkout_marker", "customer_product_displays", "tutorial_shopper_spawner", "tutorial_cart", "cart_pickup_marker", "cart_parking_marker", "cart_parking_area", "tutorial_order_accept_area", "order_accept_marker", "tutorial_order_scan_area", "tutorial_order_finish_area", "online_scanner_highlight", "accept_order_highlight", "tutorial_restock_scanner", "restock_scanner_marker", "stock_order_terminal_marker", "reorder_product_displays", "delivery_arrival_marker", "tutorial_punch_clock", "punch_clock_marker", "exit_door_1", "exit_door_5", "exit_door_6", "exit_door_7", "door_1_marker", "hallway_marker_1", "hallway_marker_2", "hallway_marker_3", "hallway_marker_4", "exit_marker")]
+[node name="CollisionShape3D" parent="ExitMarker/DetectionArea" parent_id_path=PackedInt32Array(1374521278, 1979005580) index="0" unique_id=2019760020]
+shape = SubResource("BoxShape3D_p7qdp")
+
+[node name="TutorialManager" type="Node" parent="." unique_id=1137764132 node_paths=PackedStringArray("tutorial_marker", "tutorial_hud", "tutorial_popup", "stock_room_door", "stock_shelf", "stock_room_marker", "required_product_displays", "tutorial_checkout", "checkout_marker", "customer_product_displays", "tutorial_shopper_spawner", "tutorial_cart", "cart_pickup_marker", "cart_parking_marker", "cart_parking_area", "tutorial_order_accept_area", "order_accept_marker", "tutorial_order_scan_area", "tutorial_order_finish_area", "online_scanner_highlight", "accept_order_highlight", "finish_checkout_highlight", "tutorial_restock_scanner", "restock_scanner_marker", "stock_order_terminal_marker", "reorder_product_displays", "delivery_arrival_marker", "tutorial_punch_clock", "punch_clock_marker", "exit_door_1", "exit_door_5", "exit_door_6", "exit_door_7", "door_1_marker", "hallway_marker_1", "hallway_marker_2", "hallway_marker_3", "hallway_marker_4", "exit_marker")]
 script = ExtResource("40_l1nuf")
 tutorial_marker = NodePath("../TutorialMarker")
 tutorial_hud = NodePath("../TutorialHud")
@@ -371,6 +409,7 @@ tutorial_order_scan_area = NodePath("../OnlineOrderCheckout/ScanArea")
 tutorial_order_finish_area = NodePath("../OnlineOrderCheckout/FinishCheckoutArea")
 online_scanner_highlight = NodePath("../OnlineOrderCheckout/GuidanceHighlights/ScannerHighlight")
 accept_order_highlight = NodePath("../OnlineOrderCheckout/GuidanceHighlights/AcceptOrderHighlight")
+finish_checkout_highlight = NodePath("../OnlineOrderCheckout/GuidanceHighlights/FinishCheckoutHighlight")
 tutorial_restock_scanner = NodePath("../ScannerHolder/RestockScanner")
 restock_scanner_marker = NodePath("../RestockScannerMarker")
 stock_order_terminal_marker = NodePath("../StockOrderTerminalMarker")
@@ -644,8 +683,12 @@ omni_attenuation = -0.2
 [node name="area_51_training_hallways" parent="StoreMesh" unique_id=1818503216 groups=["level_geo"] instance=ExtResource("2_n5psj")]
 
 [node name="OnlineOrdersText" type="MeshInstance3D" parent="StoreMesh" unique_id=532708809]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.1275592, 2.8, -3.982)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.3671408, 2.8, -3.982)
 mesh = SubResource("TextMesh_6aigx")
+
+[node name="StockRoomText" type="MeshInstance3D" parent="StoreMesh" unique_id=848824877]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.017541587, 3.498142, -3.982)
+mesh = SubResource("TextMesh_a7nea")
 
 [node name="CheckoutText" type="MeshInstance3D" parent="StoreMesh" unique_id=2140637358]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 5, 2.8, 1.784)
@@ -1291,9 +1334,14 @@ shape = SubResource("BoxShape3D_ejcp2")
 transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, 2.628849, 1.8292263, -4.2030716)
 
 [node name="PunchClock" parent="." unique_id=167766037 instance=ExtResource("60_a7nea")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.348074, 1.3089501, -8.099996)
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 4.898, 1.5, 5)
 tutorial_mode = true
 
+[editable path="HallwayMarker1"]
+[editable path="HallwayMarker2"]
+[editable path="HallwayMarker3"]
+[editable path="HallwayMarker4"]
+[editable path="ExitMarker"]
 [editable path="ControllRoom/Scientist2"]
 [editable path="ControllRoom/file_cabinet2"]
 [editable path="ControllRoom/file_cabinet4"]

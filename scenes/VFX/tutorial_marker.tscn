@@ -9,7 +9,7 @@ resource_local_to_scene = true
 render_priority = 0
 shader = ExtResource("1_bs46y")
 shader_parameter/visibility_amount = 0.0
-shader_parameter/beam_color = Color(0, 0.92156863, 0.96862745, 1)
+shader_parameter/beam_color = Color(0.95686275, 0.8, 0, 1)
 shader_parameter/opacity = 0.350000016625
 shader_parameter/emission_strength = 2.0
 shader_parameter/edge_softness = 1.5
@@ -21,8 +21,8 @@ shader_parameter/band_strength = 1.0
 
 [sub_resource type="CylinderMesh" id="CylinderMesh_slk2a"]
 material = SubResource("ShaderMaterial_bs46y")
-top_radius = 0.85
-bottom_radius = 0.85
+top_radius = 0.65
+bottom_radius = 0.65
 height = 4.0
 cap_top = false
 cap_bottom = false
@@ -32,34 +32,34 @@ resource_local_to_scene = true
 render_priority = 0
 shader = ExtResource("2_e118k")
 shader_parameter/visibility_amount = 0.0
-shader_parameter/ring_color = Color(0, 0.92156863, 0.96862745, 1)
+shader_parameter/ring_color = Color(0.95686275, 0.8, 0, 1)
 shader_parameter/emission_strength = 2.000000095
 shader_parameter/pulse_speed = 1.5
 shader_parameter/pulse_strength = 0.50000002375
 
 [sub_resource type="TorusMesh" id="TorusMesh_6aigx"]
 material = SubResource("ShaderMaterial_bcy86")
-inner_radius = 0.8
-outer_radius = 0.9
+inner_radius = 0.6
+outer_radius = 0.7
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_e118k"]
 resource_local_to_scene = true
 render_priority = 0
 shader = ExtResource("2_e118k")
 shader_parameter/visibility_amount = 0.0
-shader_parameter/ring_color = Color(0, 0.92156863, 0.96862745, 1)
+shader_parameter/ring_color = Color(0.95686275, 0.8, 0, 1)
 shader_parameter/emission_strength = 2.000000095
 shader_parameter/pulse_speed = 1.5
 shader_parameter/pulse_strength = 0.50000002375
 
 [sub_resource type="TorusMesh" id="TorusMesh_e118k"]
 material = SubResource("ShaderMaterial_e118k")
-inner_radius = 1.03
-outer_radius = 1.06
+inner_radius = 0.83
+outer_radius = 0.86
 
 [sub_resource type="CylinderShape3D" id="CylinderShape3D_bs46y"]
 height = 3.0
-radius = 0.65
+radius = 0.85
 
 [sub_resource type="Animation" id="Animation_e118k"]
 length = 0.001
