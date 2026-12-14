@@ -1123,9 +1123,9 @@ func _start_cart_intro_task() -> void:
 	_set_tutorial_cart_enabled(true)
 
 	tutorial_hud.show_task(
-		"Retrieve and park the cart",
+		"Using carts to pick orders.",
 		[
-			"Retrieve the cart from the stockroom.",
+			"Retrieve the cart from the Stockroom.",
 			"Push the cart to the parking area.",
 			"Release the cart inside the parking area."
 		]
@@ -1830,6 +1830,7 @@ func _clear_online_order_guidance() -> void:
 	if is_instance_valid(finish_checkout_highlight):
 		finish_checkout_highlight.set_highlight(false)
 
+
 ### REORDER STOCK
 
 func _start_reorder_stock_task() -> void:
@@ -1868,6 +1869,9 @@ func _start_reorder_stock_task() -> void:
 	restock_scanner_retrieved = false
 	restock_products_ordered = false
 	restock_scanner_returned = false
+	insufficient_funds_confirmed = false
+	insufficient_funds_task_active = false
+	stock_submission_active = false
 
 	tutorial_hud.show_task(
 		"Prepare a stock order",
@@ -1875,7 +1879,8 @@ func _start_reorder_stock_task() -> void:
 			"Retrieve the restock scanner from under the checkout counter.",
 			"Order the maximum quantity for each highlighted product (0/3).",
 			"Return the restock scanner.",
-			"Visit the Stock Order Terminal inside the stock room."
+			"Visit the Stock Order Terminal inside the stock room.",
+			"Attempt to place the pending stock order."
 		]
 	)
 
@@ -1979,6 +1984,11 @@ func _update_reorder_progress() -> void:
 	if tutorial_popup.is_open:
 		return
 
+	# The player has reached the terminal.
+	# Wait for the failed purchase attempt.
+	if stock_submission_active:
+		return
+
 	var holding_scanner: bool = (
 		local_player.network_holding_restock_scanner
 	)
@@ -2077,104 +2087,64 @@ func _update_reorder_progress() -> void:
 func _on_stock_order_terminal_reached(
 	player: Node3D
 ) -> void:
-	if not reorder_task_active:
-		return
-
 	if player != local_player:
 		return
 
-	if not restock_products_ordered:
+	# Exercise 05: Attempt the original stock order.
+	if reorder_task_active:
+		if stock_submission_active:
+			return
+
+		if not restock_products_ordered:
+			return
+
+		if not restock_scanner_returned:
+			return
+
+		tutorial_hud.complete_objective(3)
+
+		stock_order_terminal_marker.deactivate()
+
+		tutorial_restock_scanner.allow_pickup = false
+
+		# Provide enough cash for a smaller order,
+		# but not enough for the original order.
+		StockOrderManager.set_tutorial_cash(
+			_calculate_training_budget()
+		)
+
+		StockOrderManager.tutorial_allow_submission = true
+
+		stock_submission_active = true
+
+		print("TUTORIAL: Awaiting failed stock order attempt.")
+
 		return
 
-	if not restock_scanner_returned:
-		return
+	# Exercise 07: Submit the revised stock order.
+	if insufficient_funds_task_active:
+		if stock_submission_active:
+			return
 
-	_complete_reorder_task()
+		if not stock_order_affordable:
+			return
 
+		if not revised_scanner_returned:
+			return
 
-func _complete_reorder_task() -> void:
-	reorder_task_active = false
+		tutorial_hud.complete_objective(3)
 
-	restock_scanner_marker.deactivate()
-	stock_order_terminal_marker.deactivate()
+		stock_order_terminal_marker.deactivate()
 
-	for display: Node3D in reorder_product_displays:
-		if is_instance_valid(display):
-			display.set_tutorial_highlight(false)
+		stock_cash_before_purchase = (
+			StockOrderManager.get_available_cash()
+		)
 
-	tutorial_restock_scanner.allow_pickup = false
-	StockOrderManager.tutorial_allow_ordering = false
+		StockOrderManager.tutorial_allow_submission = true
 
-	tutorial_hud.complete_objective(3)
+		stock_submission_active = true
 
-	local_player.set_tutorial_input_locked(true)
-
-	print("TUTORIAL: Stock order preparation complete.")
-
-	await get_tree().create_timer(task_complete_delay).timeout
-
-	await tutorial_hud.hide_task()
-
-	await get_tree().create_timer(next_task_delay).timeout
-
-	local_player.set_tutorial_input_locked(false)
-
-	_set_stage(TutorialStage.INSUFFICIENT_FUNDS)
-
-
-### INSUFFICIENT FUNDS
-
-func _start_insufficient_funds_task() -> void:
-	if not is_instance_valid(local_player):
-		return
-
-	local_player.set_tutorial_input_locked(true)
-
-	insufficient_funds_confirmed = false
-	stock_order_affordable = false
-	revised_scanner_returned = false
-
-	StockOrderManager.set_tutorial_cash(
-		_calculate_training_budget()
-	)
-
-	StockOrderManager.tutorial_allow_ordering = true
-	StockOrderManager.tutorial_allow_submission = false
-
-	var message: String = (
-		"The Stock Order Terminal displays your pending "
-		+ "stock order, its total cost and the cash "
-		+ "currently available to the store.\n\n"
-		+ "Purchasing additional inventory requires "
-		+ "money earned from customer sales.\n\n"
-		+ "For this exercise, you have been provided "
-		+ "with a limited training budget.\n\n"
-		+ "Review your pending order and attempt to "
-		+ "place it using the terminal."
-	)
-
-	tutorial_popup.show_popup(
-		"Training Exercise 06 — Insufficient Funds",
-		message
-	)
-
-	await tutorial_popup.accepted
-
-	if not is_instance_valid(local_player):
-		return
-
-	tutorial_hud.show_task(
-		"Manage the store's budget",
-		[
-			"Attempt to place the pending stock order."
-		]
-	)
-
-	insufficient_funds_task_active = true
-
-	local_player.set_tutorial_input_locked(false)
-
-	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+		print("TUTORIAL: Awaiting revised stock order submission.")
 
 
 func _calculate_training_budget() -> float:
@@ -2207,39 +2177,66 @@ func _calculate_training_budget() -> float:
 
 func _on_tutorial_stock_order_result(
 	success: bool,
-	_message: String
+	message: String
 ) -> void:
-	if stock_submission_active:
+	if not stock_submission_active:
+		return
+
+	# Exercise 05: Demonstrate insufficient funds.
+	if reorder_task_active:
+		if insufficient_funds_confirmed:
+			return
+
+		if success:
+			return
+
+		if message != "Insufficient store cash":
+			return
+
+		if StockOrderManager.pending_orders.is_empty():
+			return
+
+		if (
+			StockOrderManager.get_pending_order_cost()
+			<= StockOrderManager.get_available_cash()
+		):
+			return
+
+		insufficient_funds_confirmed = true
+
+		print("TUTORIAL: Insufficient funds demonstrated.")
+
+		_complete_reorder_task()
+
+		return
+
+	# Exercise 07: Successfully submit the revised order.
+	if insufficient_funds_task_active:
 		if success and not StockOrderManager.placed_orders.is_empty():
 			_complete_stock_submission_task()
 
-		return
 
-	if not insufficient_funds_task_active:
-		return
+func _complete_reorder_task() -> void:
+	reorder_task_active = false
+	stock_submission_active = false
 
-	if insufficient_funds_confirmed:
-		return
+	restock_scanner_marker.deactivate()
+	stock_order_terminal_marker.deactivate()
 
-	if success:
-		return
+	for display: Node3D in reorder_product_displays:
+		if is_instance_valid(display):
+			display.set_tutorial_highlight(false)
 
-	if StockOrderManager.pending_orders.is_empty():
-		return
+	tutorial_restock_scanner.allow_pickup = false
 
-	if (
-		StockOrderManager.get_pending_order_cost()
-		<= StockOrderManager.get_available_cash()
-	):
-		return
+	StockOrderManager.tutorial_allow_ordering = false
+	StockOrderManager.tutorial_allow_submission = false
 
-	insufficient_funds_confirmed = true
-
-	tutorial_hud.complete_objective(0)
+	tutorial_hud.complete_objective(4)
 
 	local_player.set_tutorial_input_locked(true)
 
-	print("TUTORIAL: Insufficient funds demonstrated.")
+	print("TUTORIAL: Stock ordering exercise complete.")
 
 	await get_tree().create_timer(task_complete_delay).timeout
 
@@ -2247,12 +2244,41 @@ func _on_tutorial_stock_order_result(
 
 	await get_tree().create_timer(next_task_delay).timeout
 
-	_show_stock_budget_instructions()
+	if not is_instance_valid(local_player):
+		return
+
+	_set_stage(TutorialStage.SUBMIT_STOCK_ORDER)
 
 
-func _show_stock_budget_instructions() -> void:
+### MANAGE AND SUBMIT STOCK ORDER
+
+# Retained for compatibility with the existing stage enum.
+# The standalone insufficient funds exercise is no longer used.
+func _start_insufficient_funds_task() -> void:
+	_set_stage(TutorialStage.SUBMIT_STOCK_ORDER)
+
+
+func _start_submit_stock_order_task() -> void:
+	if not is_instance_valid(local_player):
+		return
+
+	local_player.set_tutorial_input_locked(true)
+
+	stock_submission_active = false
+	stock_order_affordable = false
+	revised_scanner_returned = false
+	restock_scanner_retrieved = false
+
+	tutorial_placed_stock_order.clear()
+
+	StockOrderManager.tutorial_allow_ordering = true
+	StockOrderManager.tutorial_allow_submission = false
+
 	var message: String = (
-		"The store does not currently have enough cash "
+		"The Stock Order Terminal displays your pending "
+		+ "stock order, its total cost and the cash "
+		+ "currently available to the store.\n\n"
+		+ "The store does not currently have enough cash "
 		+ "to purchase all the requested stock.\n\n"
 		+ "You must balance the need for additional "
 		+ "inventory with the money available to the store.\n\n"
@@ -2263,11 +2289,13 @@ func _show_stock_budget_instructions() -> void:
 		+ "a smaller quantity, or leave it off the order "
 		+ "until more cash becomes available.\n\n"
 		+ "Adjust your pending order until its total "
-		+ "cost is within the available budget."
+		+ "cost is within the available budget.\n\n"
+		+ "Return the scanner, then visit the Stock Order "
+		+ "Terminal and place your revised stock order."
 	)
 
 	tutorial_popup.show_popup(
-		"Managing Stock Purchases",
+		"Training Exercise 07 — Managing Stock Purchases",
 		message
 	)
 
@@ -2277,21 +2305,21 @@ func _show_stock_budget_instructions() -> void:
 		return
 
 	tutorial_hud.show_task(
-		"Prepare an affordable stock order",
+		"Prepare and submit an affordable stock order",
 		[
 			"Retrieve the restock scanner.",
 			"Reduce the order cost to within the available budget.",
-			"Return the restock scanner."
+			"Return the restock scanner.",
+			"Return to the Stock Order Terminal.",
+			"Place the pending stock order."
 		]
 	)
-
-	restock_scanner_retrieved = false
-	stock_order_affordable = false
-	revised_scanner_returned = false
 
 	tutorial_restock_scanner.allow_pickup = true
 
 	restock_scanner_marker.activate()
+
+	insufficient_funds_task_active = true
 
 	local_player.set_tutorial_input_locked(false)
 
@@ -2309,6 +2337,10 @@ func _update_insufficient_funds_progress() -> void:
 		return
 
 	if local_player.tutorial_input_locked:
+		return
+
+	# The revised order is ready for submission.
+	if stock_submission_active:
 		return
 
 	var holding_scanner: bool = (
@@ -2359,96 +2391,27 @@ func _update_insufficient_funds_progress() -> void:
 		tutorial_hud.reset_objective(1)
 
 	# Objective 3: Return the scanner.
-	if (
+	var scanner_returned: bool = (
 		stock_order_affordable
 		and not holding_scanner
 		and tutorial_restock_scanner.is_available
-		and not revised_scanner_returned
-	):
+	)
+
+	if scanner_returned and not revised_scanner_returned:
 		revised_scanner_returned = true
 
-		_complete_insufficient_funds_task()
+		tutorial_hud.complete_objective(2)
 
+		stock_order_terminal_marker.activate()
 
-func _complete_insufficient_funds_task() -> void:
-	insufficient_funds_task_active = false
+		print("TUTORIAL: Restock scanner returned.")
 
-	tutorial_restock_scanner.allow_pickup = false
+	elif not scanner_returned and revised_scanner_returned:
+		revised_scanner_returned = false
 
-	restock_scanner_marker.deactivate()
+		tutorial_hud.reset_objective(2)
 
-	tutorial_hud.complete_objective(2)
-
-	local_player.set_tutorial_input_locked(true)
-
-	print("TUTORIAL: Insufficient funds exercise complete.")
-
-	await get_tree().create_timer(task_complete_delay).timeout
-
-	await tutorial_hud.hide_task()
-
-	await get_tree().create_timer(next_task_delay).timeout
-
-	local_player.set_tutorial_input_locked(false)
-
-	_set_stage(TutorialStage.SUBMIT_STOCK_ORDER)
-
-
-### SUBMIT STOCK ORDER
-
-func _start_submit_stock_order_task() -> void:
-	if not is_instance_valid(local_player):
-		return
-
-	local_player.set_tutorial_input_locked(true)
-
-	stock_submission_active = false
-	tutorial_placed_stock_order.clear()
-
-	stock_cash_before_purchase = (
-		StockOrderManager.get_available_cash()
-	)
-
-	var message: String = (
-		"Your pending stock order is now within "
-		+ "the available budget.\n\n"
-		+ "Stock orders must be submitted using the "
-		+ "Stock Order Terminal before they are purchased.\n\n"
-		+ "Orders placed before noon will arrive "
-		+ "between 6 PM and 7 PM that evening.\n\n"
-		+ "Orders placed from noon onward will arrive "
-		+ "between 8 AM and 9 AM the following morning.\n\n"
-		+ "Return to the Stock Order Terminal and "
-		+ "place your revised stock order."
-	)
-
-	tutorial_popup.show_popup(
-		"Training Exercise 07 — Submitting Stock Orders",
-		message
-	)
-
-	await tutorial_popup.accepted
-
-	if not is_instance_valid(local_player):
-		return
-
-	tutorial_hud.show_task(
-		"Submit the stock order",
-		[
-			"Place the pending stock order at the terminal."
-		]
-	)
-
-	StockOrderManager.tutorial_allow_ordering = true
-	StockOrderManager.tutorial_allow_submission = true
-
-	stock_submission_active = true
-
-	stock_order_terminal_marker.activate()
-
-	local_player.set_tutorial_input_locked(false)
-
-	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+		stock_order_terminal_marker.deactivate()
 
 
 func _complete_stock_submission_task() -> void:
@@ -2456,17 +2419,21 @@ func _complete_stock_submission_task() -> void:
 		return
 
 	stock_submission_active = false
+	insufficient_funds_task_active = false
 
 	StockOrderManager.tutorial_allow_submission = false
 	StockOrderManager.tutorial_allow_ordering = false
 
+	tutorial_restock_scanner.allow_pickup = false
+
+	restock_scanner_marker.deactivate()
 	stock_order_terminal_marker.deactivate()
 
 	tutorial_placed_stock_order = (
 		StockOrderManager.placed_orders.back().duplicate(true)
 	)
 
-	tutorial_hud.complete_objective(0)
+	tutorial_hud.complete_objective(4)
 
 	local_player.set_tutorial_input_locked(true)
 
@@ -2478,9 +2445,7 @@ func _complete_stock_submission_task() -> void:
 		StockOrderManager.get_available_cash()
 	)
 
-	print(
-		"TUTORIAL: Stock order successfully placed."
-	)
+	print("TUTORIAL: Stock order successfully placed.")
 
 	print(
 		"TUTORIAL: Cash before purchase: ",
@@ -2497,6 +2462,9 @@ func _complete_stock_submission_task() -> void:
 
 	await get_tree().create_timer(next_task_delay).timeout
 
+	if not is_instance_valid(local_player):
+		return
+
 	var message: String = (
 		"Your stock order has been successfully placed.\n\n"
 		+ "Purchase cost: $%.2f\n" % purchase_cost
@@ -2504,8 +2472,12 @@ func _complete_stock_submission_task() -> void:
 		+ "The Stock Order Terminal now displays your "
 		+ "order under Awaiting Delivery, along with "
 		+ "its scheduled arrival time.\n\n"
-		+ "For training purposes, we will arrange for "
-		+ "your delivery to arrive shortly."
+		+ "Orders placed before noon will arrive "
+		+ "between 6 PM and 7 PM that evening.\n\n"
+		+ "Orders placed from noon onward will arrive "
+		+ "between 8 AM and 9 AM the following morning.\n\n"
+		+ "For training purposes, your delivery will "
+		+ "arrive shortly."
 	)
 
 	tutorial_popup.show_popup(
@@ -2535,46 +2507,15 @@ func _start_receive_delivery_task() -> void:
 		push_error("Tutorial: No placed stock order found.")
 		return
 
-	local_player.set_tutorial_input_locked(true)
-
-	delivery_task_active = false
+	delivery_task_active = true
 	tutorial_delivery_arrived = false
 
 	delivered_product_quantities = (
 		tutorial_placed_stock_order["products"].duplicate(true)
 	)
 
-	var message: String = (
-		"Purchased stock is delivered to the store's "
-		+ "designated delivery area.\n\n"
-		+ "Each delivery consists of boxes containing "
-		+ "the products and quantities you ordered.\n\n"
-		+ "The contents of each box are displayed "
-		+ "on its label.\n\n"
-		+ "Your training delivery will arrive shortly. "
-		+ "Once it arrives, proceed to the delivery area."
-	)
-
-	tutorial_popup.show_popup(
-		"Training Exercise 08 — Receiving Deliveries",
-		message
-	)
-
-	await tutorial_popup.accepted
-
-	if not is_instance_valid(local_player):
-		return
-
-	tutorial_hud.show_task(
-		"Receive the stock delivery",
-		[
-			"Wait for the stock delivery.",
-			"Proceed to the delivery area."
-		]
-	)
-
-	delivery_task_active = true
-
+	# Allow the player to move freely while awaiting delivery.
+	# The HUD will appear once the delivery has spawned.
 	local_player.set_tutorial_input_locked(false)
 
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
@@ -2610,7 +2551,12 @@ func _deliver_tutorial_stock() -> void:
 
 	tutorial_delivery_arrived = true
 
-	tutorial_hud.complete_objective(0)
+	tutorial_hud.show_task(
+		"Receive the stock delivery",
+		[
+			"Proceed to the delivery area."
+		]
+	)
 
 	delivery_arrival_marker.activate()
 
@@ -2640,17 +2586,11 @@ func _complete_delivery_arrival_task() -> void:
 
 	delivery_arrival_marker.deactivate()
 
-	tutorial_hud.complete_objective(1)
-
-	local_player.set_tutorial_input_locked(false)
+	tutorial_hud.complete_objective(0)
 
 	print("TUTORIAL: Player reached delivery area.")
 
-	await get_tree().create_timer(task_complete_delay).timeout
-
 	await tutorial_hud.hide_task()
-
-	await get_tree().create_timer(next_task_delay).timeout
 
 	_start_delivery_restock_task()
 
