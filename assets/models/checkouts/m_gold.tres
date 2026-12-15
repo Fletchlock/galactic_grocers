@@ -1,0 +1,8 @@
+[gd_resource type="StandardMaterial3D" format=3 uid="uid://cdenrcflpwxgt"]
+
+[resource]
+resource_name = "m_gold"
+cull_mode = 2
+albedo_color = Color(0.7499694, 0.5505344, 0.2573924, 1)
+metallic = 0.75
+roughness = 0.5

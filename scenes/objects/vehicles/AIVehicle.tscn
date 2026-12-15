@@ -4,6 +4,7 @@
 [ext_resource type="ArrayMesh" uid="uid://by02gtsw2y74d" path="res://assets/models/objects/vehicles/small_car_car_body.res" id="1_ychfx"]
 [ext_resource type="ArrayMesh" uid="uid://ba0urvgey2sc2" path="res://assets/models/objects/vehicles/small_car_wheel_LF.res" id="2_wvjql"]
 [ext_resource type="ArrayMesh" uid="uid://cu5q56lulmyb" path="res://assets/models/objects/vehicles/small_car_wheel_RF.res" id="3_1wmq6"]
+[ext_resource type="ArrayMesh" uid="uid://yjeo16x0wp1v" path="res://assets/models/objects/vehicles/station_wagon_wagon_body.res" id="3_kbng1"]
 [ext_resource type="ArrayMesh" uid="uid://di666740c4tii" path="res://assets/models/objects/vehicles/small_car_wheel_LR.res" id="4_kbng1"]
 [ext_resource type="ArrayMesh" uid="uid://b3cbcj4bpcmia" path="res://assets/models/objects/vehicles/small_car_wheel_RR.res" id="5_gui81"]
 [ext_resource type="PackedScene" uid="uid://d25eg67d66mf8" path="res://scenes/objects/particle_smoke.tscn" id="7_1wmq6"]
@@ -90,12 +91,16 @@ properties/5/replication_mode = 2
 properties/6/path = NodePath(".:network_colour_index")
 properties/6/spawn = true
 properties/6/replication_mode = 0
+properties/7/path = NodePath(".:network_body_index")
+properties/7/spawn = true
+properties/7/replication_mode = 0
 
 [node name="AIVehicle" type="AnimatableBody3D" unique_id=508302440]
 collision_layer = 512
 collision_mask = 521
 sync_to_physics = false
 script = ExtResource("1_wvjql")
+body_meshes = Array[Mesh]([ExtResource("1_ychfx"), ExtResource("3_kbng1")])
 max_steering_angle = 30.0
 steering_speed = 6.0
 obstacle_stop_distance = 0.5

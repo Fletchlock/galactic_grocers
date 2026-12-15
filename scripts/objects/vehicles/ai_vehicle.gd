@@ -44,12 +44,16 @@ const TRIM_COLOURS: Array[Color] = [
 @export var network_steering: float = 0.0
 @export var network_state: int = 0
 @export var network_is_braking: bool = false
+@export var network_body_index: int = 0
 @export var network_colour_index: int = 0:
 	set(value):
 		network_colour_index = value
 
 		if is_node_ready():
 			_apply_vehicle_colour()
+
+@export_group("Vehicle Bodies")
+@export var body_meshes: Array[Mesh] = []
 
 @export_group("Road Paths")
 @export var left_to_right: Path3D
@@ -204,6 +208,7 @@ func _ready() -> void:
 
 	_stop_engine_audio()
 
+	_setup_vehicle_body()
 	_setup_vehicle_materials()
 	_setup_vehicle_colours()
 
@@ -1002,6 +1007,22 @@ func _setup_vehicle_materials() -> void:
 		markerlight_emission_color,
 		markerlight_emission_energy
 	)
+
+
+func _setup_vehicle_body() -> void:
+	if body_meshes.is_empty():
+		return
+
+	var body_index: int = clampi(
+		network_body_index,
+		0,
+		body_meshes.size() - 1
+	)
+
+	var selected_mesh: Mesh = body_meshes[body_index]
+
+	if selected_mesh != null:
+		body_mesh.mesh = selected_mesh
 
 
 func _create_light_material(
