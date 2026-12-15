@@ -2,32 +2,28 @@
 
 [ext_resource type="Script" uid="uid://cdijxato0j5lq" path="res://scripts/objects/terminals/stock_order_terminal.gd" id="1_dabkm"]
 [ext_resource type="Script" uid="uid://cv5pwx48tekic" path="res://scripts/objects/terminals/stock_order_button.gd" id="2_c0qk4"]
+[ext_resource type="ArrayMesh" uid="uid://cbc8ai5b1ovvm" path="res://assets/models/checkouts/restock_order_screen_Cube_042.res" id="2_mutpt"]
+[ext_resource type="ArrayMesh" uid="uid://4puyqiqdfotr" path="res://assets/models/checkouts/restock_order_phone_Cube_044.res" id="4_8edqa"]
 
-[sub_resource type="QuadMesh" id="QuadMesh_7ajv0"]
+[sub_resource type="PlaneMesh" id="PlaneMesh_mutpt"]
 size = Vector2(1.2, 0.9)
-
-[sub_resource type="BoxMesh" id="BoxMesh_c0qk4"]
-size = Vector3(0.41308594, 0.13134766, 0.028564453)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_m7tku"]
-albedo_color = Color(0.23379791, 0.8471213, 0.37802818, 1)
+orientation = 2
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_6aigx"]
-size = Vector3(0.41949463, 0.14855957, 0.042236328)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_t08rh"]
-albedo_color = Color(0.91710055, 0.20107073, 0.48004925, 1)
+size = Vector3(0.2025299, 0.3350525, 0.14346313)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_hd853"]
-size = Vector3(0.41949463, 0.14855957, 0.042236328)
+size = Vector3(0.07559967, 0.070438385, 0.03314209)
 
 [node name="StockOrderTerminal" type="Node3D" unique_id=1021339745]
 script = ExtResource("1_dabkm")
 
 [node name="TerminalMesh" type="MeshInstance3D" parent="." unique_id=296237476]
+mesh = ExtResource("2_mutpt")
 
 [node name="ScreenMesh" type="MeshInstance3D" parent="." unique_id=1931690385]
-mesh = SubResource("QuadMesh_7ajv0")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.09308627)
+mesh = SubResource("PlaneMesh_mutpt")
 
 [node name="SubViewport" type="SubViewport" parent="ScreenMesh" unique_id=1106478865]
 disable_3d = true
@@ -91,16 +87,15 @@ autowrap_mode = 3
 script = ExtResource("2_c0qk4")
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="PlaceOrderButton" unique_id=1804384092]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.38, -0.566, 0.023)
-mesh = SubResource("BoxMesh_c0qk4")
-surface_material_override/0 = SubResource("StandardMaterial3D_m7tku")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.9, 0, 0)
+mesh = ExtResource("4_8edqa")
 
 [node name="Area3D" type="Area3D" parent="PlaceOrderButton" unique_id=2000225771]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.38, -0.566, 0.023)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.9, 0, 0)
 collision_layer = 256
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="PlaceOrderButton/Area3D" unique_id=745093019]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0013122559, -6.1035156e-05, -0.0008544903)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.00034332275, 0.0014801025, 0.07032776)
 shape = SubResource("BoxShape3D_6aigx")
 
 [node name="MeshOutline" type="Node3D" parent="PlaceOrderButton/Area3D" unique_id=957518627]
@@ -111,14 +106,13 @@ button_action = 1
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="CancelOrderButton" unique_id=259526074]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.38, -0.566, 0.023)
-mesh = SubResource("BoxMesh_c0qk4")
-surface_material_override/0 = SubResource("StandardMaterial3D_t08rh")
 
 [node name="Area3D" type="Area3D" parent="CancelOrderButton" unique_id=206357071]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.38, -0.566, 0.023)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.51827383, -0.505977, 0.1106838)
 collision_layer = 256
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="CancelOrderButton/Area3D" unique_id=1831145289]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.8146973e-06, 0.0007801056, -0.0014953613)
 shape = SubResource("BoxShape3D_hd853")
 
 [node name="MeshOutline" type="Node3D" parent="CancelOrderButton/Area3D" unique_id=2016895743]

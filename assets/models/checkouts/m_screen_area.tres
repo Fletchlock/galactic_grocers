@@ -1,0 +1,6 @@
+[gd_resource type="StandardMaterial3D" format=3 uid="uid://b0kjkwipnwhyu"]
+
+[resource]
+resource_name = "m_screen_area"
+cull_mode = 2
+albedo_color = Color(0.03332506, 0.03332506, 0.03332506, 1)

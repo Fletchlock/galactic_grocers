@@ -1331,7 +1331,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.0009305477, 0.21735376, -0
 shape = SubResource("BoxShape3D_ejcp2")
 
 [node name="StockOrderTerminal" parent="." unique_id=1021339745 instance=ExtResource("58_byipa")]
-transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, 2.628849, 1.8292263, -4.2030716)
+transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, 2.628849, 1.8292263, -4.200619)
 
 [node name="PunchClock" parent="." unique_id=167766037 instance=ExtResource("60_a7nea")]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 4.898, 1.5, 5)

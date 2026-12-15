@@ -1724,7 +1724,10 @@ transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -7.5
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 4.0057497, -1.320558, 6.439035)
 
 [node name="StockOrderTerminal" parent="." unique_id=1021339745 instance=ExtResource("80_5gipu")]
-transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 6.000524, 0.37038863, 4.166829)
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 6.000524, 0.4628104, 4.166829)
+
+[node name="StockOrderTerminal2" parent="." unique_id=450825654 instance=ExtResource("80_5gipu")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 6.000524, 0.4628104, 4.166829)
 
 [node name="RestockCart" parent="." unique_id=1510365766 instance=ExtResource("82_a11xa")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.861133, -1.3201431, 2.6262245)

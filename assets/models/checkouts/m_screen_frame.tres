@@ -1,0 +1,7 @@
+[gd_resource type="StandardMaterial3D" format=3 uid="uid://1ld3bmhpkg1u"]
+
+[resource]
+resource_name = "m_screen_frame"
+cull_mode = 2
+roughness = 0.7
+metadata/_gltf_primary_texture_coord = 0

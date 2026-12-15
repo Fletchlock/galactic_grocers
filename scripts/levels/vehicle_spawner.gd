@@ -67,6 +67,12 @@ func spawn_vehicle() -> bool:
 		AIVehicle.CAR_COLOURS.size() - 1
 	)
 	
+	if not vehicle.body_meshes.is_empty():
+		vehicle.network_body_index = randi_range(
+			0,
+			vehicle.body_meshes.size() - 1
+		)
+	
 	vehicle.destination_reached.connect(
 		_on_vehicle_parked.bind(vehicle),
 		CONNECT_ONE_SHOT
