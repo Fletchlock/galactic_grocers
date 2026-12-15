@@ -4,7 +4,7 @@
 [ext_resource type="ArrayMesh" uid="uid://by02gtsw2y74d" path="res://assets/models/objects/vehicles/small_car_car_body.res" id="1_ychfx"]
 [ext_resource type="ArrayMesh" uid="uid://ba0urvgey2sc2" path="res://assets/models/objects/vehicles/small_car_wheel_LF.res" id="2_wvjql"]
 [ext_resource type="ArrayMesh" uid="uid://cu5q56lulmyb" path="res://assets/models/objects/vehicles/small_car_wheel_RF.res" id="3_1wmq6"]
-[ext_resource type="ArrayMesh" uid="uid://yjeo16x0wp1v" path="res://assets/models/objects/vehicles/station_wagon_wagon_body.res" id="3_kbng1"]
+[ext_resource type="ArrayMesh" uid="uid://c6re2w3olrhwe" path="res://assets/models/objects/vehicles/station_wagon_wagon_body.res" id="3_kbng1"]
 [ext_resource type="ArrayMesh" uid="uid://di666740c4tii" path="res://assets/models/objects/vehicles/small_car_wheel_LR.res" id="4_kbng1"]
 [ext_resource type="ArrayMesh" uid="uid://b3cbcj4bpcmia" path="res://assets/models/objects/vehicles/small_car_wheel_RR.res" id="5_gui81"]
 [ext_resource type="PackedScene" uid="uid://d25eg67d66mf8" path="res://scenes/objects/particle_smoke.tscn" id="7_1wmq6"]

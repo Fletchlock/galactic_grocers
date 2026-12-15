@@ -3,12 +3,12 @@
 importer="wav"
 type="AudioStreamWAV"
 uid="uid://r5an0kgupxr1"
-path="res://godot/imported/heavy-lights-turned-on.wav-d8b3cad727081c22c57fe8577c1916fe.sample"
+path="res://godot/imported/heavy-lights-turned-on.wav-8614312a331b002ef84ce706045cf824.sample"
 
 [deps]
 
-source_file="res://assets/sounds/heavy-lights-turned-on.wav"
-dest_files=["res://godot/imported/heavy-lights-turned-on.wav-d8b3cad727081c22c57fe8577c1916fe.sample"]
+source_file="res://assets/sounds/tutorial/heavy-lights-turned-on.wav"
+dest_files=["res://godot/imported/heavy-lights-turned-on.wav-8614312a331b002ef84ce706045cf824.sample"]
 
 [params]
 

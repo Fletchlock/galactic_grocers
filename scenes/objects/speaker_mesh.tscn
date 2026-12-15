@@ -1,0 +1,5 @@
+[gd_scene format=3 uid="uid://dwyf2d7hcbys1"]
+
+[ext_resource type="PackedScene" uid="uid://blju7cqoc2v5k" path="res://assets/models/objects/area51/speaker_wall.glb" id="1_jweid"]
+
+[node name="SpeakerMesh" unique_id=1040407455 instance=ExtResource("1_jweid")]

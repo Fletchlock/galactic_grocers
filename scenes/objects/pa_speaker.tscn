@@ -1,0 +1,16 @@
+[gd_scene format=3 uid="uid://ekp7ytdipyvh"]
+
+[ext_resource type="PackedScene" uid="uid://dwyf2d7hcbys1" path="res://scenes/objects/speaker_mesh.tscn" id="1_ft68k"]
+
+[node name="PaSpeaker" type="Node3D" unique_id=1201379126]
+
+[node name="Speaker01" parent="." unique_id=1040407455 instance=ExtResource("1_ft68k")]
+
+[node name="AudioStreamPlayer3D" type="AudioStreamPlayer3D" parent="Speaker01" unique_id=251037056]
+
+[node name="Speaker02" parent="." unique_id=418663856 instance=ExtResource("1_ft68k")]
+
+[node name="AudioStreamPlayer3D" type="AudioStreamPlayer3D" parent="Speaker02" unique_id=1338208722]
+
+[editable path="Speaker01"]
+[editable path="Speaker02"]
