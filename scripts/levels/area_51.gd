@@ -6,10 +6,19 @@ extends Node3D
 @onready var multiplayer_spawner: MultiplayerSpawner = $MultiplayerSpawner
 @onready var player_spawn_points: Node3D = $PlayerSpawnPoints
 @onready var tutorial_manager: TutorialManager = $TutorialManager
+@onready var control_room_slider: MeshInstance3D = $StoreMesh/area_51_training/store_tutorial/control_room_slider
+@onready var screen_slide_audio: AudioStreamPlayer3D = $StoreMesh/ScreenSlideAudio
 
 
 @export_group("Tutorial")
 @export var tutorial_start_delay: float = 2.0
+
+@export_group("Control Room Screen")
+@export var slider_start_delay: float = 1.0
+@export var slider_travel_distance: float = 1.52
+@export var slider_open_duration: float = 4.0
+
+var _slider_tween: Tween
 
 @export_group("Lighting")
 @export var light_start_delay: float = 5.0
@@ -120,9 +129,11 @@ func _on_door_timer_timeout() -> void:
 
 func _start_lighting_sequence() -> void:
 	world_environment.environment.ambient_light_energy = 0.0
-
+	
 	for light: SpotLight3D in spotlights:
 		light.hide()
+
+	_open_control_room_slider()
 
 	_setup_bulb_materials()
 
@@ -150,6 +161,24 @@ func _start_lighting_sequence() -> void:
 	await get_tree().create_timer(tutorial_start_delay).timeout
 
 	tutorial_manager.start_tutorial()
+
+
+func _open_control_room_slider() -> void:
+	if _slider_tween and _slider_tween.is_running():
+		return
+	
+	await get_tree().create_timer(slider_start_delay).timeout
+	
+	screen_slide_audio.play()
+	
+	_slider_tween = create_tween()
+	_slider_tween.set_trans(Tween.TRANS_LINEAR)
+	_slider_tween.tween_property(
+		control_room_slider,
+		"position:y",
+		control_room_slider.position.y + slider_travel_distance,
+		slider_open_duration
+	)
 
 
 func _setup_bulb_materials() -> void:

@@ -29,6 +29,9 @@ enum TutorialStage {
 @export var tutorial_hud: TutorialHUD
 @export var tutorial_popup: TutorialPopup
 
+@onready var voice_controller: TutorialVoiceController = $"../TutorialVoiceController"
+
+
 @export_group("Stocking Exercise")
 @export var stock_room_door: Area51AutomaticDoors
 @export var stock_shelf: Node3D
@@ -349,6 +352,10 @@ func _set_stage(stage: TutorialStage) -> void:
 # --------------------------------------------------
 
 func _start_training_area_task() -> void:
+	
+	voice_controller.play_voice("welcome")
+	await voice_controller.voice_finished
+	
 	tutorial_hud.show_task(
 		"Report to the training area",
 		["Move to the illuminated area."]
@@ -373,7 +380,7 @@ func _on_marker_entered(player: Node3D) -> void:
 	await tutorial_hud.hide_task()
 
 	await get_tree().create_timer(next_task_delay).timeout
-
+	
 	_set_stage(TutorialStage.STOCK_SHELVES)
 
 
@@ -528,13 +535,17 @@ func _start_stock_shelves_task() -> void:
 		message
 	)
 
+	voice_controller.play_voice("stocking")
+
 	await tutorial_popup.accepted
 
 	if not is_instance_valid(local_player):
 		return
 
 	local_player.set_tutorial_input_locked(false)
-
+	
+	await voice_controller.voice_finished
+	
 	_begin_stocking_exercise()
 
 

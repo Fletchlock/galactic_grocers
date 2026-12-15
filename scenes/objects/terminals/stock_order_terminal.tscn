@@ -3,7 +3,7 @@
 [ext_resource type="Script" uid="uid://cdijxato0j5lq" path="res://scripts/objects/terminals/stock_order_terminal.gd" id="1_dabkm"]
 [ext_resource type="Script" uid="uid://cv5pwx48tekic" path="res://scripts/objects/terminals/stock_order_button.gd" id="2_c0qk4"]
 [ext_resource type="ArrayMesh" uid="uid://cbc8ai5b1ovvm" path="res://assets/models/checkouts/restock_order_screen_Cube_042.res" id="2_mutpt"]
-[ext_resource type="ArrayMesh" uid="uid://4puyqiqdfotr" path="res://assets/models/checkouts/restock_order_phone_Cube_044.res" id="4_8edqa"]
+[ext_resource type="ArrayMesh" uid="uid://cbxyo6ubyu8br" path="res://assets/models/checkouts/restock_order_phone_Cube_044.res" id="4_8edqa"]
 
 [sub_resource type="PlaneMesh" id="PlaneMesh_mutpt"]
 size = Vector2(1.2, 0.9)

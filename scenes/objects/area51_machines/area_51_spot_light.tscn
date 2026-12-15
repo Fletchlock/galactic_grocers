@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://bx37lu4xg4yde"]
 
 [ext_resource type="PackedScene" uid="uid://dxpe8pxgabcbj" path="res://assets/models/buildings/area_51_spot_light.glb" id="1_fv5g6"]
-[ext_resource type="AudioStream" uid="uid://r5an0kgupxr1" path="res://assets/sounds/heavy-lights-turned-on.wav" id="2_3m62g"]
+[ext_resource type="AudioStream" uid="uid://r5an0kgupxr1" path="res://assets/sounds/tutorial/heavy-lights-turned-on.wav" id="2_3m62g"]
 
 [node name="area_51_spot_light" unique_id=1919040509 instance=ExtResource("1_fv5g6")]
 
