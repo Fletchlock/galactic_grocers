@@ -54,11 +54,8 @@ enum TutorialStage {
 @export var tutorial_order_accept_area: AcceptOrderArea
 @export var order_accept_marker: TutorialMarker
 @export var tutorial_order_items: Array[OrderItem] = []
-@export var tutorial_order_scan_area: OnlineCheckoutScanArea
-@export var tutorial_order_finish_area: FinishCheckoutArea
-@export var online_scanner_highlight: PulsingHighlight
+@export var tutorial_online_checkout: OnlineOrderCheckout
 @export var accept_order_highlight: PulsingHighlight
-@export var finish_checkout_highlight: PulsingHighlight
 
 @export_group("Stock Ordering Exercise")
 @export var tutorial_restock_scanner: Node3D
@@ -209,8 +206,6 @@ func _ready() -> void:
 	
 	tutorial_order_accept_area.allow_orders = false
 	order_accept_marker.deactivate()
-	tutorial_order_scan_area.allow_scanning = false
-	tutorial_order_finish_area.allow_finish_checkout = false
 	tutorial_restock_scanner.allow_pickup = false
 
 	restock_scanner_marker.deactivate()
@@ -655,7 +650,7 @@ func _start_checkout_intro_task() -> void:
 		"Prepare the checkout",
 		[
 			"Move to the checkout station.",
-			"Interact with the checkout."
+			"Interact with the checkout keyboard."
 		]
 	)
 
@@ -827,6 +822,7 @@ func _on_first_customer_arrived(customer: ShopperAI) -> void:
 		[
 			"Scan and bag barcode products (0/3)",
 			"Scan and bag produce products (0/3)",
+			"Interact with the keyboard to finish checkout.",
 			"Wait for the customer to leave."
 		]
 	)
@@ -893,7 +889,7 @@ func _on_first_customer_finished() -> void:
 
 	local_player.set_tutorial_input_locked(true)
 
-	tutorial_hud.complete_objective(2)
+	tutorial_hud.complete_objective(3)
 
 	await get_tree().create_timer(task_complete_delay).timeout
 
@@ -1016,13 +1012,14 @@ func _update_bagged_product_counts() -> void:
 		barcode_products_bagged >= 3
 		and produce_products_bagged >= 3
 	):
-		customer_checkout_task_active = false
-		waiting_for_customer_exit = true
-
 		tutorial_hud.complete_objective(0)
 		tutorial_hud.complete_objective(1)
 
-		print("TUTORIAL: All customer products scanned and bagged.")
+		if is_instance_valid(first_customer):
+			if first_customer.checkout_sale_recorded:
+				tutorial_hud.complete_objective(2)
+				customer_checkout_task_active = false
+				waiting_for_customer_exit = true
 
 
 func _show_checkout_completion() -> void:
@@ -1091,12 +1088,16 @@ func _update_checkout_guidance() -> void:
 		_clear_checkout_guidance()
 		return
 
-	# Highlight the scanner during the checkout introduction.
 	if checkout_intro_active and checkout_marker_reached:
 		if not local_player.checkout_mode_active:
-			tutorial_checkout.set_scanner_guidance(true)
+			tutorial_checkout.set_finish_guidance(true)
+			tutorial_checkout.set_scanner_guidance(false)
 			tutorial_checkout.set_bag_guidance(false)
 			return
+
+	tutorial_checkout.set_finish_guidance(
+		tutorial_checkout.checkout_ready_to_finish
+	)
 
 	if not local_player.checkout_mode_active:
 		_clear_checkout_guidance()
@@ -1112,7 +1113,7 @@ func _update_checkout_guidance() -> void:
 		_clear_checkout_guidance()
 		return
 
-	if local_player.held_item_origin != local_player.ItemOrigin.CHECKOUT_GRID:
+	if not tutorial_checkout.is_checkout_product(local_player):
 		_clear_checkout_guidance()
 		return
 
@@ -1644,14 +1645,15 @@ func _start_online_order_checkout_task() -> void:
 	var message: String = (
 		"Your collected products have been transferred "
 		+ "to the online order checkout.\n\n"
-		+ "Pick up each product and interact with the "
-		+ "scanner to process it.\n\n"
-		+ "Fresh produce will require its product code, "
-		+ "just as it did during your previous checkout "
-		+ "exercise.\n\n"
-		+ "Once all products have been scanned, interact "
-		+ "with Finish Checkout to complete the order."
-		+ "*** WIP ***"
+		+ "Interact with the checkout keyboard to "
+		+ "begin processing the order.\n\n"
+		+ "Scan and bag each product just as you did "
+		+ "during your previous checkout exercise.\n\n"
+		+ "Fresh produce will require its product code.\n\n"
+		+ "Once all products have been scanned and bagged, "
+		+ "interact with the illuminated keyboard to "
+		+ "complete the transaction.\n\n"
+		+ "Exit the checkout station when finished."
 	)
 
 	tutorial_popup.show_popup(
@@ -1674,12 +1676,12 @@ func _start_online_order_checkout_task() -> void:
 	tutorial_hud.show_task(
 		"Process the online order",
 		[
-			"Scan all products (0/%d)" % order_total_items,
-			"Finish the online order checkout."
+			"Interact with the checkout keyboard.",
+			"Scan and bag all products (0/%d)" % order_total_items,
+			"Finish the online order checkout.",
+			"Exit checkout mode."
 		]
 	)
-
-	tutorial_order_scan_area.allow_scanning = true
 
 	order_checkout_active = true
 
@@ -1695,61 +1697,58 @@ func _update_order_checkout_progress() -> void:
 	if tutorial_order == null:
 		return
 
-	# Check whether the order has been completed.
 	if tutorial_order.state == OrderData.OrderState.COMPLETED:
+		tutorial_hud.complete_objective(0)
+		tutorial_hud.complete_objective(1)
+		tutorial_hud.complete_objective(2)
+
+		if local_player.checkout_mode_active:
+			return
+
 		_complete_online_order_exercise()
 		return
 
-	# Count successfully scanned products.
-	var scanned_count: int = 0
+	if not is_instance_valid(tutorial_online_checkout):
+		return
 
-	for quantity: int in tutorial_order.scanned_items.values():
-		scanned_count += quantity
+	if not local_player.checkout_mode_active:
+		return
 
-	if scanned_count != order_scanned_items:
-		order_scanned_items = scanned_count
+	if local_player.active_checkout != tutorial_online_checkout:
+		return
+
+	tutorial_hud.complete_objective(0)
+
+	var bagged_count: int = (
+		tutorial_online_checkout.bag_grid.cart_items.size()
+	)
+
+	if bagged_count != order_scanned_items:
+		order_scanned_items = bagged_count
 
 		tutorial_hud.update_objective(
-			0,
-			"Scan all products (%d/%d)" % [
+			1,
+			"Scan and bag all products (%d/%d)" % [
 				order_scanned_items,
 				order_total_items
 			]
 		)
 
-	var order_grid: OrderGrid = cart_parking_area.order_grid
+	if tutorial_online_checkout.checkout_ready_to_finish:
+		if not order_scanning_complete:
+			order_scanning_complete = true
+			tutorial_hud.complete_objective(1)
 
-	var all_scanned: bool = (
-		order_scanned_items >= order_total_items
-		and not order_grid.has_items()
-		and local_player.held_item == null
-	)
-
-	# Enable Finish Checkout once scanning is complete.
-	if all_scanned and not order_scanning_complete:
-		order_scanning_complete = true
-
-		tutorial_hud.complete_objective(0)
-
-		tutorial_order_finish_area.allow_finish_checkout = true
-
-		print("TUTORIAL: All online order products scanned.")
-
-	elif not all_scanned and order_scanning_complete:
+	elif order_scanning_complete:
 		order_scanning_complete = false
-
-		tutorial_hud.reset_objective(0)
-
-		tutorial_order_finish_area.allow_finish_checkout = false
+		tutorial_hud.reset_objective(1)
 
 
 func _complete_online_order_exercise() -> void:
 	order_checkout_active = false
 
-	tutorial_order_scan_area.allow_scanning = false
-	tutorial_order_finish_area.allow_finish_checkout = false
 
-	tutorial_hud.complete_objective(1)
+	tutorial_hud.complete_objective(3)
 
 	local_player.set_tutorial_input_locked(true)
 
@@ -1817,47 +1816,71 @@ func _update_online_order_guidance() -> void:
 		).is_empty()
 	)
 
-	var can_scan_product: bool = (
-		not tutorial_order_scan_area.get_interaction_prompt(
-			local_player
-		).is_empty()
-	)
-
-	var can_finish_checkout: bool = (
-		not tutorial_order_finish_area.get_interaction_prompt(
-			local_player
-		).is_empty()
-	)
-
-	# Disable scanner guidance while entering a produce code.
-	var hud: Node = get_tree().get_first_node_in_group(
-		"day_time_hud"
-	)
-
-	if is_instance_valid(hud):
-		if is_instance_valid(hud.barcode_hud):
-			can_scan_product = false
-
 	if is_instance_valid(accept_order_highlight):
 		accept_order_highlight.set_highlight(can_accept_order)
 
-	if is_instance_valid(online_scanner_highlight):
-		online_scanner_highlight.set_highlight(can_scan_product)
+	if not is_instance_valid(tutorial_online_checkout):
+		return
 
-	if is_instance_valid(finish_checkout_highlight):
-		finish_checkout_highlight.set_highlight(
-			can_finish_checkout
-		)
+	var using_online_checkout: bool = (
+		local_player.checkout_mode_active
+		and local_player.active_checkout == tutorial_online_checkout
+	)
+
+	var can_enter_checkout: bool = (
+		not local_player.checkout_mode_active
+		and (order_checkout_active or final_test_active)
+		and not tutorial_online_checkout.get_interaction_prompt(
+			local_player
+		).is_empty()
+	)
+
+	tutorial_online_checkout.set_finish_guidance(
+		can_enter_checkout
+		or tutorial_online_checkout.checkout_ready_to_finish
+	)
+
+	var product: ProductData = local_player.held_item
+
+	if not using_online_checkout or product == null:
+		tutorial_online_checkout.set_scanner_guidance(false)
+		tutorial_online_checkout.set_bag_guidance(false)
+		return
+
+	if not tutorial_online_checkout.is_checkout_product(local_player):
+		tutorial_online_checkout.set_scanner_guidance(false)
+		tutorial_online_checkout.set_bag_guidance(false)
+		return
+
+	var scanned: bool = (
+		local_player.checkout_scanned_product_path
+		== product.resource_path
+	)
+
+	var entering_code: bool = (
+		not scanned
+		and local_player.checkout_barcode_product_path
+			== product.resource_path
+	)
+
+	tutorial_online_checkout.set_scanner_guidance(
+		not scanned and not entering_code
+	)
+
+	tutorial_online_checkout.set_bag_guidance(scanned)
+
 
 func _clear_online_order_guidance() -> void:
 	if is_instance_valid(accept_order_highlight):
 		accept_order_highlight.set_highlight(false)
 
-	if is_instance_valid(online_scanner_highlight):
-		online_scanner_highlight.set_highlight(false)
+	if is_instance_valid(tutorial_online_checkout):
+		tutorial_online_checkout.set_scanner_guidance(false)
+		tutorial_online_checkout.set_bag_guidance(false)
 
-	if is_instance_valid(finish_checkout_highlight):
-		finish_checkout_highlight.set_highlight(false)
+		tutorial_online_checkout.set_finish_guidance(
+			tutorial_online_checkout.checkout_ready_to_finish
+		)
 
 
 ### REORDER STOCK
@@ -2824,8 +2847,6 @@ func _start_final_test_task() -> void:
 	tutorial_restock_scanner.allow_pickup = false
 
 	tutorial_order_accept_area.allow_orders = false
-	tutorial_order_scan_area.allow_scanning = false
-	tutorial_order_finish_area.allow_finish_checkout = false
 
 	_clear_checkout_guidance()
 
@@ -3167,8 +3188,6 @@ func _generate_final_test_order(
 		return false
 
 	tutorial_order_accept_area.allow_orders = true
-	tutorial_order_scan_area.allow_scanning = true
-	tutorial_order_finish_area.allow_finish_checkout = true
 
 	print(
 		"TUTORIAL: Final test online order ",
@@ -3204,8 +3223,6 @@ func _update_final_test_order_progress() -> void:
 	final_orders_completed += 1
 
 	tutorial_order_accept_area.allow_orders = false
-	tutorial_order_scan_area.allow_scanning = false
-	tutorial_order_finish_area.allow_finish_checkout = false
 
 	tutorial_hud.update_objective(
 		2,
@@ -3274,8 +3291,6 @@ func _complete_final_test() -> void:
 	tutorial_shopper_spawner.allow_multiple_shoppers = false
 
 	tutorial_order_accept_area.allow_orders = false
-	tutorial_order_scan_area.allow_scanning = false
-	tutorial_order_finish_area.allow_finish_checkout = false
 
 	tutorial_hud.complete_objective(0)
 	tutorial_hud.complete_objective(1)

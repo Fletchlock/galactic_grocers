@@ -362,9 +362,9 @@ custom_minimum_size = Vector2(340, 200)
 layout_mode = 1
 anchors_preset = 0
 offset_left = 40.0
-offset_top = 120.0
+offset_top = 80.0
 offset_right = 380.0
-offset_bottom = 320.0
+offset_bottom = 280.0
 offset_transform_enabled = true
 offset_transform_position = Vector2(-20, 120)
 
@@ -391,15 +391,6 @@ offset_bottom = 832.0
 grow_horizontal = 1
 grow_vertical = 1
 script = ExtResource("13_q7g1v")
-
-[node name="Customize" parent="PlayerHud/VBoxContainer" parent_id_path=PackedInt32Array(1122592883, 800635377) index="0" unique_id=607906378]
-theme_override_fonts/font = ExtResource("16_qlfp5")
-
-[node name="Achievements" parent="PlayerHud/VBoxContainer" parent_id_path=PackedInt32Array(1122592883, 800635377) index="1" unique_id=386894225]
-theme_override_fonts/font = ExtResource("16_qlfp5")
-
-[node name="ProductsList" parent="PlayerHud/VBoxContainer" parent_id_path=PackedInt32Array(1122592883, 800635377) index="2" unique_id=814067409]
-theme_override_fonts/font = ExtResource("16_qlfp5")
 
 [node name="ScaleSelect" parent="PlayerHud/ScannerScalesMenu/VBoxContainer" parent_id_path=PackedInt32Array(1122592883, 540936680) index="0" unique_id=509898520]
 theme_override_fonts/font = ExtResource("16_qlfp5")
