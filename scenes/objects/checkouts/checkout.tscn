@@ -253,6 +253,7 @@ layout_mode = 2
 theme_override_font_sizes/font_size = 24
 text = "Grab item: [E], [LMB]
 Scan item: [E], [LMB]
+Finish Checkout: [E], [LMB]
 Exit: [Q], [ESC]"
 
 [node name="CheckoutScreen" type="MeshInstance3D" parent="." unique_id=1333936591]
