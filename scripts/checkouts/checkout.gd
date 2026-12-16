@@ -876,7 +876,9 @@ func customer_arrived_at_checkout(customer: ShopperAI) -> void:
 	
 	snake_customer_present = true
 	_server_close_snake_game()
-	
+
+	sync_checkout_ready_to_finish.rpc(false)
+
 	unscanned_items = customer.purchased_items.duplicate()
 	_reset_checkout_display.rpc()
 	_clear_grid(checkout_grid)
@@ -911,6 +913,8 @@ func customer_arrived_at_bag_point(customer: ShopperAI) -> void:
 		return
 	
 	_stop_checkout_wait()
+	
+	sync_checkout_ready_to_finish.rpc(false)
 	
 	# Shopper collects their bag.
 	_play_checkout_finished.rpc()
@@ -1012,8 +1016,37 @@ func notify_product_bagged(player: CharacterBody3D) -> void:
 	if bag_grid.cart_items.size() < checkout_customer.purchased_items.size():
 		return
 
-	# Start the sale-complete display timer only after
-	# the final product has been placed in the bag.
+	# No products should remain on the counter.
+	if checkout_grid.has_items():
+		return
+
+	# The transaction is ready for manual completion.
+	sync_checkout_ready_to_finish.rpc(true)
+
+
+func _server_finish_checkout(player: CharacterBody3D) -> void:
+	if not multiplayer.is_server():
+		return
+
+	if not can_finish_checkout(player):
+		return
+
+	if checkout_customer == null:
+		return
+
+	if checkout_customer.checkout_sale_recorded:
+		return
+
+	if not unscanned_items.is_empty():
+		return
+
+	if bag_grid.cart_items.size() < checkout_customer.purchased_items.size():
+		return
+
+	# Prevent the transaction from being completed twice.
+	sync_checkout_ready_to_finish.rpc(false)
+
+	# Complete the transaction.
 	checkout_display.complete_sale.rpc()
 
 	checkout_customer.checkout_scanning_completed()

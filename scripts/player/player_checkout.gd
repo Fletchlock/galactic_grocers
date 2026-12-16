@@ -1172,14 +1172,24 @@ func handle_checkout_interaction() -> void:
 
 	if not is_instance_valid(active_checkout):
 		return
-	
+
 	# Temporary until online scanning and bagging are implemented.
 	if active_checkout is OnlineOrderCheckout:
 		return
-	
+
 	var mouse_position: Vector2 = (
 		checkout_virtual_mouse_position
 	)
+
+	# Finish the transaction by interacting with the keyboard.
+	if (
+		player.held_item == null
+		and active_checkout.is_mouse_over_checkout_area(
+			mouse_position
+		)
+	):
+		active_checkout.request_finish_checkout(player)
+		return
 
 	# Open Snake only at a regular checkout.
 	var regular_checkout: Checkout = active_checkout as Checkout

@@ -63,6 +63,7 @@ const CHECKOUT_OUTLINE_MATERIAL: Material = preload(
 
 var bag_outline: MeshInstance3D = null
 var scanner_user_peer_id: int = 0
+var checkout_ready_to_finish: bool = false
 
 # ============================================================
 # INITIALIZATION
@@ -189,6 +190,39 @@ func is_mouse_over_scanner(mouse_position: Vector2) -> bool:
 		return false
 
 	return result.get("collider") == scan_area
+
+
+func is_mouse_over_checkout_area(
+	mouse_position: Vector2
+) -> bool:
+	if not is_instance_valid(checkout_camera):
+		return false
+
+	var origin: Vector3 = (
+		checkout_camera.project_ray_origin(mouse_position)
+	)
+
+	var direction: Vector3 = (
+		checkout_camera.project_ray_normal(mouse_position)
+	)
+
+	var query := PhysicsRayQueryParameters3D.create(
+		origin,
+		origin + direction * 100.0
+	)
+
+	query.collision_mask = checkout_area.collision_layer
+	query.collide_with_areas = true
+	query.collide_with_bodies = false
+
+	var result: Dictionary = (
+		get_world_3d().direct_space_state.intersect_ray(query)
+	)
+
+	if result.is_empty():
+		return false
+
+	return result.get("collider") == checkout_area
 
 
 func is_barcode_aligned(
@@ -483,3 +517,82 @@ func _on_scanner_released() -> void:
 
 func can_use_scanner(_peer_id: int) -> bool:
 	return true
+
+
+# ============================================================
+# FINISH CHECKOUT
+# ============================================================
+
+@rpc("authority", "call_local", "reliable")
+func sync_checkout_ready_to_finish(enabled: bool) -> void:
+	checkout_ready_to_finish = enabled
+	set_finish_guidance(enabled)
+
+
+func can_finish_checkout(player: CharacterBody3D) -> bool:
+	if not is_instance_valid(player):
+		return false
+
+	if not checkout_ready_to_finish:
+		return false
+
+	if scanner_user_peer_id != player.get_multiplayer_authority():
+		return false
+
+	if player.network_holding_item:
+		return false
+
+	if checkout_grid.has_items():
+		return false
+
+	return true
+
+
+func request_finish_checkout(player: CharacterBody3D) -> void:
+	if not is_instance_valid(player):
+		return
+
+	if not player.is_multiplayer_authority():
+		return
+
+	if not can_finish_checkout(player):
+		return
+
+	if multiplayer.is_server():
+		_server_finish_checkout(player)
+	else:
+		request_finish_checkout_rpc.rpc_id(
+			1,
+			player.get_path()
+		)
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func request_finish_checkout_rpc(
+	player_path: NodePath
+) -> void:
+	if not multiplayer.is_server():
+		return
+
+	var peer_id: int = multiplayer.get_remote_sender_id()
+
+	var player: CharacterBody3D = (
+		get_node_or_null(player_path) as CharacterBody3D
+	)
+
+	if player == null:
+		return
+
+	if player.get_multiplayer_authority() != peer_id:
+		return
+
+	if not can_finish_checkout(player):
+		return
+
+	_server_finish_checkout(player)
+
+
+func _server_finish_checkout(
+	_player: CharacterBody3D
+) -> void:
+	pass
