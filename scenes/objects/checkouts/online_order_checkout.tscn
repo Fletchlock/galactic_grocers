@@ -140,6 +140,7 @@ fov = 59.0
 
 [node name="CheckoutArea" type="Area3D" parent="." unique_id=44539654]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.2, 0.9, 0.9594581)
+collision_layer = 256
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="CheckoutArea" unique_id=239387504]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.006286606, 0.030807495, -0.0026855469)
