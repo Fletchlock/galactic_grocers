@@ -11,15 +11,25 @@
 [ext_resource type="Script" uid="uid://upu8oii4xojm" path="res://scripts/checkouts/online_checkout_display.gd" id="5_uwfqi"]
 [ext_resource type="Script" uid="uid://jrpujbtsrkb3" path="res://scripts/checkouts/accept_order_area.gd" id="6_65q3u"]
 [ext_resource type="Script" uid="uid://be1iwunwpnl25" path="res://scripts/checkouts/scanner_flash.gd" id="10_k4lt4"]
+[ext_resource type="AudioStream" uid="uid://gs3bod6iy10j" path="res://assets/sounds/277033__headphaze__ui-completed-status-alert-notification-sfx001.wav" id="10_qa2rb"]
 [ext_resource type="ArrayMesh" uid="uid://d2gg3i2c8hsij" path="res://assets/models/objects/hightlight_cube_highlight_cube.res" id="12_eh3w1"]
 [ext_resource type="Script" uid="uid://b4bn4f8r345sc" path="res://scripts/VFX/pulsing_highlight.gd" id="13_vh1sd"]
+[ext_resource type="Script" uid="uid://dfxqy04vhnbgm" path="res://scripts/checkouts/bag_grid.gd" id="13_xm12o"]
+[ext_resource type="ArrayMesh" uid="uid://du45akcvrhur3" path="res://assets/models/checkouts/shopping_bag_Cube_025.res" id="14_aabu7"]
 [ext_resource type="Material" uid="uid://b2upgcs63635e" path="res://assets/materials/m_highlight.tres" id="14_ry7nm"]
+[ext_resource type="Texture2D" uid="uid://ifkotnnto2y6" path="res://assets/images/order_notify_bg_dk_grey.png" id="15_u1y1d"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_2bvqw"]
 size = Vector3(0.627202, 0.487508, 0.8507167)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_6aigx"]
 size = Vector3(1.2986145, 0.91012573, 1.0891113)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_qd0fy"]
+size = Vector3(0.31628418, 0.06137085, 0.7788086)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_0e1q8"]
+size = Vector3(0.8942566, 0.8727646, 2.000702)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_n1x75"]
 size = Vector3(0.2253418, 0.06454468, 0.13761902)
@@ -36,6 +46,19 @@ content_margin_top = 10.0
 content_margin_right = 10.0
 content_margin_bottom = 10.0
 bg_color = Color(0.08924944, 0.2548345, 0.50531375, 1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_vww7d"]
+size = Vector3(0.25323957, 0.43623805, 0.51475644)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_qgqle"]
+size = Vector3(0.24778748, 0.199337, 0.49471736)
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_88paw"]
+texture = ExtResource("15_u1y1d")
+texture_margin_left = 13.0
+texture_margin_top = 13.0
+texture_margin_right = 13.0
+texture_margin_bottom = 13.0
 
 [sub_resource type="ArrayMesh" id="ArrayMesh_sv087"]
 _surfaces = [{
@@ -109,6 +132,32 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("5_ubsv7")
 
+[node name="CheckoutCamera" type="Camera3D" parent="." unique_id=1320778664]
+transform = Transform3D(-4.3348344e-08, 0.12861587, -0.9916945, 5.6219776e-09, 0.9916945, 0.12861587, 1, 8.881784e-16, -4.3711392e-08, -1.5429606, 1.4794219, 1.1370641)
+fov = 59.0
+
+[node name="CheckoutArea" type="Area3D" parent="." unique_id=44539654]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.2, 0.9, 0.9594581)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="CheckoutArea" unique_id=239387504]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.006286606, 0.030807495, -0.0026855469)
+shape = SubResource("BoxShape3D_qd0fy")
+debug_color = Color(0, 0.62352943, 0.5411765, 0.8627451)
+
+[node name="Cashier" type="Node3D" parent="." unique_id=935641768]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.1504781, 0, 1)
+
+[node name="CashierArea" type="Area3D" parent="Cashier" unique_id=2058988632]
+collision_layer = 0
+monitorable = false
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Cashier/CashierArea" unique_id=145401772]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.05467224, 0.43729782, -0.0028839111)
+shape = SubResource("BoxShape3D_0e1q8")
+
+[node name="CashierPoint" type="Marker3D" parent="Cashier" unique_id=165985436]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 0, 0, 0)
+
 [node name="AcceptOrderArea" type="Area3D" parent="." unique_id=1906409616]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.201339, 0.9000004, 1.4350431)
 collision_layer = 256
@@ -143,6 +192,14 @@ order_grid = NodePath("../OrderGrid")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.002532974, 0.032043397, -0.058200836)
 shape = SubResource("BoxShape3D_hd853")
 debug_color = Color(0.827451, 0.39607844, 0.050980393, 1)
+
+[node name="CheckoutFinishedPlayer" type="AudioStreamPlayer3D" parent="." unique_id=1302468384]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.02222322, 1.356317, 0.991401)
+stream = ExtResource("10_qa2rb")
+volume_db = -22.0
+unit_size = 2.0
+max_db = 0.0
+bus = &"SFX"
 
 [node name="CheckoutScreen" type="MeshInstance3D" parent="." unique_id=985737513]
 transform = Transform3D(-1.5970308e-08, 0.18851249, -0.90357137, 8.724756e-09, 0.39757138, 0.42843747, 0.46, -9.958936e-10, -3.9496356e-08, -0.11483354, 1.362, 1.0001625)
@@ -213,6 +270,59 @@ script = ExtResource("10_k4lt4")
 scanner_mesh = NodePath("../OnlineOrderCounterMesh/checkout_sm_left_rework/checkout_sm_left")
 surface_index = 3
 
+[node name="BagGrid" type="Node3D" parent="." unique_id=1572831225]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -0.37, 0.9, 0.35)
+script = ExtResource("13_xm12o")
+outline_material = ExtResource("2_mcdyc")
+metadata/_custom_type_script = "uid://cjpcpdqhqpcgo"
+
+[node name="InteractionArea" type="Area3D" parent="BagGrid" unique_id=1219493668]
+collision_layer = 257
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="BagGrid/InteractionArea" unique_id=820143380]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0002540648, 0.2178253, -0.00032627583)
+shape = SubResource("BoxShape3D_vww7d")
+debug_color = Color(0.9847451, 0.4989375, 0.4725191, 1)
+
+[node name="BagMesh" type="MeshInstance3D" parent="BagGrid" unique_id=1460933715]
+transform = Transform3D(1.1, 0, 0, 0, 1, 0, 0, 0, 1.1, 0, 0, 0)
+mesh = ExtResource("14_aabu7")
+
+[node name="BagDropArea" type="Area3D" parent="BagGrid" unique_id=295062127]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55146015, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="BagGrid/BagDropArea" unique_id=1640259213]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.00034216046, 0.017950058, -0.0037873983)
+shape = SubResource("BoxShape3D_qgqle")
+
+[node name="CheckoutInstructions" type="CanvasLayer" parent="." unique_id=1293734660]
+offset = Vector2(20, -20)
+transform = Transform2D(1, 0, 0, 1, 20, -20)
+
+[node name="InstructionsPanel" type="PanelContainer" parent="CheckoutInstructions" unique_id=1815167480]
+visible = false
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_top = -123.0
+offset_right = 207.0
+grow_vertical = 0
+theme_override_styles/panel = SubResource("StyleBoxTexture_88paw")
+
+[node name="MarginContainer" type="MarginContainer" parent="CheckoutInstructions/InstructionsPanel" unique_id=1006483030]
+layout_mode = 2
+theme_override_constants/margin_left = 12
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 10
+theme_override_constants/margin_bottom = 10
+
+[node name="Instructions" type="Label" parent="CheckoutInstructions/InstructionsPanel/MarginContainer" unique_id=1583329658]
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "Grab item: [E], [LMB]
+Scan item: [E], [LMB]
+Exit: [Q], [ESC]"
+
 [node name="GuidanceHighlights" type="Node3D" parent="." unique_id=1756762395]
 
 [node name="ScannerHighlight" type="MeshInstance3D" parent="GuidanceHighlights" unique_id=1221138918]
@@ -231,6 +341,12 @@ script = ExtResource("13_vh1sd")
 transform = Transform3D(0.30507886, 0, 0, 0, 0.104091555, 0, 0, 0, 0.58561856, -0.20954794, 0.9600337, 0.89311314)
 visible = false
 mesh = SubResource("ArrayMesh_p387g")
+script = ExtResource("13_vh1sd")
+
+[node name="BagHighlight" type="MeshInstance3D" parent="GuidanceHighlights" unique_id=1624648992]
+transform = Transform3D(0.5, 0, 0, 0, 0.19758819, 0, 0, 0, 0.25, -0.37326512, 1.460834, 0.35)
+visible = false
+mesh = ExtResource("12_eh3w1")
 script = ExtResource("13_vh1sd")
 
 [editable path="OnlineOrderCounterMesh/checkout_sm_left_rework"]

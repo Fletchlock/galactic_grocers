@@ -13,6 +13,7 @@
 [ext_resource type="AudioStream" uid="uid://dsebukg1t85a2" path="res://assets/sounds/tutorial/A51_Tutorial_02.ogg" id="4_ejcp2"]
 [ext_resource type="PackedScene" uid="uid://dhk7lotlv15x0" path="res://assets/models/buildings/area_51_door_left.glb" id="4_n5psj"]
 [ext_resource type="Script" uid="uid://8fffvbd74pkl" path="res://resources/orders/order_item.gd" id="4_xcyna"]
+[ext_resource type="AudioStream" uid="uid://n6lr0pj4avik" path="res://assets/sounds/tutorial/A51_Tutorial_01a.ogg" id="5_111xa"]
 [ext_resource type="FontFile" uid="uid://c5smmmli4hgm" path="res://assets/fonts/Atmospheric/aAtmospheric.ttf" id="5_bs0km"]
 [ext_resource type="PackedScene" uid="uid://dp4op0cd6a822" path="res://assets/models/shelves/Freezer_Open_2row_col.glb" id="5_cjvmt"]
 [ext_resource type="PackedScene" uid="uid://c5xn2nhb0n7o2" path="res://scenes/UI/tutorial_popup.tscn" id="5_iqo4q"]
@@ -333,7 +334,8 @@ script = ExtResource("2_smlut")
 speakers = [NodePath("PaSpeaker/Speaker01/AudioStreamPlayer3D"), NodePath("PaSpeaker/Speaker02/AudioStreamPlayer3D")]
 voice_tracks = Dictionary[StringName, AudioStream]({
 &"stocking": ExtResource("4_ejcp2"),
-&"welcome": ExtResource("3_axuqy")
+&"welcome": ExtResource("3_axuqy"),
+&"welcome2": ExtResource("5_111xa")
 })
 
 [node name="PaSpeaker" parent="TutorialVoiceController" unique_id=1201379126 instance=ExtResource("2_1lj2u")]
