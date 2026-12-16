@@ -36,7 +36,7 @@ var cashier_start_rotation: float = 0.0
 # ============================================================
 
 var checkout_mode_active: bool = false
-var active_checkout: Checkout = null
+var active_checkout: CheckoutBase = null
 
 
 # ============================================================
@@ -88,7 +88,7 @@ var checkout_scanned_product_path: String = ""
 # CHECKOUT MODE MANAGEMENT
 # ============================================================
 
-func enter_checkout_mode(checkout: Checkout) -> void:
+func enter_checkout_mode(checkout: CheckoutBase) -> void:
 	if not player.is_multiplayer_authority():
 		return
 
@@ -106,7 +106,7 @@ func enter_checkout_mode(checkout: Checkout) -> void:
 	checkout.request_scanner_access(player)
 
 
-func activate_checkout_mode(checkout: Checkout) -> void:
+func activate_checkout_mode(checkout: CheckoutBase) -> void:
 	if not player.is_multiplayer_authority():
 		return
 
@@ -157,7 +157,7 @@ func exit_checkout_mode() -> void:
 
 	player.player_product_rotation.stop_held_product_rotation()
 
-	var checkout_to_release: Checkout = active_checkout
+	var checkout_to_release: CheckoutBase = active_checkout
 
 	if is_instance_valid(checkout_to_release):
 		checkout_to_release.clear_checkout_hover_outlines()
@@ -297,7 +297,7 @@ func _restore_previous_player_state() -> void:
 # PLAYER VIEW RESTORATION
 # ============================================================
 
-func _restore_player_view_direction(checkout: Checkout) -> void:
+func _restore_player_view_direction(checkout: CheckoutBase) -> void:
 	if not is_instance_valid(checkout):
 		return
 
@@ -478,7 +478,7 @@ func update_checkout_pointer(
 
 	if (
 		is_instance_valid(active_checkout)
-		and active_checkout.snake_game_open
+		and _is_snake_game_open()
 	):
 		checkout_pointer.hide()
 		return
@@ -1041,7 +1041,7 @@ func update_checkout_hover() -> void:
 	if not is_instance_valid(active_checkout):
 		return
 
-	if active_checkout.snake_game_open:
+	if _is_snake_game_open():
 		active_checkout.clear_checkout_hover_outlines()
 		return
 
@@ -1103,6 +1103,15 @@ func _can_drop_checkout_product() -> bool:
 	)
 
 
+func _is_snake_game_open() -> bool:
+	var regular_checkout: Checkout = active_checkout as Checkout
+
+	if not is_instance_valid(regular_checkout):
+		return false
+
+	return regular_checkout.snake_game_open
+
+
 func handle_snake_input(event: InputEvent) -> bool:
 	if not checkout_mode_active:
 		return false
@@ -1110,9 +1119,11 @@ func handle_snake_input(event: InputEvent) -> bool:
 	if not is_instance_valid(active_checkout):
 		return false
 
-	if not active_checkout.snake_game_open:
+	if not _is_snake_game_open():
 		return false
-
+	
+	var regular_checkout: Checkout = active_checkout as Checkout
+	
 	# ESC, Q, or controller B closes Snake
 	# without exiting scanner mode.
 	if (
@@ -1127,7 +1138,7 @@ func handle_snake_input(event: InputEvent) -> bool:
 		)
 		or event.is_action_pressed("ui_cancel")
 	):
-		active_checkout.request_snake_game_close(player)
+		regular_checkout.request_snake_game_close(player)
 		return true
 
 	var direction: Vector2i = Vector2i.ZERO
@@ -1142,7 +1153,7 @@ func handle_snake_input(event: InputEvent) -> bool:
 		direction = Vector2i.RIGHT
 
 	if direction != Vector2i.ZERO:
-		active_checkout.request_snake_direction(
+		regular_checkout.request_snake_direction(
 			player,
 			direction
 		)
@@ -1161,19 +1172,26 @@ func handle_checkout_interaction() -> void:
 
 	if not is_instance_valid(active_checkout):
 		return
-
+	
+	# Temporary until online scanning and bagging are implemented.
+	if active_checkout is OnlineOrderCheckout:
+		return
+	
 	var mouse_position: Vector2 = (
 		checkout_virtual_mouse_position
 	)
 
-	# Open Snake when the player clicks the checkout screen.
+	# Open Snake only at a regular checkout.
+	var regular_checkout: Checkout = active_checkout as Checkout
+
 	if (
-		player.held_item == null
-		and active_checkout.is_mouse_over_checkout_screen(
+		is_instance_valid(regular_checkout)
+		and player.held_item == null
+		and regular_checkout.is_mouse_over_checkout_screen(
 			mouse_position
 		)
 	):
-		active_checkout.request_snake_game_open(player)
+		regular_checkout.request_snake_game_open(player)
 		return
 
 	# Handle a product already held by the player.

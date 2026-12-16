@@ -19,9 +19,6 @@ signal customer_ready_at_checkout(customer: ShopperAI)
 @onready var checkout_finished_player: AudioStreamPlayer3D = $CheckoutFinishedPlayer
 @onready var scanner_flash: ScannerFlash = $ScannerFlash
 
-@export_group("Tutorial")
-@export var checkout_exit_locked: bool = false
-
 # Checkout Display
 @onready var checkout_display: CheckoutDisplay = $CheckoutViewport/CheckoutUI
 @onready var checkout_screen: MeshInstance3D = $CheckoutScreen
@@ -37,8 +34,6 @@ var unscanned_items: Array[ProductData] = []
 const BELL_WAIT_MINUTES: int = 20
 var last_scan_game_minute: int = 0
 var checkout_active: bool = false
-
-var scanner_user_peer_id: int = 0
 
 # Snake Mini-Game
 const SNAKE_COLUMNS: int = 28
@@ -107,25 +102,6 @@ func _process(delta: float) -> void:
 		and scanner_user_peer_id == multiplayer.get_unique_id()
 	):
 		_process_snake_game(delta)
-
-
-func get_interaction_prompt(player: CharacterBody3D) -> String:
-	if not is_player_in_cashier_area(player):
-		return ""
-
-	if player.is_holding_equipment():
-		return ""
-
-	if scanner_user_peer_id != 0:
-		return ""
-
-	if player.network_is_pushing_cart:
-		return ""
-
-	if player.network_is_crouching:
-		return ""
-
-	return "Use Checkout"
 
 
 func interact(player: CharacterBody3D) -> void:
@@ -699,10 +675,10 @@ func request_checkout(customer: ShopperAI) -> Marker3D:
 
 
 func _request_ai_scan(
-	player: CharacterBody3D,
-	product: ProductData,
-	entered_code: String = ""
-) -> void:
+		player: CharacterBody3D,
+		product: ProductData,
+		entered_code: String = ""
+	) -> void:
 	if multiplayer.is_server():
 		_server_scan_ai_product(player, product, entered_code)
 	else:
@@ -716,10 +692,10 @@ func _request_ai_scan(
 
 @rpc("any_peer", "call_remote", "reliable")
 func request_scan_ai_product(
-	player_path: NodePath,
-	product_path: String,
-	entered_code: String = ""
-) -> void:
+		player_path: NodePath,
+		product_path: String,
+		entered_code: String = ""
+	) -> void:
 	if not multiplayer.is_server():
 		return
 
@@ -803,140 +779,8 @@ func _server_scan_ai_product(
 			_apply_barcode_hud_state.rpc_id(peer_id, false)
 			_reset_completed_barcode_code.rpc_id(peer_id)
 
-
-func request_scanner_access(player: CharacterBody3D) -> void:
-	if player == null:
-		return
-
-	if not player.is_multiplayer_authority():
-		return
-
-	if multiplayer.is_server():
-		_server_request_scanner_access(
-			player,
-			player.get_multiplayer_authority()
-		)
-	else:
-		request_scanner_access_rpc.rpc_id(
-			1,
-			player.get_path()
-		)
-
-
-@rpc("any_peer", "call_remote", "reliable")
-func request_scanner_access_rpc(player_path: NodePath) -> void:
-	if not multiplayer.is_server():
-		return
-
-	var peer_id: int = multiplayer.get_remote_sender_id()
-
-	var player: CharacterBody3D = get_node_or_null(
-		player_path
-	) as CharacterBody3D
-
-	if player == null:
-		return
-
-	if player.get_multiplayer_authority() != peer_id:
-		return
-
-	_server_request_scanner_access(player, peer_id)
-
-
-func _server_request_scanner_access(
-	player: CharacterBody3D,
-	peer_id: int
-) -> void:
-	if not multiplayer.is_server():
-		return
-
-	if player == null or peer_id <= 0:
-		return
-
-	if not is_player_in_cashier_area(player):
-		return
-
-	if (
-		player.network_holding_item
-		or player.network_holding_restock_box
-		or player.network_holding_restock_scanner
-		or player.network_holding_mop
-		or player.network_is_pushing_cart
-		or player.network_is_crouching
-		or player.is_holding_equipment()
-	):
-		return
-
-	if scanner_user_peer_id != 0:
-		return
-
-	scanner_user_peer_id = peer_id
-	sync_scanner_user.rpc(peer_id)
-
-	if peer_id == multiplayer.get_unique_id():
-		player._activate_checkout_mode(self)
-	else:
-		grant_scanner_access.rpc_id(
-			peer_id,
-			player.get_path()
-		)
-
-
-@rpc("authority", "call_local", "reliable")
-func sync_scanner_user(peer_id: int) -> void:
-	scanner_user_peer_id = peer_id
-
-
-@rpc("authority", "call_remote", "reliable")
-func grant_scanner_access(player_path: NodePath) -> void:
-	var player: CharacterBody3D = get_node_or_null(
-		player_path
-	) as CharacterBody3D
-
-	if player == null:
-		return
-
-	if not player.is_multiplayer_authority():
-		return
-
-	player._activate_checkout_mode(self)
-
-
-func release_scanner_access(player: CharacterBody3D) -> void:
-	if player == null:
-		return
-
-	var peer_id: int = player.get_multiplayer_authority()
-
-	if multiplayer.is_server():
-		_server_release_scanner_access(peer_id)
-	else:
-		release_scanner_access_rpc.rpc_id(1)
-
-
-@rpc("any_peer", "call_remote", "reliable")
-func release_scanner_access_rpc() -> void:
-	if not multiplayer.is_server():
-		return
-
-	var peer_id: int = multiplayer.get_remote_sender_id()
-	_server_release_scanner_access(peer_id)
-
-
-func _server_release_scanner_access(peer_id: int) -> void:
-	if not multiplayer.is_server():
-		return
-
-	# Only the current scanner user can release access.
-	if scanner_user_peer_id != peer_id:
-		return
-
-	# Hide Snake and preserve its current state.
+func _on_scanner_released() -> void:
 	_server_close_snake_game()
-
-	scanner_user_peer_id = 0
-	sync_scanner_user.rpc(0)
-
 
 func _open_produce_code_hud(
 	player: CharacterBody3D,
