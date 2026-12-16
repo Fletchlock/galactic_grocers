@@ -1792,3 +1792,5 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.861133, -1.3201431, 2.6262
 [editable path="Mop"]
 [editable path="Deliveries/TruckPath/TruckPathFollow/DeliveryTruck"]
 [editable path="Deliveries/TruckPath/TruckPathFollow/DeliveryTruck/delivery_truck_door_baked"]
+[editable path="OnlineOrderCheckout"]
+[editable path="OnlineOrderCheckout/OnlineOrderCounterMesh/checkout_sm_left_rework"]

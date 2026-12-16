@@ -37,6 +37,8 @@ const CHECKOUT_OUTLINE_MATERIAL: Material = preload(
 	$CheckoutInstructions
 )
 
+@onready var checkout_area: Area3D = $CheckoutArea
+
 @onready var cashier_area: Area3D = $Cashier/CashierArea
 @onready var cashier_point: Marker3D = $Cashier/CashierPoint
 
@@ -44,6 +46,10 @@ const CHECKOUT_OUTLINE_MATERIAL: Material = preload(
 
 @onready var scanner_guidance: PulsingHighlight = (
 	$GuidanceHighlights/ScannerHighlight
+)
+
+@onready var finish_guidance: PulsingHighlight = (
+	$GuidanceHighlights/FinishCheckoutHighlight
 )
 
 @onready var bag_guidance: PulsingHighlight = (
@@ -326,6 +332,10 @@ func clear_checkout_hover_outlines() -> void:
 
 func set_scanner_guidance(enabled: bool) -> void:
 	scanner_guidance.set_highlight(enabled)
+
+
+func set_finish_guidance(enabled: bool) -> void:
+	finish_guidance.set_highlight(enabled)
 
 
 func set_bag_guidance(enabled: bool) -> void:

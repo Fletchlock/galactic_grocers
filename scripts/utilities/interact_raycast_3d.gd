@@ -262,6 +262,13 @@ func _get_interactable(collider: Node3D) -> Node3D:
 	var node: Node = collider
 
 	while node != null:
+		# Only allow checkout camera entry through CheckoutArea.
+		if node is CheckoutBase:
+			if collider == node.checkout_area:
+				return node as Node3D
+
+			return null
+
 		if node.has_method("get_interaction_prompt_for_player"):
 			return node as Node3D
 
