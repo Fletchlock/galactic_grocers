@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" uid="uid://cgt13xa48an24" path="res://scripts/checkouts/order_grid.gd" id="1_2llfw"]
 [ext_resource type="PackedScene" uid="uid://dk15okxkgjdhu" path="res://assets/models/checkouts/checkout_sm_left_rework.glb" id="1_722px"]
+[ext_resource type="Script" uid="uid://61ehw2wwqca3" path="res://scripts/checkouts/online_order_checkout.gd" id="1_xm12o"]
 [ext_resource type="Script" uid="uid://bkd0j74vb2lai" path="res://scripts/checkouts/cart_parking_area.gd" id="2_dkaf2"]
 [ext_resource type="Material" uid="uid://d3iscxpv066o5" path="res://assets/materials/outline_standard_material_3d.tres" id="2_mcdyc"]
 [ext_resource type="AudioStream" uid="uid://v8oalnmtq657" path="res://assets/sounds/scanner_beep.wav" id="4_j6ua8"]
@@ -93,6 +94,7 @@ blend_shape_mode = 0
 shadow_mesh = SubResource("ArrayMesh_sv087")
 
 [node name="OnlineOrderCheckout" type="Node3D" unique_id=1648185858]
+script = ExtResource("1_xm12o")
 
 [node name="OnlineOrderCounterMesh" type="Node3D" parent="." unique_id=1240367498]
 

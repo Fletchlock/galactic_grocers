@@ -1,5 +1,5 @@
 
-extends Node3D
+extends CheckoutBase
 class_name Checkout
 
 signal customer_ready_at_checkout(customer: ShopperAI)

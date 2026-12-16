@@ -1,0 +1,2 @@
+extends CheckoutBase
+class_name OnlineOrderCheckout
