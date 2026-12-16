@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://cyx4mm806qsb0"]
 
-[ext_resource type="Texture2D" uid="uid://iitu2jpmaucm" path="res://assets/images/order_notify_bg_green.png" id="1_55snh"]
+[ext_resource type="Texture2D" uid="uid://64lrd4be5n5g" path="res://assets/images/menu_button_hover_yellow.png" id="1_55snh"]
 [ext_resource type="Script" uid="uid://blnd11hxrjlf0" path="res://scripts/UI/product_unlock_notification.gd" id="2_55snh"]
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_me23d"]

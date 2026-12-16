@@ -10,12 +10,12 @@ signal removal_finished
 @export var slide_distance: float = 400.0
 @export var result_display_duration: float = 4.0
 
-const BG_GREEN: Texture2D = preload("res://assets/images/order_notify_bg_green.png")
-const BG_BLUE: Texture2D = preload("res://assets/images/order_notify_bg_blue.png")
-const BG_GREY: Texture2D = preload("res://assets/images/order_notify_bg_grey.png")
-const BG_RED: Texture2D = preload("res://assets/images/order_notify_bg_red.png")
-
-const TEXTURE_MARGIN: float = 13.0
+@export_group("Notification Styles")
+@export var available_style: StyleBoxTexture
+@export var active_style: StyleBoxTexture
+@export var completed_style: StyleBoxTexture
+@export var late_style: StyleBoxTexture
+@export var cancelled_style: StyleBoxTexture
 
 @onready var notification_label: Label = $Label
 
@@ -24,7 +24,7 @@ var is_removing: bool = false
 var animation_tween: Tween = null
 var acceptance_deadline: int = -1
 var result_displayed: bool = false
-var current_background: Texture2D = null
+var current_background: StyleBoxTexture = null
 
 
 func _ready() -> void:
@@ -33,25 +33,17 @@ func _ready() -> void:
 	offset_transform_position.x = slide_distance
 
 	# New available orders start green.
-	_set_background(BG_GREEN)
+	_set_background(available_style)
 
 
-func _set_background(texture: Texture2D) -> void:
-	if current_background == texture:
+func _set_background(style: StyleBoxTexture) -> void:
+	if style == null:
 		return
 
-	current_background = texture
+	if current_background == style:
+		return
 
-	var style: StyleBoxTexture = StyleBoxTexture.new()
-	style.texture = texture
-
-	style.texture_margin_left = TEXTURE_MARGIN
-	style.texture_margin_top = TEXTURE_MARGIN
-	style.texture_margin_right = TEXTURE_MARGIN
-	style.texture_margin_bottom = TEXTURE_MARGIN
-
-	style.axis_stretch_horizontal = StyleBoxTexture.AXIS_STRETCH_MODE_STRETCH
-	style.axis_stretch_vertical = StyleBoxTexture.AXIS_STRETCH_MODE_STRETCH
+	current_background = style
 
 	add_theme_stylebox_override("panel", style)
 
@@ -143,7 +135,7 @@ func update_active_order(order: OrderData) -> void:
 		return
 
 	# Accepted orders use the blue background.
-	_set_background(BG_BLUE)
+	_set_background(active_style)
 
 	var player_name: String = _get_order_owner_name(order)
 
@@ -173,7 +165,7 @@ func show_order_result(order: OrderData) -> void:
 	var player_name: String = _get_order_owner_name(order)
 
 	var result_text: String = ""
-	var result_texture: Texture2D = BG_GREEN
+	var result_style: StyleBoxTexture = completed_style
 
 	if order.state == OrderData.OrderState.COMPLETED:
 		if order.elapsed_time <= order.time_limit:
@@ -188,7 +180,7 @@ func show_order_result(order: OrderData) -> void:
 			var seconds: int = total_seconds % 60
 
 			result_text = "%dm%02ds" % [minutes, seconds]
-			result_texture = BG_GREEN
+			result_style = completed_style
 		else:
 			# Completed late, with reduced profit.
 			var loss: float = maxf(
@@ -197,12 +189,12 @@ func show_order_result(order: OrderData) -> void:
 			)
 
 			result_text = "$%.2f Loss" % loss
-			result_texture = BG_GREY
+			result_style = late_style
 
 	elif order.state == OrderData.OrderState.CANCELLED:
 		# Failed order loses its full original profit.
 		result_text = "$%.2f Loss" % order.base_profit
-		result_texture = BG_RED
+		result_style = cancelled_style
 
 	else:
 		result_displayed = false
@@ -214,4 +206,4 @@ func show_order_result(order: OrderData) -> void:
 		result_text
 	]
 
-	_set_background(result_texture)
+	_set_background(result_style)

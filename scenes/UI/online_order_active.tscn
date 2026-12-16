@@ -1,11 +1,50 @@
 [gd_scene format=3 uid="uid://2wowol47x3tk"]
 
-[ext_resource type="Texture2D" uid="uid://b3ch0sgodv70f" path="res://assets/images/order_notify_bg_blue.png" id="1_me23d"]
+[ext_resource type="Texture2D" uid="uid://bsysnmakp5egq" path="res://assets/images/menu_button_hoverl.png" id="1_n0nf4"]
 [ext_resource type="Script" uid="uid://dgd0yhej1o8qr" path="res://scripts/UI/order_notification.gd" id="1_tobjv"]
-[ext_resource type="FontFile" uid="uid://l4qtp4o8qy1x" path="res://assets/fonts/Ubuntu_Mono/UbuntuMono-Bold.ttf" id="3_n0nf4"]
+[ext_resource type="Texture2D" uid="uid://64lrd4be5n5g" path="res://assets/images/menu_button_hover_yellow.png" id="3_r2p14"]
+[ext_resource type="Texture2D" uid="uid://iitu2jpmaucm" path="res://assets/images/order_notify_bg_green.png" id="4_m26ne"]
+[ext_resource type="Texture2D" uid="uid://dbtw4audil258" path="res://assets/images/menu_button_normal_red.png" id="5_qhi8k"]
+[ext_resource type="Texture2D" uid="uid://byiqbpxrirkiv" path="res://assets/images/menu_button_pressed_grey.png" id="6_svik1"]
+[ext_resource type="FontFile" uid="uid://c370it7ifsg28" path="res://assets/fonts/Space/a_space/A-Space Bold Demo.otf" id="7_r2p14"]
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_h6ycq"]
-texture = ExtResource("1_me23d")
+texture = ExtResource("1_n0nf4")
+texture_margin_left = 13.0
+texture_margin_top = 13.0
+texture_margin_right = 13.0
+texture_margin_bottom = 13.0
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_0tre1"]
+texture = ExtResource("1_n0nf4")
+texture_margin_left = 13.0
+texture_margin_top = 13.0
+texture_margin_right = 13.0
+texture_margin_bottom = 13.0
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_8shi0"]
+texture = ExtResource("3_r2p14")
+texture_margin_left = 13.0
+texture_margin_top = 13.0
+texture_margin_right = 13.0
+texture_margin_bottom = 13.0
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_27ctg"]
+texture = ExtResource("4_m26ne")
+texture_margin_left = 13.0
+texture_margin_top = 13.0
+texture_margin_right = 13.0
+texture_margin_bottom = 13.0
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_o550m"]
+texture = ExtResource("5_qhi8k")
+texture_margin_left = 13.0
+texture_margin_top = 13.0
+texture_margin_right = 13.0
+texture_margin_bottom = 13.0
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_26ruf"]
+texture = ExtResource("6_svik1")
 texture_margin_left = 13.0
 texture_margin_top = 13.0
 texture_margin_right = 13.0
@@ -13,7 +52,7 @@ texture_margin_bottom = 13.0
 
 [node name="OnlineOrderAvailable" type="PanelContainer" unique_id=1388157964]
 texture_filter = 3
-custom_minimum_size = Vector2(310, 0)
+custom_minimum_size = Vector2(200, 0)
 anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0
@@ -26,13 +65,18 @@ offset_transform_enabled = true
 mouse_filter = 2
 theme_override_styles/panel = SubResource("StyleBoxTexture_h6ycq")
 script = ExtResource("1_tobjv")
+available_style = SubResource("StyleBoxTexture_0tre1")
+active_style = SubResource("StyleBoxTexture_8shi0")
+completed_style = SubResource("StyleBoxTexture_27ctg")
+late_style = SubResource("StyleBoxTexture_o550m")
+cancelled_style = SubResource("StyleBoxTexture_26ruf")
 
 [node name="Label" type="Label" parent="." unique_id=1164776408]
 layout_mode = 2
 size_flags_vertical = 0
 theme_override_constants/outline_size = 6
-theme_override_fonts/font = ExtResource("3_n0nf4")
-theme_override_font_sizes/font_size = 30
+theme_override_fonts/font = ExtResource("7_r2p14")
+theme_override_font_sizes/font_size = 24
 text = "Order 01 - Fletchlock - 1m45s"
 horizontal_alignment = 1
 vertical_alignment = 1
