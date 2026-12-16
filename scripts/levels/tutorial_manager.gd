@@ -381,6 +381,9 @@ func _on_marker_entered(player: Node3D) -> void:
 
 	await get_tree().create_timer(next_task_delay).timeout
 	
+	voice_controller.play_voice("welcome2")
+	await voice_controller.voice_finished
+	
 	_set_stage(TutorialStage.STOCK_SHELVES)
 
 
@@ -520,7 +523,7 @@ func _start_stock_shelves_task() -> void:
 	local_player.set_tutorial_input_locked(true)
 
 	var message: String = (
-		"Welcome, subject. Before we can authorize your "
+		"Before we can authorize your "
 		+ "deployment to our community, you must demonstrate an understanding "
 		+ "of basic human retail operations.\n\n"
 		+ "Your first assignment is to replenish the empty "
