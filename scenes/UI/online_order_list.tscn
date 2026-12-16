@@ -1,11 +1,11 @@
 [gd_scene format=3 uid="uid://c3gc8ev0p8236"]
 
-[ext_resource type="Texture2D" uid="uid://b7jj5sc74vn78" path="res://assets/images/order_list_background.png" id="1_h6ycq"]
 [ext_resource type="Script" uid="uid://crisj2vxhhv1p" path="res://scripts/UI/online_order_list.gd" id="1_shadn"]
+[ext_resource type="Texture2D" uid="uid://bsysnmakp5egq" path="res://assets/images/menu_button_hoverl.png" id="1_tfnm7"]
 [ext_resource type="FontFile" uid="uid://c5smmmli4hgm" path="res://assets/fonts/Atmospheric/aAtmospheric.ttf" id="3_tfnm7"]
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_ojtfd"]
-texture = ExtResource("1_h6ycq")
+texture = ExtResource("1_tfnm7")
 texture_margin_left = 20.0
 texture_margin_top = 20.0
 texture_margin_right = 20.0
