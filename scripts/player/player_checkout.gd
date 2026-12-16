@@ -182,6 +182,16 @@ func exit_checkout_mode() -> void:
 		checkout_to_release.release_scanner_access(player)
 
 
+func _is_holding_checkout_product() -> bool:
+	if not is_instance_valid(active_checkout):
+		return false
+
+	if player.held_item == null:
+		return false
+
+	return active_checkout.is_checkout_product(player)
+
+
 # ============================================================
 # CASHIER POSITIONING
 # ============================================================
@@ -505,7 +515,7 @@ func create_checkout_cursor_visual() -> void:
 	if player.held_item == null:
 		return
 
-	if player.held_item_origin != player.ItemOrigin.CHECKOUT_GRID:
+	if not _is_holding_checkout_product():
 		return
 
 	if not is_instance_valid(active_checkout):
@@ -579,7 +589,7 @@ func update_checkout_cursor_visual() -> void:
 		clear_checkout_cursor_visual()
 		return
 
-	if player.held_item_origin != player.ItemOrigin.CHECKOUT_GRID:
+	if not _is_holding_checkout_product():
 		clear_checkout_cursor_visual()
 		return
 
@@ -637,7 +647,7 @@ func update_checkout_cursor_visual() -> void:
 		if (
 			player.is_multiplayer_authority()
 			and player.held_item != null
-			and player.held_item_origin == player.ItemOrigin.CHECKOUT_GRID
+			and _is_holding_checkout_product()
 			and is_instance_valid(active_checkout)
 			and is_instance_valid(checkout_cursor_visual)
 		):
@@ -724,7 +734,7 @@ func _on_checkout_product_sensor_area_entered(area: Area3D) -> void:
 	if player.held_item == null:
 		return
 
-	if player.held_item_origin != player.ItemOrigin.CHECKOUT_GRID:
+	if not _is_holding_checkout_product():
 		return
 
 	active_checkout.interact(player)
@@ -1068,7 +1078,7 @@ func _get_checkout_hover_position() -> Vector2:
 	# Align hover detection with the held product's actual position.
 	if (
 		player.held_item != null
-		and player.held_item_origin == player.ItemOrigin.CHECKOUT_GRID
+		and _is_holding_checkout_product()
 	):
 		return get_checkout_cursor_screen_position()
 
@@ -1092,7 +1102,7 @@ func _can_drop_checkout_product() -> bool:
 	if player.held_item == null:
 		return false
 
-	if player.held_item_origin != player.ItemOrigin.CHECKOUT_GRID:
+	if not _is_holding_checkout_product():
 		return false
 
 	if checkout_scanned_product_path != player.held_item.resource_path:
@@ -1173,10 +1183,6 @@ func handle_checkout_interaction() -> void:
 	if not is_instance_valid(active_checkout):
 		return
 
-	# Temporary until online scanning and bagging are implemented.
-	if active_checkout is OnlineOrderCheckout:
-		return
-
 	var mouse_position: Vector2 = (
 		checkout_virtual_mouse_position
 	)
@@ -1206,7 +1212,7 @@ func handle_checkout_interaction() -> void:
 
 	# Handle a product already held by the player.
 	if player.held_item != null:
-		if player.held_item_origin != player.ItemOrigin.CHECKOUT_GRID:
+		if not _is_holding_checkout_product():
 			return
 
 		mouse_position = get_checkout_cursor_screen_position()

@@ -682,7 +682,7 @@ func _connect_order_carts() -> void:
 		if cart_grid is CheckoutGrid:
 			continue
 
-		if cart_grid.get_parent() is Checkout:
+		if cart_grid.get_parent() is CheckoutBase:
 			continue
 
 		if cart_grid.cart_contents_changed.is_connected(
@@ -699,7 +699,7 @@ func _on_order_cart_contents_changed(cart_grid: CartGrid) -> void:
 	if cart_grid is CheckoutGrid:
 		return
 
-	if cart_grid.get_parent() is Checkout:
+	if cart_grid.get_parent() is CheckoutBase:
 		return
 
 	active_order_cart = cart_grid

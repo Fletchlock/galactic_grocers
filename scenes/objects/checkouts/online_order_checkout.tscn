@@ -175,6 +175,7 @@ shape = SubResource("BoxShape3D_n1x75")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5590564, 0.9000004, 0.99770033)
 collision_layer = 256
 script = ExtResource("4_n1x75")
+allow_scanning = false
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="ScanArea" unique_id=997013895]
 shape = SubResource("BoxShape3D_n1x75")
