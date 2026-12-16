@@ -32,7 +32,7 @@ const PLATFORM_INTERPOLATION_DELAY: float = 0.05
 @export var crouch_speed: float = 2.0 ## Speed while crouching.
 @export var acceleration: float = 36.0 ## Ground movement acceleration.
 @export var rotation_speed: float = 12.0 ## Character rotation speed.
-@export var jump_strength: float = 10.0 ## Initial upward force when jumping.
+@export var jump_strength: float = 11.0 ## Initial upward force when jumping.
 @export_range(0.1, 1.0, 0.05)
 var jump_release_multiplier: float = 0.40
 @export var air_acceleration: float = 3.0 ## Movement acceleration while airborne.
@@ -300,7 +300,7 @@ var checkout_mode_active: bool:
 	set(value):
 		player_checkout.checkout_mode_active = value
 
-var active_checkout: Checkout:
+var active_checkout: CheckoutBase:
 	get:
 		return player_checkout.active_checkout
 	set(value):
@@ -3241,11 +3241,11 @@ func _stop_mop_inspection() -> void:
 # CHECKOUT MODE INTERFACE
 # ============================================================
 
-func enter_checkout_mode(checkout: Checkout) -> void:
+func enter_checkout_mode(checkout: CheckoutBase) -> void:
 	player_checkout.enter_checkout_mode(checkout)
 
 
-func _activate_checkout_mode(checkout: Checkout) -> void:
+func _activate_checkout_mode(checkout: CheckoutBase) -> void:
 	player_checkout.activate_checkout_mode(checkout)
 
 
