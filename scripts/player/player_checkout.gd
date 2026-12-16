@@ -148,7 +148,10 @@ func exit_checkout_mode() -> void:
 		return
 
 	if is_instance_valid(active_checkout):
-		if active_checkout.checkout_exit_locked:
+		if (
+			active_checkout.checkout_exit_locked
+			or active_checkout.checkout_ready_to_finish
+		):
 			return
 
 	# Do not allow checkout mode to be exited while holding a product.
@@ -826,7 +829,7 @@ func get_checkout_cursor_shape_query(
 	query.collision_mask = 1
 	query.collide_with_bodies = true
 	query.collide_with_areas = false
-	query.margin = 0.01
+	query.margin = 0.02
 
 	# Ignore the player.
 	query.exclude = [player.get_rid()]
@@ -1021,6 +1024,14 @@ func get_checkout_cursor_collision_position(
 					last_clear_distance = middle_distance
 				else:
 					blocked_distance = middle_distance
+
+		# Leave a small clearance from the collision surface
+		# to prevent sticking during subsequent movement.
+		if found_collision:
+			last_clear_distance = maxf(
+				last_clear_distance - 0.001,
+				0.0
+			)
 
 		# Apply the movement possible along this axis.
 		var applied_motion: Vector3 = (
