@@ -156,7 +156,7 @@ func refresh_finish_state() -> void:
 			)
 
 	if checkout_ready_to_finish != is_ready:
-		sync_checkout_ready_to_finish.rpc(ready)
+		sync_checkout_ready_to_finish.rpc(is_ready)
 
 
 func _get_scanned_item_count(order: OrderData) -> int:

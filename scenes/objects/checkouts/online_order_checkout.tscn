@@ -21,7 +21,7 @@
 [ext_resource type="Texture2D" uid="uid://ifkotnnto2y6" path="res://assets/images/order_notify_bg_dk_grey.png" id="15_u1y1d"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_2bvqw"]
-size = Vector3(0.627202, 0.487508, 0.8507167)
+size = Vector3(0.6013806, 0.487508, 0.78879)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_6aigx"]
 size = Vector3(1.2986145, 0.91012573, 1.0891113)
@@ -112,7 +112,7 @@ metadata/_custom_type_script = "uid://cjpcpdqhqpcgo"
 collision_layer = 257
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="OrderGrid/InteractionArea" unique_id=1039239870]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.3336277, 0.24115086, 0.46161652)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.3176054, 0.24115086, 0.42159164)
 shape = SubResource("BoxShape3D_2bvqw")
 debug_color = Color(0.9847451, 0.4989375, 0.4725191, 1)
 
@@ -141,6 +141,7 @@ fov = 59.0
 [node name="CheckoutArea" type="Area3D" parent="." unique_id=44539654]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.2, 0.9, 0.9594581)
 collision_layer = 256
+collision_mask = 0
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="CheckoutArea" unique_id=239387504]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.006286606, 0.030807495, -0.0026855469)
@@ -331,25 +332,25 @@ Exit: [Q], [ESC]"
 [node name="GuidanceHighlights" type="Node3D" parent="." unique_id=1756762395]
 
 [node name="ScannerHighlight" type="MeshInstance3D" parent="GuidanceHighlights" unique_id=1221138918]
-transform = Transform3D(0.31074265, 0, 0, 0, 0.10436135, 0, 0, 0, 0.21994953, -0.56461465, 0.9547918, 0.9999236)
+transform = Transform3D(0.31074265, 0, 0, 0, 0.059232995, 0, 0, 0, 0.21994953, -0.56461465, 0.919567, 0.9999236)
 visible = false
 mesh = ExtResource("12_eh3w1")
 script = ExtResource("13_vh1sd")
 
 [node name="AcceptOrderHighlight" type="MeshInstance3D" parent="GuidanceHighlights" unique_id=607598796]
-transform = Transform3D(0.23202074, 0, 0, 0, 0.09341507, 0, 0, 0, 0.14440843, -0.25291935, 0.9458987, 1.4350382)
+transform = Transform3D(0.23202074, 0, 0, 0, 0.09341507, 0, 0, 0, 0.14440843, -0.25291935, 0.92619455, 1.4350382)
 visible = false
 mesh = SubResource("ArrayMesh_p387g")
 script = ExtResource("13_vh1sd")
 
 [node name="FinishCheckoutHighlight" type="MeshInstance3D" parent="GuidanceHighlights" unique_id=830873683]
-transform = Transform3D(0.30507886, 0, 0, 0, 0.104091555, 0, 0, 0, 0.58561856, -0.20954794, 0.9600337, 0.89311314)
+transform = Transform3D(0.3084201, -0.008757969, 0, 0.025976287, 0.10398456, 0, 0, 0, 0.78808016, -0.20689327, 0.91339546, 0.95756114)
 visible = false
 mesh = SubResource("ArrayMesh_p387g")
 script = ExtResource("13_vh1sd")
 
 [node name="BagHighlight" type="MeshInstance3D" parent="GuidanceHighlights" unique_id=1624648992]
-transform = Transform3D(0.5, 0, 0, 0, 0.19758819, 0, 0, 0, 0.25, -0.37326512, 1.460834, 0.35)
+transform = Transform3D(0.5, 0, 0, 0, 0.2328295, 0, 0, 0, 0.25, -0.37326512, 1.4463015, 0.35)
 visible = false
 mesh = ExtResource("12_eh3w1")
 script = ExtResource("13_vh1sd")
