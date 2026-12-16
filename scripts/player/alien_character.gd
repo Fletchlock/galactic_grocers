@@ -925,7 +925,8 @@ func _update_checkout_frame(delta: float) -> void:
 
 	var holding_checkout_product: bool = (
 		held_item != null
-		and held_item_origin == ItemOrigin.CHECKOUT_GRID
+		and is_instance_valid(active_checkout)
+		and active_checkout.is_checkout_product(self)
 	)
 
 	player_checkout.update_checkout_pointer(
@@ -3071,6 +3072,9 @@ func _clear_cancelled_order_item_local(order_id: int) -> void:
 
 	if held_item_order_id != order_id:
 		return
+	
+	checkout_scanned_product_path = ""
+	checkout_barcode_product_path = ""
 
 	_clear_held_item()
 
@@ -3281,6 +3285,7 @@ func _update_checkout_scanning_state() -> void:
 	network_is_scanning = (
 		checkout_mode_active
 		and held_item != null
-		and held_item_origin == ItemOrigin.CHECKOUT_GRID
+		and is_instance_valid(active_checkout)
+		and active_checkout.is_checkout_product(self)
 		and checkout_scanned_product_path != held_item.resource_path
 	)

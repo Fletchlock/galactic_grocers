@@ -9,7 +9,7 @@ signal checkout_owner_changed
 @export var ufo_prompt_height_offset: float = -0.4
 
 var drone_checkout_order_id: int = -1
-
+var drone_delivery_in_progress: bool = false
 
 func _ready() -> void:
 	super._ready()
@@ -146,6 +146,17 @@ func _take_item_for_player(
 	if not can_use_checkout(peer_id):
 		return
 
+	var checkout: CheckoutBase = get_parent() as CheckoutBase
+
+	if checkout == null:
+		return
+
+	if checkout.scanner_user_peer_id != peer_id:
+		return
+
+	if player.network_holding_item:
+		return
+
 	super._take_item_for_player(player, item_index)
 
 
@@ -221,6 +232,15 @@ func add_drone_product(product: ProductData) -> bool:
 			drone_order.order_id
 		)
 	
+	drone_delivery_in_progress = true
+
+	var checkout: OnlineOrderCheckout = (
+		get_parent() as OnlineOrderCheckout
+	)
+
+	if checkout != null:
+		checkout.sync_checkout_ready_to_finish.rpc(false)
+	
 	# Synchronize the new grid contents to all clients.
 	sync_cart_state.rpc(
 		_get_product_paths(),
@@ -241,16 +261,37 @@ func add_drone_product(product: ProductData) -> bool:
 	return true
 
 
-func release_drone_checkout() -> void:
+func finish_drone_delivery() -> void:
 	if not multiplayer.is_server():
 		return
 
+	drone_delivery_in_progress = false
+
+	var checkout: OnlineOrderCheckout = (
+		get_parent() as OnlineOrderCheckout
+	)
+
+	if checkout != null:
+		checkout.refresh_finish_state()
+
+
+func release_drone_checkout() -> void:
+	if not multiplayer.is_server():
+		return
+	
+	drone_delivery_in_progress = false
+	
 	sync_drone_checkout.rpc(-1)
 
 
 func get_interaction_prompt_for_player(
-	player: CharacterBody3D
-) -> String:
+		player: CharacterBody3D
+	) -> String:
+	
+	if player == null or not player.checkout_mode_active:
+		_clear_take_item_outline()
+		return ""
+
 	if player == null:
 		_clear_take_item_outline()
 		return ""
@@ -324,7 +365,14 @@ func clear_cancelled_checkout(order_id: int) -> void:
 
 	if not is_drone_order and not is_player_order:
 		return
+	
+	var checkout: OnlineOrderCheckout = (
+		get_parent() as OnlineOrderCheckout
+	)
 
+	if checkout != null:
+		checkout.clear_cancelled_order_bag()
+	
 	# Remove remaining products and their visuals.
 	while not cart_items.is_empty():
 		take_item_at_index(cart_items.size() - 1)

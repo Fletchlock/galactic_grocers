@@ -1477,6 +1477,9 @@ func _stop_delivery() -> void:
 		collected_products
 	)
 
+	if is_instance_valid(delivery_grid):
+		delivery_grid.finish_drone_delivery()
+
 	_reset_delivery_state()
 
 	# Allow the tractor beam to retract before returning.

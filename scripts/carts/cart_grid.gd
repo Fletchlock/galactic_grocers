@@ -654,7 +654,21 @@ func _add_item_from_player(player: CharacterBody3D, product_path: String) -> voi
 		print("SCANNED PATH: ", player.checkout_scanned_product_path)
 		print("PRODUCT PATH: ", product_path)
 		print("BAG ITEMS: ", cart_items.size(), "/", max_items)
+		
+		var checkout: CheckoutBase = get_parent() as CheckoutBase
 
+		if checkout == null:
+			return
+
+		if checkout.scanner_user_peer_id != player.get_multiplayer_authority():
+			return
+
+		if not checkout.is_checkout_product(player):
+			return
+
+		if not checkout.can_use_scanner(player.get_multiplayer_authority()):
+			return
+		
 		if player.checkout_scanned_product_path != product_path:
 			print("BAGGING FAILED: Product not scanned")
 			return
@@ -684,13 +698,17 @@ func _add_item_from_player(player: CharacterBody3D, product_path: String) -> voi
 		return
 
 	if name == "BagGrid":
-		var checkout: Checkout = get_parent() as Checkout
+		var checkout: CheckoutBase = get_parent() as CheckoutBase
 
 		if checkout != null:
 			checkout.notify_product_bagged(player)
 
 	# Assign the cart when an order picker first uses it.
-	if order_owner_peer_id == 0 and player_order != null:
+	if (
+		name != "BagGrid"
+		and order_owner_peer_id == 0
+		and player_order != null
+	):
 		order_owner_peer_id = peer_id
 
 	_clear_player_held_item(player)
