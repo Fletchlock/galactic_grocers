@@ -8,7 +8,7 @@
 size = Vector3(0.25982666, 0.42468262, 0.49890137)
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_pusdn"]
-bg_color = Color(0.82947975, 0.8294798, 0.8294797, 1)
+bg_color = Color(0.8879926, 0.88799256, 0.8879925, 1)
 
 [node name="OrderBagClosed" type="Node3D" unique_id=2037295164]
 script = ExtResource("1_cqywn")
