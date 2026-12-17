@@ -1,5 +1,6 @@
 [gd_scene format=3 uid="uid://yw3w8b0lv1un"]
 
+[ext_resource type="Script" uid="uid://bxx04pdjovwbp" path="res://scripts/checkouts/order_bag_closed.gd" id="1_cqywn"]
 [ext_resource type="ArrayMesh" uid="uid://b0gyjrppx5a0w" path="res://assets/models/checkouts/order_bag_closed_order_bag_closed.res" id="1_iih46"]
 [ext_resource type="FontFile" uid="uid://c5smmmli4hgm" path="res://assets/fonts/Atmospheric/aAtmospheric.ttf" id="2_pusdn"]
 
@@ -10,6 +11,8 @@ size = Vector3(0.25982666, 0.42468262, 0.49890137)
 bg_color = Color(0.82947975, 0.8294798, 0.8294797, 1)
 
 [node name="OrderBagClosed" type="Node3D" unique_id=2037295164]
+script = ExtResource("1_cqywn")
+order_id = 24
 
 [node name="BagMesh" type="MeshInstance3D" parent="." unique_id=1429704477]
 mesh = ExtResource("1_iih46")
@@ -40,13 +43,29 @@ layout_mode = 2
 [node name="HeaderLabel" type="Label" parent="ReceiptViewport/PanelContainer/VBoxContainer" unique_id=305751846]
 layout_mode = 2
 size_flags_horizontal = 4
+size_flags_vertical = 1
+theme_override_colors/font_color = Color(0.0627451, 0.20784314, 0.9098039, 1)
 theme_override_fonts/font = ExtResource("2_pusdn")
-theme_override_font_sizes/font_size = 18
-text = "galactic grocers"
+theme_override_font_sizes/font_size = 26
+text = "
+galactic
+grocers"
 horizontal_alignment = 1
+
+[node name="OrderLabel" type="Label" parent="ReceiptViewport/PanelContainer/VBoxContainer" unique_id=1967652633]
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 10
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_font_sizes/font_size = 36
+text = "Order"
+horizontal_alignment = 1
+vertical_alignment = 2
 
 [node name="OrderNumberLabel" type="Label" parent="ReceiptViewport/PanelContainer/VBoxContainer" unique_id=1881647583]
 layout_mode = 2
-theme_override_font_sizes/font_size = 64
+size_flags_vertical = 2
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_font_sizes/font_size = 76
 text = "#001"
 horizontal_alignment = 1
