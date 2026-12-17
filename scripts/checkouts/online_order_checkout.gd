@@ -271,7 +271,8 @@ func _spawn_closed_order_bag(order_id: int) -> void:
 	closed_order_bag = CLOSED_BAG_SCENE.instantiate() as OrderBagClosed
 	closed_order_bag.order_id = order_id
 	closed_order_bag.transform = closed_bag_spawn.transform
-
+	closed_order_bag.name = "ClosedOrderBag_%d" % order_id
+	
 	add_child(closed_order_bag)
 
 

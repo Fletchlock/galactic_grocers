@@ -67,6 +67,18 @@ const RESTOCK_BOX_DEFINITION: EquipmentDefinition = preload(
 	$"../Armature/HeldItemTarget/HeldRestockBoxNetworkVisual"
 )
 
+# === Order Bag Visuals ===
+
+const ORDER_BAG_SCENE: PackedScene = preload(
+	"res://scenes/objects/checkouts/order_bag_closed.tscn"
+)
+
+@onready var order_bag_network_holder: Node3D = (
+	$"../Armature/HeldItemTarget/HeldOrderBagNetworkVisual"
+)
+
+var order_bag_network_visual: OrderBagClosed = null
+
 # === Mop Visuals ===
 const MOP_SCENE: PackedScene = preload(
 	"res://scenes/objects/tools/mop.tscn"
@@ -658,6 +670,48 @@ func update_restock_box_visual(
 
 	claim_both_hand_ik(
 		equipment_id,
+		held_box_hand_target_left,
+		held_box_hand_target_right
+	)
+
+
+# === Order Bag Visuals ===
+
+func create_order_bag_visual(
+	order_id: int,
+	attachment_target: Node3D
+) -> OrderBagClosed:
+	return attach_equipment_visual(
+		ORDER_BAG_SCENE,
+		attachment_target,
+		Transform3D.IDENTITY,
+		{
+			"order_id": order_id,
+			"is_carried": true
+		}
+	) as OrderBagClosed
+
+
+func update_order_bag_visual(order_id: int) -> void:
+	remove_equipment_visual(order_bag_network_visual)
+	order_bag_network_visual = null
+
+	if order_id < 0:
+		release_hand_ik(&"order_bag", Hand.BOTH)
+		return
+
+	order_bag_network_visual = create_order_bag_visual(
+		order_id,
+		order_bag_network_holder
+	)
+
+	if order_bag_network_visual == null:
+		return
+
+	order_bag_network_visual.rotation_degrees.y = 90.0
+
+	claim_both_hand_ik(
+		&"order_bag",
 		held_box_hand_target_left,
 		held_box_hand_target_right
 	)
