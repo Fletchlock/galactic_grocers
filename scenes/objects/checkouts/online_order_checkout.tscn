@@ -12,9 +12,9 @@
 [ext_resource type="Script" uid="uid://be1iwunwpnl25" path="res://scripts/checkouts/scanner_flash.gd" id="10_k4lt4"]
 [ext_resource type="AudioStream" uid="uid://gs3bod6iy10j" path="res://assets/sounds/277033__headphaze__ui-completed-status-alert-notification-sfx001.wav" id="10_qa2rb"]
 [ext_resource type="ArrayMesh" uid="uid://d2gg3i2c8hsij" path="res://assets/models/objects/hightlight_cube_highlight_cube.res" id="12_eh3w1"]
+[ext_resource type="ArrayMesh" uid="uid://dtunifibbllgp" path="res://assets/models/checkouts/order_bag_open_order_bag_open.res" id="13_p387g"]
 [ext_resource type="Script" uid="uid://b4bn4f8r345sc" path="res://scripts/VFX/pulsing_highlight.gd" id="13_vh1sd"]
 [ext_resource type="Script" uid="uid://dfxqy04vhnbgm" path="res://scripts/checkouts/bag_grid.gd" id="13_xm12o"]
-[ext_resource type="ArrayMesh" uid="uid://du45akcvrhur3" path="res://assets/models/checkouts/shopping_bag_Cube_025.res" id="14_aabu7"]
 [ext_resource type="Material" uid="uid://b2upgcs63635e" path="res://assets/materials/m_highlight.tres" id="14_ry7nm"]
 [ext_resource type="Texture2D" uid="uid://ifkotnnto2y6" path="res://assets/images/order_notify_bg_dk_grey.png" id="15_u1y1d"]
 
@@ -273,7 +273,7 @@ debug_color = Color(0.9847451, 0.4989375, 0.4725191, 1)
 
 [node name="BagMesh" type="MeshInstance3D" parent="BagGrid" unique_id=1460933715]
 transform = Transform3D(1.1, 0, 0, 0, 1, 0, 0, 0, 1.1, 0, 0, 0)
-mesh = ExtResource("14_aabu7")
+mesh = ExtResource("13_p387g")
 
 [node name="BagDropArea" type="Area3D" parent="BagGrid" unique_id=295062127]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55146015, 0)
