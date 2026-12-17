@@ -141,6 +141,9 @@ var _smoothed_checkout_blend: float = 0.0
 @export var network_restock_box_product_path: String = ""
 @export var network_restock_box_quantity: int = 0
 
+# Order bag.
+@export var network_held_order_bag_id: int = -1
+
 # Restock scanner.
 @export var network_holding_restock_scanner: bool = false
 
@@ -270,6 +273,13 @@ var server_restock_product_path: String = ""
 var server_restock_quantity: int = 0
 
 # ============================================================
+# ORDER BAG STATE
+# ============================================================
+
+var held_order_bag: OrderBagClosed = null
+var server_held_order_bag_id: int = -1
+
+# ============================================================
 # RESTOCK SCANNER STATE
 # ============================================================
 
@@ -345,6 +355,9 @@ var _network_holding_restock_box_last_received: bool = false
 var _network_restock_box_product_path_last_received: String = ""
 var _network_restock_box_quantity_last_received: int = 0
 
+# Order bag.
+var _network_held_order_bag_id_last_received: int = -1
+
 # Restock scanner.
 var _network_holding_restock_scanner_last_received: bool = false
 
@@ -370,6 +383,8 @@ func is_holding_equipment() -> bool:
 		or held_restock_box != null
 		or held_restock_scanner != null
 		or held_mop != null
+		or network_held_order_bag_id >= 0
+		or server_held_order_bag_id >= 0
 	)
 
 
@@ -1940,6 +1955,20 @@ func _update_remote_equipment_visuals() -> void:
 			network_restock_box_product_path,
 			network_restock_box_quantity
 		)
+
+	# Order bag
+	if (
+		network_held_order_bag_id
+		!= _network_held_order_bag_id_last_received
+	):
+		_network_held_order_bag_id_last_received = (
+			network_held_order_bag_id
+		)
+
+		player_equipment.update_order_bag_visual(
+			network_held_order_bag_id
+		)
+
 	# Restock scanner
 	if (
 		network_holding_restock_scanner
@@ -2294,6 +2323,122 @@ func _server_store_restock_box(
 		clear_held_restock_box.rpc_id(
 			requesting_peer_id
 		)
+
+
+# ============================================================
+# ORDER BAG PICKUP
+# ============================================================
+
+func try_pickup_order_bag(bag: OrderBagClosed) -> void:
+	if not is_multiplayer_authority():
+		return
+
+	if not is_instance_valid(bag):
+		return
+
+	if not can_pickup_equipment():
+		return
+
+	if not bag.can_be_picked_up() or checkout_mode_active:
+		return
+
+	var bag_path: NodePath = bag.get_path()
+
+	if multiplayer.is_server():
+		_server_pickup_order_bag(
+			bag_path,
+			get_multiplayer_authority()
+		)
+	else:
+		request_pickup_order_bag.rpc_id(1, bag_path)
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func request_pickup_order_bag(bag_path: NodePath) -> void:
+	_server_pickup_order_bag(
+		bag_path,
+		multiplayer.get_remote_sender_id()
+	)
+
+
+func _server_pickup_order_bag(
+	bag_path: NodePath,
+	requesting_peer_id: int
+) -> void:
+	if not _is_valid_server_request(requesting_peer_id):
+		return
+
+	if not can_pickup_equipment():
+		return
+
+	if (
+		network_holding_item
+		or network_holding_restock_box
+		or network_holding_restock_scanner
+		or network_holding_mop
+		or network_is_pushing_cart
+		or network_is_using_checkout
+		or not server_restock_product_path.is_empty()
+		or server_holding_mop
+	):
+		return
+
+	var bag: OrderBagClosed = (
+		get_node_or_null(bag_path) as OrderBagClosed
+	)
+
+	if not is_instance_valid(bag):
+		return
+
+	if not bag.can_be_picked_up():
+		return
+
+	if global_position.distance_to(bag.global_position) > 3.0:
+		return
+
+	if bag.order_id < 0:
+		return
+
+	server_held_order_bag_id = bag.order_id
+
+	bag.remove_from_world.rpc()
+	bag.queue_free()
+
+	if requesting_peer_id == multiplayer.get_unique_id():
+		_receive_order_bag(server_held_order_bag_id)
+	else:
+		receive_order_bag.rpc_id(
+			requesting_peer_id,
+			server_held_order_bag_id
+		)
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func receive_order_bag(order_id: int) -> void:
+	if not _is_server_rpc():
+		return
+
+	if not is_multiplayer_authority():
+		return
+
+	_receive_order_bag(order_id)
+
+
+func _receive_order_bag(order_id: int) -> void:
+	if is_instance_valid(held_order_bag):
+		return
+
+	held_order_bag = player_equipment.create_order_bag_visual(
+		order_id,
+		held_box_holder
+	)
+
+	if held_order_bag == null:
+		return
+	
+	held_order_bag.rotation_degrees.y = -90
+	
+	network_held_order_bag_id = order_id
 
 
 # ============================================================

@@ -246,6 +246,9 @@ properties/15/replication_mode = 1
 properties/16/path = NodePath(".:network_is_scanning")
 properties/16/spawn = true
 properties/16/replication_mode = 1
+properties/17/path = NodePath(".:network_held_order_bag_id")
+properties/17/spawn = true
+properties/17/replication_mode = 1
 
 [sub_resource type="SphereShape3D" id="SphereShape3D_qgfk6"]
 radius = 0.57096505
@@ -542,6 +545,9 @@ transform = Transform3D(0.99904877, 0, -0.043606695, 0, 1, 0, 0.043606695, 0, 0.
 [node name="HeldItemNetworkVisual" type="MeshInstance3D" parent="Armature/HeldItemTarget" unique_id=753128070]
 
 [node name="HeldRestockBoxNetworkVisual" type="Node3D" parent="Armature/HeldItemTarget" unique_id=2061806185]
+transform = Transform3D(0.99904823, 0, 0.043619387, 0, 1, 0, -0.043619387, 0, 0.99904823, -0.326, -0.35, 0.014)
+
+[node name="HeldOrderBagNetworkVisual" type="Node3D" parent="Armature/HeldItemTarget" unique_id=1939938534]
 transform = Transform3D(0.99904823, 0, 0.043619387, 0, 1, 0, -0.043619387, 0, 0.99904823, -0.326, -0.35, 0.014)
 
 [node name="MopCleaningTarget" type="Node3D" parent="Armature" unique_id=785246726]
