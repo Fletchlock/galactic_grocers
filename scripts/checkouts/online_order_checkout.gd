@@ -2,6 +2,10 @@ extends CheckoutBase
 class_name OnlineOrderCheckout
 
 
+const CLOSED_BAG_SCENE: PackedScene = preload(
+	"res://scenes/objects//checkouts/order_bag_closed.tscn"
+)
+
 # ============================================================
 # NODE REFERENCES
 # ============================================================
@@ -22,6 +26,9 @@ class_name OnlineOrderCheckout
 	$CheckoutViewport/OnlineCheckoutUI
 )
 
+@onready var closed_bag_spawn: Marker3D = $ClosedBagSpawn
+
+var closed_order_bag: OrderBagClosed = null
 
 # ============================================================
 # INITIALIZATION
@@ -40,6 +47,9 @@ func _get_checkout_grid() -> CartGrid:
 # ============================================================
 
 func can_use_scanner(peer_id: int) -> bool:
+	if is_instance_valid(closed_order_bag):
+		return false
+
 	if not is_instance_valid(order_grid):
 		return false
 
@@ -220,13 +230,16 @@ func _server_finish_checkout(player: CharacterBody3D) -> void:
 	print("ONLINE CHECKOUT: Finished order #", order_id)
 
 
-func _finalize_order_bag(_order_id: int) -> void:
+func _finalize_order_bag(order_id: int) -> void:
 	_clear_grid(bag_grid)
 	_sync_grid_to_clients(bag_grid)
 
 	bag_grid.order_owner_peer_id = 0
 
 	set_bag_visible.rpc(false)
+
+	if order_id >= 0:
+		_spawn_closed_order_bag.rpc(order_id)
 
 
 func clear_cancelled_order_bag() -> void:
@@ -248,6 +261,18 @@ func clear_cancelled_order_bag() -> void:
 
 		super.notify_product_bagged(player)
 		break
+
+
+@rpc("authority", "call_local", "reliable")
+func _spawn_closed_order_bag(order_id: int) -> void:
+	if is_instance_valid(closed_order_bag):
+		return
+
+	closed_order_bag = CLOSED_BAG_SCENE.instantiate() as OrderBagClosed
+	closed_order_bag.order_id = order_id
+	closed_order_bag.transform = closed_bag_spawn.transform
+
+	add_child(closed_order_bag)
 
 
 # ============================================================
