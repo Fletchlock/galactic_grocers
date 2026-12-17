@@ -6,8 +6,6 @@
 [ext_resource type="Script" uid="uid://bkd0j74vb2lai" path="res://scripts/checkouts/cart_parking_area.gd" id="2_dkaf2"]
 [ext_resource type="Material" uid="uid://d3iscxpv066o5" path="res://assets/materials/outline_standard_material_3d.tres" id="2_mcdyc"]
 [ext_resource type="AudioStream" uid="uid://v8oalnmtq657" path="res://assets/sounds/scanner_beep.wav" id="4_j6ua8"]
-[ext_resource type="Script" uid="uid://2jqcemsera3r" path="res://scripts/checkouts/online_checkout_scan_area.gd" id="4_n1x75"]
-[ext_resource type="Script" uid="uid://byvybsttl687x" path="res://scripts/checkouts/finish_checkout_area.gd" id="4_sgntm"]
 [ext_resource type="Texture2D" uid="uid://rxi57rlmyh33" path="res://assets/images/cart_parking.png" id="5_ubsv7"]
 [ext_resource type="Script" uid="uid://upu8oii4xojm" path="res://scripts/checkouts/online_checkout_display.gd" id="5_uwfqi"]
 [ext_resource type="Script" uid="uid://jrpujbtsrkb3" path="res://scripts/checkouts/accept_order_area.gd" id="6_65q3u"]
@@ -34,9 +32,6 @@ size = Vector3(0.8942566, 0.8727646, 2.000702)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_n1x75"]
 size = Vector3(0.2253418, 0.06454468, 0.13761902)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_hd853"]
-size = Vector3(0.31195068, 0.075805664, 0.61252594)
 
 [sub_resource type="QuadMesh" id="QuadMesh_sgntm"]
 size = Vector2(1.4, 1)
@@ -175,8 +170,6 @@ shape = SubResource("BoxShape3D_n1x75")
 [node name="ScanArea" type="Area3D" parent="." unique_id=25647097]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5590564, 0.9000004, 0.99770033)
 collision_layer = 256
-script = ExtResource("4_n1x75")
-allow_scanning = false
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="ScanArea" unique_id=997013895]
 shape = SubResource("BoxShape3D_n1x75")
@@ -186,18 +179,6 @@ stream = ExtResource("4_j6ua8")
 volume_db = -20.0
 unit_size = 3.0
 bus = &"SFX"
-
-[node name="FinishCheckoutArea" type="Area3D" parent="." unique_id=1749312188 node_paths=PackedStringArray("order_grid")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.2038893, 0.9000004, 0.9534477)
-collision_layer = 0
-collision_mask = 0
-script = ExtResource("4_sgntm")
-order_grid = NodePath("../OrderGrid")
-
-[node name="CollisionShape3D" type="CollisionShape3D" parent="FinishCheckoutArea" unique_id=946718506]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.002532974, 0.032043397, -0.058200836)
-shape = SubResource("BoxShape3D_hd853")
-debug_color = Color(0.827451, 0.39607844, 0.050980393, 1)
 
 [node name="CheckoutFinishedPlayer" type="AudioStreamPlayer3D" parent="." unique_id=1302468384]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.02222322, 1.356317, 0.991401)
