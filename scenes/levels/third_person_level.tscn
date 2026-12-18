@@ -1,6 +1,7 @@
 [gd_scene format=4 uid="uid://gcp374r23hjn"]
 
 [ext_resource type="Script" uid="uid://cjabx1e5qvnvx" path="res://scripts/levels/third_person_level.gd" id="1_c3yyn"]
+[ext_resource type="Script" uid="uid://b3u2rs2vwbaqn" path="res://scripts/managers/courier_manager.gd" id="2_2awjq"]
 [ext_resource type="Script" uid="uid://beptbuxywevbr" path="res://scripts/levels/vehicle_spawner.gd" id="2_4av8r"]
 [ext_resource type="Script" uid="uid://sm3yxjc2mmn8" path="res://scripts/npc/shopper_spawner.gd" id="2_8sngb"]
 [ext_resource type="PackedScene" uid="uid://5af1yrhv7mvy" path="res://scenes/objects/vehicles/AIVehicle.tscn" id="2_a51l3"]
@@ -376,6 +377,9 @@ point_count = 10
 [node name="ThirdPersonLevel" type="Node3D" unique_id=1122241509]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.321, 0)
 script = ExtResource("1_c3yyn")
+
+[node name="CourierManager" type="Node" parent="." unique_id=1342047771]
+script = ExtResource("2_2awjq")
 
 [node name="VehicleSystem" type="Node3D" parent="." unique_id=1304662141]
 
