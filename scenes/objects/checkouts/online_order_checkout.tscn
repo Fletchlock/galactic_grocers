@@ -12,7 +12,7 @@
 [ext_resource type="Script" uid="uid://be1iwunwpnl25" path="res://scripts/checkouts/scanner_flash.gd" id="10_k4lt4"]
 [ext_resource type="AudioStream" uid="uid://gs3bod6iy10j" path="res://assets/sounds/277033__headphaze__ui-completed-status-alert-notification-sfx001.wav" id="10_qa2rb"]
 [ext_resource type="ArrayMesh" uid="uid://d2gg3i2c8hsij" path="res://assets/models/objects/hightlight_cube_highlight_cube.res" id="12_eh3w1"]
-[ext_resource type="ArrayMesh" uid="uid://dtunifibbllgp" path="res://assets/models/checkouts/order_bag_open_order_bag_open.res" id="13_p387g"]
+[ext_resource type="ArrayMesh" uid="uid://btiqyqke2yobk" path="res://assets/models/checkouts/order_bag_open_order_bag_open.res" id="13_p387g"]
 [ext_resource type="Script" uid="uid://b4bn4f8r345sc" path="res://scripts/VFX/pulsing_highlight.gd" id="13_vh1sd"]
 [ext_resource type="Script" uid="uid://dfxqy04vhnbgm" path="res://scripts/checkouts/bag_grid.gd" id="13_xm12o"]
 [ext_resource type="Material" uid="uid://b2upgcs63635e" path="res://assets/materials/m_highlight.tres" id="14_ry7nm"]

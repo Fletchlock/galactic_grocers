@@ -23,7 +23,7 @@ var active_cart: CartGrid = null
 func setup_order(order: OrderData) -> void:
 	order_id = order.order_id
 	order_title.text = "ORDER #%02d" % order_id
-
+	time_remaining.hide()
 	_clear_items()
 
 	for item: OrderItem in order.items:
@@ -61,8 +61,6 @@ func update_order(order: OrderData) -> void:
 	if order.order_id != order_id:
 		return
 
-	_update_remaining_time(order)
-
 	for item: OrderItem in order.items:
 		if item.product == null:
 			continue
@@ -91,22 +89,6 @@ func update_order(order: OrderData) -> void:
 			"font_color",
 			incomplete_color
 		)
-
-
-func _update_remaining_time(order: OrderData) -> void:
-	var remaining: float = maxf(
-		order.time_limit - order.elapsed_time,
-		0.0
-	)
-	
-	var total_seconds: int = int(remaining)
-	var minutes: int = floori(remaining / 60.0)
-	var seconds: int = total_seconds % 60
-
-	time_remaining.text = "   %dm%02ds" % [
-		minutes,
-		seconds
-	]
 
 
 func _clear_items() -> void:

@@ -9,11 +9,7 @@ signal orders_synced
 # Reputation rewards and penalties
 const QUICK_ACCEPTANCE_MINUTES: int = 10
 const QUICK_ACCEPTANCE_REWARD: float = 0.5
-const FAST_COMPLETION_REWARD: float = 1.0
 const NORMAL_COMPLETION_REWARD: float = 0.2
-const SLIGHTLY_LATE_PENALTY: float = -0.2
-const VERY_LATE_PENALTY: float = -0.5
-const LATE_THRESHOLD_SECONDS: float = 15.0
 const UNACCEPTED_ORDER_PENALTY: float = -1.0
 const CANCELLED_ORDER_PENALTY: float = -1.0
 const INCORRECT_ITEM_PENALTY: float = -0.5
@@ -26,14 +22,8 @@ const INCORRECT_ITEM_PENALTY: float = -0.5
 
 var available_products: Array[ProductData] = []
 
-@export_group("Order Completion Time")
-@export var seconds_per_item: float = 20.0
-@export var minimum_completion_time: float = 60.0
-@export var time_reduction_per_day: float = 0.03
-@export var maximum_time_reduction: float = 0.40
-
 @export_group("Order Financial Rules")
-@export var acceptance_time_limit: int = 240
+@export var acceptance_time_limit: int = 150
 @export var completion_bonus: float = 0.25
 @export var active_closing_penalty: float = 0.25
 @export var unaccepted_closing_penalty: float = 0.50
@@ -246,21 +236,14 @@ func _settle_closing_orders(day: int) -> void:
 func _process(delta: float) -> void:
 	if tutorial_mode:
 		return
-	
+
 	if not multiplayer.is_server():
 		return
 
-	# Active orders continue running after store closing.
-	for order: OrderData in orders:
-		if order.state != OrderData.OrderState.ACTIVE:
-			continue
-
-		_update_order_timer(order, delta)
-
-	# Run the dynamic director.
+	# Run the dynamic order director.
 	if order_director_running and DayManager.clock_running:
 		_update_order_director(delta)
-	
+
 	# Do not synchronize grocery-store orders during minigames.
 	var current_level: Node = LevelManager.current_level
 
@@ -556,7 +539,6 @@ func _create_order() -> OrderData:
 		order.items.append(item)
 
 	order.initialize()
-	order.time_limit = _calculate_order_time_limit(order)
 
 	var current_game_minute: int = (
 		DayManager.current_hour * 60
@@ -855,20 +837,7 @@ func finish_order_checkout(peer_id: int) -> bool:
 			]
 		)
 
-	# Apply the same time-based profit ratio to the value
-	# of the correctly supplied products.
-	var payout_ratio: float = 0.0
-
-	if order.base_profit > 0.0:
-		payout_ratio = clampf(
-			order.current_profit / order.base_profit,
-			0.0,
-			1.0
-		)
-
-	order.current_profit = (
-		order.validated_profit * payout_ratio
-	)
+	order.current_profit = order.validated_profit
 
 	complete_order(order)
 
@@ -907,64 +876,6 @@ func submit_product(
 		return true
 
 	return false
-
-
-func _update_order_timer(
-		order: OrderData,
-		delta: float
-	) -> void:
-		
-	order.elapsed_time += delta
-
-	if order.elapsed_time <= order.time_limit:
-		order.current_profit = order.base_profit
-		return
-
-	var late_seconds: float = (
-		order.elapsed_time
-		- order.time_limit
-	)
-
-	var late_loss: float = (
-		order.base_profit
-		* order.late_loss_per_second
-		* late_seconds
-	)
-
-	order.current_profit = maxf(
-		order.base_profit - late_loss,
-		0.0
-	)
-
-	if order.current_profit <= 0.0:
-		cancel_order(order)
-
-
-func _calculate_order_time_limit(order: OrderData) -> float:
-	var total_items: int = 0
-
-	for item: OrderItem in order.items:
-		total_items += item.quantity
-
-	var days_elapsed: int = maxi(
-		0,
-		DayManager.current_day - 1
-	)
-
-	var reduction: float = clampf(
-		float(days_elapsed) * time_reduction_per_day,
-		0.0,
-		maximum_time_reduction
-	)
-
-	var base_time: float = (
-		float(total_items) * seconds_per_item
-	)
-
-	return maxf(
-		minimum_completion_time,
-		base_time * (1.0 - reduction)
-	)
 
 
 func complete_order(order: OrderData) -> void:
@@ -1044,36 +955,10 @@ func _is_order_complete(order: OrderData) -> bool:
 
 
 func _apply_completion_reputation(order: OrderData) -> void:
-	var elapsed: float = order.elapsed_time
-	var allotted: float = order.time_limit
-	var change: float = 0.0
-	var reason: String = ""
-
-	if elapsed > allotted:
-		var seconds_late: float = elapsed - allotted
-
-		if seconds_late < LATE_THRESHOLD_SECONDS:
-			change = SLIGHTLY_LATE_PENALTY
-			reason = "Order #%d completed %.1f seconds late" % [
-				order.order_id,
-				seconds_late
-			]
-		else:
-			change = VERY_LATE_PENALTY
-			reason = "Order #%d completed %.1f seconds late" % [
-				order.order_id,
-				seconds_late
-			]
-
-	elif elapsed < allotted * 0.5:
-		change = FAST_COMPLETION_REWARD
-		reason = "Order #%d completed quickly" % order.order_id
-
-	else:
-		change = NORMAL_COMPLETION_REWARD
-		reason = "Order #%d completed on time" % order.order_id
-
-	ReputationManager.submit_order_reputation(change, reason)
+	ReputationManager.submit_order_reputation(
+		NORMAL_COMPLETION_REWARD,
+		"Online order #%d completed" % order.order_id
+	)
 
 
 func _sync_orders() -> void:
@@ -1267,18 +1152,7 @@ func finish_drone_checkout(order_id: int) -> bool:
 			]
 		)
 
-	var payout_ratio: float = 0.0
-
-	if order.base_profit > 0.0:
-		payout_ratio = clampf(
-			order.current_profit / order.base_profit,
-			0.0,
-			1.0
-		)
-
-	order.current_profit = (
-		order.validated_profit * payout_ratio
-	)
+	order.current_profit = order.validated_profit
 
 	complete_order(order)
 	release_drone_order(order_id)
@@ -1498,8 +1372,6 @@ func create_tutorial_order(
 		return null
 
 	order.initialize()
-
-	order.time_limit = _calculate_order_time_limit(order)
 
 	orders.append(order)
 

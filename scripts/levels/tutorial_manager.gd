@@ -1364,9 +1364,7 @@ func _start_order_picking_task() -> void:
 		+ "customer and the quantity required of each.\n\n"
 		+ "Retrieve your cart and collect the requested "
 		+ "products from the store shelves.\n\n"
-		+ "Online orders normally have a time limit. "
-		+ "The timer has been disabled for this exercise "
-		+ "to allow you to practise at your own pace.\n\n"
+		+ "Once accepted, online orders have no completion time limit.\n\n"
 		+ "For this exercise, the required shelf tags will "
 		+ "also be highlighted to assist you."
 	)

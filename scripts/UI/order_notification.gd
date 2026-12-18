@@ -116,7 +116,10 @@ func update_acceptance_countdown() -> void:
 	)
 
 	var remaining: int = maxi(
-		acceptance_deadline - current_minute,
+		mini(
+			acceptance_deadline,
+			DayManager.STORE_CLOSE_HOUR * 60
+		) - current_minute,
 		0
 	)
 
@@ -134,25 +137,13 @@ func update_active_order(order: OrderData) -> void:
 	if result_displayed:
 		return
 
-	# Accepted orders use the blue background.
 	_set_background(active_style)
 
 	var player_name: String = _get_order_owner_name(order)
 
-	var remaining: int = maxi(
-		ceili(order.time_limit - order.elapsed_time),
-		0
-	)
-
-	var total_seconds: int = int(remaining)
-	var minutes: int = floori(remaining / 60.0)
-	var seconds: int = total_seconds % 60
-
-	notification_label.text = "Order %02d - %s - %dm%02ds" % [
+	notification_label.text = "Order %02d - %s - Active" % [
 		order.order_id,
-		player_name,
-		minutes,
-		seconds
+		player_name
 	]
 
 
@@ -163,36 +154,14 @@ func show_order_result(order: OrderData) -> void:
 	result_displayed = true
 
 	var player_name: String = _get_order_owner_name(order)
-
 	var result_text: String = ""
 	var result_style: StyleBoxTexture = completed_style
 
 	if order.state == OrderData.OrderState.COMPLETED:
-		if order.elapsed_time <= order.time_limit:
-			# Completed on time.
-			var remaining: int = maxi(
-				ceili(order.time_limit - order.elapsed_time),
-				0
-			)
-
-			var total_seconds: int = int(remaining)
-			var minutes: int = floori(remaining / 60.0)
-			var seconds: int = total_seconds % 60
-
-			result_text = "%dm%02ds" % [minutes, seconds]
-			result_style = completed_style
-		else:
-			# Completed late, with reduced profit.
-			var loss: float = maxf(
-				order.base_profit - order.current_profit,
-				0.0
-			)
-
-			result_text = "$%.2f Loss" % loss
-			result_style = late_style
+		result_text = "Completed"
+		result_style = completed_style
 
 	elif order.state == OrderData.OrderState.CANCELLED:
-		# Failed order loses its full original profit.
 		result_text = "$%.2f Loss" % order.base_profit
 		result_style = cancelled_style
 
