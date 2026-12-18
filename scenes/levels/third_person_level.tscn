@@ -383,13 +383,14 @@ script = ExtResource("2_2awjq")
 
 [node name="VehicleSystem" type="Node3D" parent="." unique_id=1304662141]
 
-[node name="VehicleSpawner" type="Node3D" parent="VehicleSystem" unique_id=764346949 node_paths=PackedStringArray("vehicles_container", "left_to_right", "right_to_left", "traffic_manager")]
+[node name="VehicleSpawner" type="Node3D" parent="VehicleSystem" unique_id=764346949 node_paths=PackedStringArray("vehicles_container", "left_to_right", "right_to_left", "traffic_manager", "courier_manager")]
 script = ExtResource("2_4av8r")
 vehicle_scene = ExtResource("2_a51l3")
 vehicles_container = NodePath("../Vehicles")
 left_to_right = NodePath("../RoadPaths/LeftToRight")
 right_to_left = NodePath("../RoadPaths/RightToLeft")
 traffic_manager = NodePath("../TrafficManager")
+courier_manager = NodePath("../../CourierManager")
 
 [node name="Vehicles" type="Node3D" parent="VehicleSystem" unique_id=1721033087]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.447656, 0, -47.427063)
