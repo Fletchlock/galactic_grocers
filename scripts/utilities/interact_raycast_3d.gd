@@ -434,19 +434,28 @@ func _clear_scanner_order_selection(scanner: Node3D) -> void:
 		scanner.cancel_order_selection()
 
 func _update_storage_slot_exceptions() -> void:
-	var carrying_box: bool = (
-		player_character.get("held_restock_box") != null
+	_update_slot_group_exceptions(
+		"restock_box_slots",
+		player_character.held_restock_box != null
 	)
 
-	for node: Node in get_tree().get_nodes_in_group(
-		"restock_box_slots"
-	):
-		var storage_slot: RestockBoxSlot = node as RestockBoxSlot
+	_update_slot_group_exceptions(
+		"order_bag_slots",
+		player_character.held_order_bag != null
+	)
 
-		if not is_instance_valid(storage_slot):
+
+func _update_slot_group_exceptions(
+	group_name: String,
+	can_interact: bool
+) -> void:
+	for node: Node in get_tree().get_nodes_in_group(group_name):
+		var slot: StorageSlot = node as StorageSlot
+
+		if not is_instance_valid(slot):
 			continue
 
-		if carrying_box:
-			remove_exception(storage_slot.interaction_area)
+		if can_interact:
+			remove_exception(slot.interaction_area)
 		else:
-			add_exception(storage_slot.interaction_area)
+			add_exception(slot.interaction_area)

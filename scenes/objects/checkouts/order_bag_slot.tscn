@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://bjm6qvahvdu4"]
 
 [ext_resource type="Script" uid="uid://domgmooy4s5yj" path="res://scripts/objects/order_bag_slot.gd" id="1_566ob"]
-[ext_resource type="Material" uid="uid://d2522oku7v8qt" path="res://assets/materials/highlight_outline.tres" id="2_wrl1f"]
+[ext_resource type="Material" uid="uid://d3iscxpv066o5" path="res://assets/materials/outline_standard_material_3d.tres" id="2_wrl1f"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_6aigx"]
 size = Vector3(0.27, 0.44, 0.51)
@@ -22,3 +22,4 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.22, 0)
 shape = SubResource("BoxShape3D_6aigx")
 
 [node name="MeshOutline" type="Node3D" parent="Area3D" unique_id=64593338]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, 0)
