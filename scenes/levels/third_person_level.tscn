@@ -1723,6 +1723,9 @@ transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -7.5
 [node name="OnlineOrderCheckout" parent="." unique_id=1648185858 groups=["level_geo"] instance=ExtResource("63_5gipu")]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 4.0057497, -1.320558, 6.8865223)
 
+[node name="InteractionArea" parent="OnlineOrderCheckout/BagGrid" parent_id_path=PackedInt32Array(1648185858, 1572831225) index="0" unique_id=1219493668]
+collision_layer = 1
+
 [node name="StockOrderTerminal" parent="." unique_id=1021339745 instance=ExtResource("80_5gipu")]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 6.000524, 0.4628104, 4.166829)
 
