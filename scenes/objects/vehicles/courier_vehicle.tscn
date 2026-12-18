@@ -1,0 +1,17 @@
+[gd_scene format=3 uid="uid://dhj7vh32limhg"]
+
+[ext_resource type="PackedScene" uid="uid://5af1yrhv7mvy" path="res://scenes/objects/vehicles/AIVehicle.tscn" id="1_typ4a"]
+[ext_resource type="Script" uid="uid://bdkqvp5muovlo" path="res://scripts/objects/vehicles/courier_vehicle.gd" id="2_1cs2v"]
+[ext_resource type="ArrayMesh" uid="uid://bw8p2pjdba0sn" path="res://assets/models/objects/vehicles/courier_van_courier_van.res" id="3_67a47"]
+
+[node name="CourierVehicle" unique_id=508302440 instance=ExtResource("1_typ4a")]
+script = ExtResource("2_1cs2v")
+courier_body_colour = Color(1, 1, 1, 1)
+courier_trim_colour = Color(0.1254902, 0.1254902, 0.14117648, 1)
+body_meshes = Array[Mesh]([ExtResource("3_67a47")])
+max_steering_angle = 35.0
+steering_speed = 8.0
+obstacle_stop_distance = 1.0
+auto_depart = false
+min_parking_duration = 10.0
+max_parking_duration = 30.0
