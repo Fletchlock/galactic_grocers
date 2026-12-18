@@ -504,6 +504,7 @@ func _update_active_notifications() -> void:
 		elif (
 			order.state == OrderData.OrderState.COMPLETED
 			or order.state == OrderData.OrderState.CANCELLED
+			or order.state == OrderData.OrderState.PACKED
 		):
 			if not active_notifications.has(order_id):
 				continue
