@@ -3,6 +3,7 @@ extends Node3D
 
 @export_group("Vehicle")
 @export var vehicle_scene: PackedScene
+@export var courier_scene: PackedScene
 @export var vehicles_container: Node3D
 
 @export_group("Road Paths")
@@ -66,12 +67,16 @@ func can_spawn_vehicle() -> bool:
 	return _can_spawn_vehicle()
 
 
-func _can_spawn_vehicle() -> bool:
+func _can_spawn_vehicle(is_courier: bool = false) -> bool:
 	if not multiplayer.is_server():
 		return false
 
-	if vehicle_scene == null:
-		return false
+	if is_courier:
+		if courier_scene == null:
+			return false
+	else:
+		if vehicle_scene == null:
+			return false
 
 	if not is_instance_valid(vehicles_container):
 		return false
@@ -98,7 +103,7 @@ func spawn_vehicle() -> bool:
 # Courier spawning
 
 func _try_dispatch_courier() -> void:
-	if not _can_spawn_vehicle():
+	if not _can_spawn_vehicle(true):
 		return
 
 	var order_id: int = courier_manager.get_next_order_id()
@@ -139,11 +144,20 @@ func _spawn_vehicle(order_id: int = -1) -> AIVehicle:
 	if available_spots.is_empty():
 		return null
 
-	var vehicle: AIVehicle = (
-		vehicle_scene.instantiate() as AIVehicle
+	var is_courier: bool = order_id >= 0
+
+	var spawn_scene: PackedScene = (
+		courier_scene if is_courier else vehicle_scene
 	)
 
+	if spawn_scene == null:
+		return null
+
+	var instance: Node = spawn_scene.instantiate()
+	var vehicle: AIVehicle = instance as AIVehicle
+
 	if vehicle == null:
+		instance.free()
 		push_warning("VehicleSpawner: Invalid vehicle scene.")
 		return null
 
@@ -162,23 +176,25 @@ func _spawn_vehicle(order_id: int = -1) -> AIVehicle:
 	vehicle.auto_depart = false
 	vehicle.traffic_manager = traffic_manager
 
-	vehicle.network_colour_index = randi_range(
-		0,
-		AIVehicle.CAR_COLOURS.size() - 1
-	)
-
-	if not vehicle.body_meshes.is_empty():
-		vehicle.network_body_index = randi_range(
+	# Only randomize regular shopper vehicles.
+	if not is_courier:
+		vehicle.network_colour_index = randi_range(
 			0,
-			vehicle.body_meshes.size() - 1
+			AIVehicle.CAR_COLOURS.size() - 1
 		)
+
+		if not vehicle.body_meshes.is_empty():
+			vehicle.network_body_index = randi_range(
+				0,
+				vehicle.body_meshes.size() - 1
+			)
 
 	vehicle.destination_reached.connect(
 		_on_vehicle_parked.bind(vehicle),
 		CONNECT_ONE_SHOT
 	)
 
-	if order_id >= 0:
+	if is_courier:
 		vehicle.route_started.connect(
 			_on_courier_route_started.bind(vehicle),
 			CONNECT_ONE_SHOT

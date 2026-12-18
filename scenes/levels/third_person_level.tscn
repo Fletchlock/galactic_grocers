@@ -9,6 +9,7 @@
 [ext_resource type="ArrayMesh" uid="uid://d0uyecyq5s0kf" path="res://assets/models/npc/oldman_Cube_008.res" id="4_287kg"]
 [ext_resource type="ArrayMesh" uid="uid://ckvy6gvyf5cyy" path="res://assets/models/npc/npc_shopper_02_npc_mesh_02.res" id="5_a8s8y"]
 [ext_resource type="Script" uid="uid://cue0d2n4g4e65" path="res://scripts/objects/vehicles/traffic_manager.gd" id="5_cbg0i"]
+[ext_resource type="PackedScene" uid="uid://dhj7vh32limhg" path="res://scenes/objects/vehicles/courier_vehicle.tscn" id="5_nrueb"]
 [ext_resource type="Script" uid="uid://bgdhmfha6j1tf" path="res://scripts/items/shopper_stats.gd" id="6_ho602"]
 [ext_resource type="ArrayMesh" uid="uid://b6ld61325l1e8" path="res://assets/models/npc/npc_shopper_03_npc_mesh_02_001.res" id="6_riim1"]
 [ext_resource type="ArrayMesh" uid="uid://dku6qq8nqkh42" path="res://assets/models/npc/npc_shopper_04_npc_mesh_02_002.res" id="7_mxygy"]
@@ -386,6 +387,7 @@ script = ExtResource("2_2awjq")
 [node name="VehicleSpawner" type="Node3D" parent="VehicleSystem" unique_id=764346949 node_paths=PackedStringArray("vehicles_container", "left_to_right", "right_to_left", "traffic_manager", "courier_manager")]
 script = ExtResource("2_4av8r")
 vehicle_scene = ExtResource("2_a51l3")
+courier_scene = ExtResource("5_nrueb")
 vehicles_container = NodePath("../Vehicles")
 left_to_right = NodePath("../RoadPaths/LeftToRight")
 right_to_left = NodePath("../RoadPaths/RightToLeft")
@@ -428,7 +430,7 @@ script = ExtResource("5_cbg0i")
 vehicles_container = NodePath("../Vehicles")
 
 [node name="MultiplayerVehicleSpawner" type="MultiplayerSpawner" parent="VehicleSystem" unique_id=1034150453]
-_spawnable_scenes = PackedStringArray("uid://5af1yrhv7mvy")
+_spawnable_scenes = PackedStringArray("uid://5af1yrhv7mvy", "uid://dhj7vh32limhg")
 spawn_path = NodePath("../Vehicles")
 
 [node name="MultiplayerSpawner" type="MultiplayerSpawner" parent="." unique_id=725465429]
