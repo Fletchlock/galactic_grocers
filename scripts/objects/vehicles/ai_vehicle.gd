@@ -3,7 +3,7 @@ class_name AIVehicle
 
 
 signal destination_reached
-
+signal route_started
 
 enum State {
 	IDLE,
@@ -180,6 +180,7 @@ var obstacle_distance: float = INF
 
 var traffic_manager: VehicleTrafficManager = null
 
+var courier_order_id: int = -1
 
 # Arrival route
 
@@ -252,12 +253,19 @@ func _release_parking_spot() -> void:
 # Arrival initialization
 
 func _start_random_route() -> void:
-	var available_spots: Array[ParkingSpot] = _get_available_parking_spots()
+	var spot: ParkingSpot = assigned_parking_spot
 
-	if available_spots.is_empty():
-		print("AIVehicle: No available parking spots.")
-		queue_free()
-		return
+	if not is_instance_valid(spot):
+		var available_spots: Array[ParkingSpot] = (
+			_get_available_parking_spots()
+		)
+
+		if available_spots.is_empty():
+			print("AIVehicle: No available parking spots.")
+			queue_free()
+			return
+
+		spot = available_spots.pick_random()
 
 	if not _is_valid_path(left_to_right):
 		push_warning("AIVehicle: Invalid LeftToRight road path.")
@@ -268,8 +276,6 @@ func _start_random_route() -> void:
 		push_warning("AIVehicle: Invalid RightToLeft road path.")
 		queue_free()
 		return
-
-	var spot: ParkingSpot = available_spots.pick_random()
 
 	arriving_from_left = randf() < 0.5
 
@@ -310,9 +316,11 @@ func _start_random_route() -> void:
 		queue_free()
 		return
 
-	if not spot.reserve(self):
-		queue_free()
-		return
+	# Reserve the spot if it was not already reserved by the spawner.
+	if spot.assigned_vehicle != self:
+		if not spot.reserve(self):
+			queue_free()
+			return
 
 	assigned_parking_spot = spot
 
@@ -337,6 +345,8 @@ func _start_random_route() -> void:
 		" | Arriving from ",
 		"LEFT" if arriving_from_left else "RIGHT"
 	)
+
+	route_started.emit()
 
 
 func _is_valid_path(path: Path3D) -> bool:
