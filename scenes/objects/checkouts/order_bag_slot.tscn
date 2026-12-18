@@ -1,20 +1,24 @@
 [gd_scene format=3 uid="uid://bjm6qvahvdu4"]
 
+[ext_resource type="Script" uid="uid://domgmooy4s5yj" path="res://scripts/objects/order_bag_slot.gd" id="1_566ob"]
+[ext_resource type="Material" uid="uid://d2522oku7v8qt" path="res://assets/materials/highlight_outline.tres" id="2_wrl1f"]
+
 [sub_resource type="BoxShape3D" id="BoxShape3D_6aigx"]
 size = Vector3(0.27, 0.44, 0.51)
 
-[node name="RestockBoxSlot" type="Node3D" unique_id=89360756]
+[node name="OrderBagSlot" type="Node3D" unique_id=89360756]
+script = ExtResource("1_566ob")
+outline_material = ExtResource("2_wrl1f")
+preview_color = Color(0.99607843, 0.30980393, 1, 0.39215687)
 
 [node name="BoxPosition" type="Marker3D" parent="." unique_id=419914318]
-transform = Transform3D(0.27, 0, 0, 0, 0.44, 0, 0, 0, 0.51, 0, 0, 0)
 
 [node name="Area3D" type="Area3D" parent="." unique_id=2116735141]
 collision_layer = 256
 collision_mask = 0
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Area3D" unique_id=1805086394]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.196, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.22, 0)
 shape = SubResource("BoxShape3D_6aigx")
 
 [node name="MeshOutline" type="Node3D" parent="Area3D" unique_id=64593338]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.06, 0)
