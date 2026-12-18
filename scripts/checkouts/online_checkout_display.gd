@@ -274,66 +274,33 @@ func show_finished_order(order_id: int) -> void:
 
 
 func _get_order_summary(order: OrderData) -> String:
+	if order.state == OrderData.OrderState.WAITING:
+		return "NEW ORDER"
+
+	var player_name: String = LobbyManager.get_player_name(
+		order.accepted_by_peer_id
+	)
+
+	if order.accepted_by_peer_id == 0:
+		player_name = "UFO"
+
+	if player_name.is_empty():
+		player_name = "Player"
+
 	match order.state:
-		OrderData.OrderState.WAITING:
-			return "NEW ORDER"
-
 		OrderData.OrderState.ACTIVE:
-			var player_name: String = LobbyManager.get_player_name(
-				order.accepted_by_peer_id
-			)
-			if order.accepted_by_peer_id == 0:
-				player_name = "UFO"
-
-			if player_name.is_empty():
-				player_name = "Player"
-
-			var remaining: float = maxf(
-				order.time_limit - order.elapsed_time,
-				0.0
-			)
-
-			var minutes: int = floori(remaining / 60.0)
-			var seconds: int = int(remaining) % 60
-
-			return "ORDER %d %s - ACTIVE - %02d:%02d" % [
+			return "ORDER %d %s - ACTIVE" % [
 				order.order_id,
-				player_name,
-				minutes,
-				seconds
+				player_name
 			]
 
 		OrderData.OrderState.COMPLETED:
-			var player_name: String = LobbyManager.get_player_name(
-				order.accepted_by_peer_id
-			)
-			if order.accepted_by_peer_id == 0:
-				player_name = "UFO"
-
-			if player_name.is_empty():
-				player_name = "Player"
-
-			var completion_text: String = "On time"
-
-			if order.elapsed_time > order.time_limit:
-				completion_text = "Late"
-
-			return "ORDER %d %s - COMPLETED - %s" % [
+			return "ORDER %d %s - COMPLETED" % [
 				order.order_id,
-				player_name,
-				completion_text
+				player_name
 			]
 
 		OrderData.OrderState.CANCELLED:
-			var player_name: String = LobbyManager.get_player_name(
-				order.accepted_by_peer_id
-			)
-			if order.accepted_by_peer_id == 0:
-				player_name = "UFO"
-
-			if player_name.is_empty():
-				player_name = "Player"
-
 			return "ORDER %d %s - CANCELLED" % [
 				order.order_id,
 				player_name
