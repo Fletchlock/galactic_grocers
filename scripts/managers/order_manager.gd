@@ -6,6 +6,7 @@ signal order_generated(order: OrderData)
 signal order_updated(order: OrderData)
 signal orders_synced
 signal order_packed(order: OrderData)
+signal courier_arrived(order_id: int)
 
 # Reputation rewards and penalties
 const QUICK_ACCEPTANCE_MINUTES: int = 10

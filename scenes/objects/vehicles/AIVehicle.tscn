@@ -94,6 +94,9 @@ properties/6/replication_mode = 0
 properties/7/path = NodePath(".:network_body_index")
 properties/7/spawn = true
 properties/7/replication_mode = 0
+properties/8/path = NodePath(".:courier_order_id")
+properties/8/spawn = true
+properties/8/replication_mode = 0
 
 [node name="AIVehicle" type="AnimatableBody3D" unique_id=508302440]
 collision_layer = 512

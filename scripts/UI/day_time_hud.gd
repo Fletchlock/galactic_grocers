@@ -41,6 +41,7 @@ const audio_order_accepted = preload("res://assets/sounds/836450__feraly__simple
 var shopper_stats: Node3D = null
 var available_notifications: Dictionary = {}
 var active_notifications: Dictionary = {}
+var courier_notifications: Dictionary = {}
 var unlock_notification_queue: Array[String] = []
 var active_unlock_notifications: int = 0
 var unlock_queue_running: bool = false
@@ -67,10 +68,11 @@ func _ready() -> void:
 	DayManager.clock_updated.connect(_on_clock_updated)
 	ReputationManager.reputation_changed.connect(_update_reputation_stars)
 	ProductUnlockManager.product_unlocked.connect(_on_product_unlocked)
+
+	OrderManager.courier_arrived.connect(_on_courier_arrived)
+
 	_update_reputation_stars(ReputationManager.store_reputation)
 
-	# Display the current clock immediately, in case the clock
-	# was synchronized before this HUD finished loading.
 	_on_clock_updated(
 		DayManager.current_day,
 		DayManager.current_hour,
@@ -79,9 +81,10 @@ func _ready() -> void:
 
 	OrderManager.orders_synced.connect(_update_order_notifications)
 	OrderManager.orders_synced.connect(_check_barcode_order_status)
-	_update_order_notifications()
-	call_deferred("_connect_order_carts")
 
+	_update_order_notifications()
+
+	call_deferred("_connect_order_carts")
 	call_deferred("_position_player_hud")
 
 func _process(_delta: float) -> void:
@@ -256,6 +259,7 @@ func _on_order_changed(_order: OrderData) -> void:
 func _update_order_notifications() -> void:
 	_update_available_notifications()
 	_update_active_notifications()
+	_update_courier_notifications()
 	_update_personal_order_list()
 
 func _update_available_notifications() -> void:
@@ -818,6 +822,81 @@ func _input(event: InputEvent) -> void:
 	elif event.keycode == KEY_ESCAPE and player_hud_open:
 		go_back_in_player_hud()
 		get_viewport().set_input_as_handled()
+
+
+# Courier
+func _on_courier_arrived(order_id: int) -> void:
+	if courier_notifications.has(order_id):
+		return
+
+	var slot: Control = Control.new()
+	slot.name = "CourierSlot_%d" % order_id
+	slot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+	orders_container.add_child(slot)
+
+	var notification_text: OrderNotification = (
+		active_order_scene.instantiate() as OrderNotification
+	)
+
+	slot.add_child(notification_text)
+
+	notification_text.order_id = order_id
+	notification_text.show_courier_arrival()
+
+	notification_text.set_anchors_and_offsets_preset(
+		Control.PRESET_TOP_RIGHT
+	)
+
+	slot.custom_minimum_size = (
+		notification_text.get_combined_minimum_size()
+	)
+
+	courier_notifications[order_id] = slot
+
+	notification_text.slide_in()
+
+
+func _update_courier_notifications() -> void:
+	for order_id: int in courier_notifications.keys():
+		var order: OrderData = OrderManager.get_order(order_id)
+
+		if order == null or order.state != OrderData.OrderState.PACKED:
+			_remove_courier_notification(order_id)
+
+
+func _remove_courier_notification(order_id: int) -> void:
+	if not courier_notifications.has(order_id):
+		return
+
+	var slot: Control = courier_notifications[order_id]
+	courier_notifications.erase(order_id)
+
+	var notification_text: OrderNotification = (
+		slot.get_child(0) as OrderNotification
+	)
+
+	notification_text.slide_out()
+	await notification_text.removal_finished
+
+	if not is_instance_valid(slot):
+		return
+
+	var tween: Tween = create_tween()
+	tween.set_trans(Tween.TRANS_CUBIC)
+	tween.set_ease(Tween.EASE_IN_OUT)
+
+	tween.tween_property(
+		slot,
+		"custom_minimum_size:y",
+		0.0,
+		notification_text.collapse_duration
+	)
+
+	await tween.finished
+
+	if is_instance_valid(slot):
+		slot.queue_free()
 
 
 func toggle_player_hud() -> void:

@@ -50,6 +50,14 @@ texture_margin_top = 13.0
 texture_margin_right = 13.0
 texture_margin_bottom = 13.0
 
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_r2p14"]
+texture = ExtResource("3_r2p14")
+texture_margin_left = 13.0
+texture_margin_top = 13.0
+texture_margin_right = 13.0
+texture_margin_bottom = 13.0
+modulate_color = Color(0.99541456, 0.5907899, 0.23505116, 1)
+
 [node name="OnlineOrderAvailable" type="PanelContainer" unique_id=1388157964]
 texture_filter = 3
 custom_minimum_size = Vector2(200, 0)
@@ -70,6 +78,7 @@ active_style = SubResource("StyleBoxTexture_8shi0")
 completed_style = SubResource("StyleBoxTexture_27ctg")
 late_style = SubResource("StyleBoxTexture_o550m")
 cancelled_style = SubResource("StyleBoxTexture_26ruf")
+courier_style = SubResource("StyleBoxTexture_r2p14")
 
 [node name="Label" type="Label" parent="." unique_id=1164776408]
 layout_mode = 2

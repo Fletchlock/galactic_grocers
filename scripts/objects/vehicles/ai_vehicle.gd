@@ -55,6 +55,8 @@ const TRIM_COLOURS: Array[Color] = [
 @export_group("Vehicle Bodies")
 @export var body_meshes: Array[Mesh] = []
 
+@export var courier_order_id: int = -1
+
 @export_group("Road Paths")
 @export var left_to_right: Path3D
 @export var right_to_left: Path3D
@@ -179,8 +181,6 @@ var obstacle_detected: bool = false
 var obstacle_distance: float = INF
 
 var traffic_manager: VehicleTrafficManager = null
-
-var courier_order_id: int = -1
 
 # Arrival route
 
