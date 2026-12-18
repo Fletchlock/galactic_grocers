@@ -992,7 +992,8 @@ func _sync_orders() -> void:
 			order_data["items"].append({
 				"product_path": item.product.resource_path,
 				"quantity": item.quantity,
-				"quantity_fulfilled": item.quantity_fulfilled
+				"quantity_fulfilled": item.quantity_fulfilled,
+				"fully_picked": item.fully_picked
 			})
 
 		data.append(order_data)
@@ -1061,7 +1062,9 @@ func sync_orders(
 			item.quantity_fulfilled = (
 				item_data["quantity_fulfilled"]
 			)
-
+			item.fully_picked = bool(
+				item_data.get("fully_picked", false)
+			)
 			order.items.append(item)
 
 		orders.append(order)
@@ -1182,6 +1185,19 @@ func record_order_stock_taken(
 	var path: String = product.resource_path
 
 	stock[path] = int(stock.get(path, 0)) + 1
+
+	for item: OrderItem in order.items:
+		if item.product == null or item.fully_picked:
+			continue
+
+		if item.product.resource_path != path:
+			continue
+
+		if int(stock[path]) >= item.quantity:
+			item.fully_picked = true
+
+			order_updated.emit(order)
+			_sync_orders()
 
 
 func record_order_stock_returned(
