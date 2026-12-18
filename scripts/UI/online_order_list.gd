@@ -75,19 +75,22 @@ func update_order(order: OrderData) -> void:
 		var product_label: Label = row["name"]
 		var quantity_label: Label = row["quantity"]
 
-		# Always show the original requested quantity.
-		# Picking and scanning do not change this value.
 		quantity_label.text = "x%d" % item.quantity
 
-		# Keep the order list neutral until checkout is finished.
+		var text_color: Color = (
+			completed_color
+			if item.fully_picked
+			else incomplete_color
+		)
+
 		product_label.add_theme_color_override(
 			"font_color",
-			incomplete_color
+			text_color
 		)
 
 		quantity_label.add_theme_color_override(
 			"font_color",
-			incomplete_color
+			text_color
 		)
 
 
