@@ -1714,9 +1714,6 @@ spawn_path = NodePath("..")
 [node name="StockShelf" parent="." unique_id=316489231 groups=["level_geo"] instance=ExtResource("79_qtxe7")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5414724, -1.320558, 1.6390727)
 
-[node name="StockShelf2" parent="." unique_id=894441798 groups=["level_geo"] instance=ExtResource("79_qtxe7")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5414724, -1.320558, 6.5662804)
-
 [node name="StockShelf3" parent="." unique_id=1191285339 groups=["level_geo"] instance=ExtResource("79_qtxe7")]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -7.578763, -1.3205582, 2.0558336)
 
