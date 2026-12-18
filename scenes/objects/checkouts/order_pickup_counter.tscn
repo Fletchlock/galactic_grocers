@@ -1,0 +1,5 @@
+[gd_scene format=3 uid="uid://duap35fhouvc8"]
+
+[ext_resource type="PackedScene" uid="uid://brb75f8w7qkpx" path="res://assets/models/checkouts/order_pickup_counter.glb" id="1_lmaip"]
+
+[node name="order_pickup_counter" unique_id=683298045 instance=ExtResource("1_lmaip")]

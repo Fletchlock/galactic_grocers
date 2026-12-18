@@ -19,6 +19,7 @@ var right_equipment: Node = null
 @export_group("Hand Target Settings")
 @export var crouch_hand_offset: float = -0.35
 @export var crouch_hand_lerp_speed: float = 10.0
+@export var order_bag_hand_inset: float = 0.05
 
 @export_group("Checkout Hand Targets")
 @export var checkout_hand_offset: Vector3 = Vector3(-0.2, -0.15, 0.0)
@@ -138,6 +139,11 @@ func update_hand_targets(
 		-crouch_hand_lerp_speed * delta
 	)
 
+	var bag_offset: Vector3 = Vector3.ZERO
+
+	if left_ik_owner == &"order_bag" and right_ik_owner == &"order_bag":
+		bag_offset.x = order_bag_hand_inset
+
 	held_item_target.position = held_item_target.position.lerp(
 		standing_item_target_position + offset + checkout_offset,
 		weight
@@ -149,12 +155,12 @@ func update_hand_targets(
 	)
 
 	held_box_hand_target_left.position = held_box_hand_target_left.position.lerp(
-		standing_box_hand_target_left_position + offset,
+		standing_box_hand_target_left_position + offset + bag_offset,
 		weight
 	)
 
 	held_box_hand_target_right.position = held_box_hand_target_right.position.lerp(
-		standing_box_hand_target_right_position + offset,
+		standing_box_hand_target_right_position + offset - bag_offset,
 		weight
 	)
 
