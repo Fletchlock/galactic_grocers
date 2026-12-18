@@ -56,6 +56,13 @@ func _ready() -> void:
 	_show_order_status()
 
 
+func _has_checkout_results(order: OrderData) -> bool:
+	return (
+		order.state == OrderData.OrderState.PACKED
+		or order.state == OrderData.OrderState.COMPLETED
+	)
+
+
 func _setup_screen_material() -> void:
 	var screen_material: StandardMaterial3D = StandardMaterial3D.new()
 	screen_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
@@ -76,7 +83,7 @@ func _refresh_display() -> void:
 
 		if drone_order != null:
 			if drone_order.state == OrderData.OrderState.COMPLETED:
-				_show_checkout_results(drone_order)
+				_has_checkout_results(drone_order)
 				return
 
 			if drone_order.state == OrderData.OrderState.ACTIVE:
@@ -97,7 +104,7 @@ func _refresh_display() -> void:
 				owned_order.state == OrderData.OrderState.COMPLETED
 				and owned_order.checkout_started
 			):
-				_show_checkout_results(owned_order)
+				_has_checkout_results(owned_order)
 				return
 
 			if owned_order.state == OrderData.OrderState.ACTIVE:
@@ -114,7 +121,7 @@ func _refresh_display() -> void:
 
 		if previous_order != null:
 			if previous_order.state == OrderData.OrderState.COMPLETED:
-				_show_checkout_results(previous_order)
+				_has_checkout_results(previous_order)
 				return
 
 	active_order_id = -1
@@ -255,7 +262,10 @@ func _show_checkout_results(order: OrderData) -> void:
 		order.current_profit * (1.0 + OrderManager.completion_bonus)
 	)
 
-	total_label.text = "PAYOUT: $%.2f" % final_payout
+	if order.state == OrderData.OrderState.PACKED:
+		total_label.text = "PENDING PAYOUT: $%.2f" % final_payout
+	else:
+		total_label.text = "PAYOUT: $%.2f" % final_payout
 
 	results_timer.start(results_display_duration)
 
@@ -267,7 +277,7 @@ func show_finished_order(order_id: int) -> void:
 	if order == null:
 		return
 
-	if order.state != OrderData.OrderState.COMPLETED:
+	if not _has_checkout_results(order):
 		return
 
 	_show_checkout_results(order)
@@ -302,6 +312,12 @@ func _get_order_summary(order: OrderData) -> String:
 
 		OrderData.OrderState.CANCELLED:
 			return "ORDER %d %s - CANCELLED" % [
+				order.order_id,
+				player_name
+			]
+
+		OrderData.OrderState.PACKED:
+			return "ORDER %d %s - PACKED" % [
 				order.order_id,
 				player_name
 			]

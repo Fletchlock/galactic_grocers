@@ -97,7 +97,10 @@ func is_shift_complete() -> bool:
 		return false
 
 	for order: OrderData in OrderManager.get_orders():
-		if order.state == OrderData.OrderState.ACTIVE:
+		if (
+			order.state == OrderData.OrderState.ACTIVE
+			or order.state == OrderData.OrderState.PACKED
+		):
 			return false
 
 	return true

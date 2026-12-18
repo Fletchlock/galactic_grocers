@@ -140,10 +140,15 @@ func update_active_order(order: OrderData) -> void:
 	_set_background(active_style)
 
 	var player_name: String = _get_order_owner_name(order)
+	var status: String = "Active"
 
-	notification_label.text = "Order %02d - %s - Active" % [
+	if order.state == OrderData.OrderState.PACKED:
+		status = "Packed"
+
+	notification_label.text = "Order %02d - %s - %s" % [
 		order.order_id,
-		player_name
+		player_name,
+		status
 	]
 
 
@@ -156,6 +161,10 @@ func show_order_result(order: OrderData) -> void:
 	var player_name: String = _get_order_owner_name(order)
 	var result_text: String = ""
 	var result_style: StyleBoxTexture = completed_style
+
+	if order.state == OrderData.OrderState.PACKED:
+			result_text = "Packed"
+			result_style = active_style
 
 	if order.state == OrderData.OrderState.COMPLETED:
 		result_text = "Completed"

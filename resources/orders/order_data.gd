@@ -7,7 +7,8 @@ enum OrderState {
 	WAITING,
 	ACTIVE,
 	COMPLETED,
-	CANCELLED
+	CANCELLED,
+	PACKED
 }
 
 

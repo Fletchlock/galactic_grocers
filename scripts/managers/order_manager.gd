@@ -5,6 +5,7 @@ extends Node
 signal order_generated(order: OrderData)
 signal order_updated(order: OrderData)
 signal orders_synced
+signal order_packed(order: OrderData)
 
 # Reputation rewards and penalties
 const QUICK_ACCEPTANCE_MINUTES: int = 10
@@ -839,9 +840,7 @@ func finish_order_checkout(peer_id: int) -> bool:
 
 	order.current_profit = order.validated_profit
 
-	complete_order(order)
-
-	return true
+	return pack_order(order)
 
 
 func submit_product(
@@ -878,35 +877,46 @@ func submit_product(
 	return false
 
 
-func complete_order(order: OrderData) -> void:
+func complete_order(order: OrderData) -> bool:
 	if not multiplayer.is_server():
-		return
+		return false
 
-	if order.state != OrderData.OrderState.ACTIVE:
-		return
+	if order == null:
+		return false
+
+	if order.state != OrderData.OrderState.PACKED:
+		if not tutorial_mode:
+			return false
+
+		if order.state != OrderData.OrderState.ACTIVE:
+			return false
 
 	order.state = OrderData.OrderState.COMPLETED
-	collected_order_stock.erase(order.order_id)
-	_apply_completion_reputation(order)
-	
-	recovery_timer = completion_recovery
 
-	var _shopper_stats: Node3D = get_tree().get_first_node_in_group(
+	collected_order_stock.erase(order.order_id)
+
+	_apply_completion_reputation(order)
+
+	var shopper_stats: Node3D = get_tree().get_first_node_in_group(
 		"shopper_stats"
 	)
 
-	if _shopper_stats != null:
-		var payout: float = order.current_profit * (1.0 + completion_bonus)
-		_shopper_stats.record_order(payout)
+	if shopper_stats != null:
+		var payout: float = (
+			order.current_profit * (1.0 + completion_bonus)
+		)
+
+		shopper_stats.record_order(payout)
 
 	order_updated.emit(order)
 	_sync_orders()
 
 	print(
-		"ORDER DIRECTOR: Order completed. Recovery: ",
-		completion_recovery,
-		" seconds"
+		"ORDER DIRECTOR: Transaction completed for order #",
+		order.order_id
 	)
+
+	return true
 
 
 func cancel_order(order: OrderData) -> void:
@@ -1157,7 +1167,9 @@ func finish_drone_checkout(order_id: int) -> bool:
 
 	order.current_profit = order.validated_profit
 
-	complete_order(order)
+	if not pack_order(order):
+		return false
+
 	release_drone_order(order_id)
 
 	return true
@@ -1397,3 +1409,37 @@ func create_tutorial_order(
 	print("TUTORIAL: Generated online order #", order.order_id)
 
 	return order
+
+
+func pack_order(order: OrderData) -> bool:
+	if not multiplayer.is_server():
+		return false
+
+	if order == null:
+		return false
+
+	if order.state != OrderData.OrderState.ACTIVE:
+		return false
+
+	# Preserve the existing tutorial progression.
+	if tutorial_mode:
+		return complete_order(order)
+
+	order.state = OrderData.OrderState.PACKED
+
+	collected_order_stock.erase(order.order_id)
+
+	recovery_timer = completion_recovery
+
+	order_updated.emit(order)
+	_sync_orders()
+
+	order_packed.emit(order)
+
+	print(
+		"ORDER DIRECTOR: Order #",
+		order.order_id,
+		" packed and awaiting courier."
+	)
+
+	return true
