@@ -2528,6 +2528,81 @@ func clear_held_order_bag() -> void:
 	_clear_held_order_bag()
 
 
+func request_deliver_order_bag(courier: CourierVehicle) -> void:
+	if not is_multiplayer_authority():
+		return
+
+	if not is_instance_valid(courier):
+		return
+
+	if not is_instance_valid(held_order_bag):
+		return
+
+	var courier_path: NodePath = courier.get_path()
+
+	if multiplayer.is_server():
+		_server_deliver_order_bag(
+			courier_path,
+			get_multiplayer_authority()
+		)
+	else:
+		request_deliver_order_bag_rpc.rpc_id(
+			1,
+			courier_path
+		)
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func request_deliver_order_bag_rpc(
+	courier_path: NodePath
+) -> void:
+	_server_deliver_order_bag(
+		courier_path,
+		multiplayer.get_remote_sender_id()
+	)
+
+
+func _server_deliver_order_bag(
+	courier_path: NodePath,
+	requesting_peer_id: int
+) -> void:
+	if not _is_valid_server_request(requesting_peer_id):
+		return
+
+	if DayManager.is_player_punched_out(requesting_peer_id):
+		return
+
+	if server_held_order_bag_id < 0:
+		return
+
+	var courier: CourierVehicle = (
+		get_node_or_null(courier_path) as CourierVehicle
+	)
+
+	if not is_instance_valid(courier):
+		return
+
+	if not courier.is_node_ready():
+		return
+
+	if not courier.is_within_interaction_distance(
+		interact_raycast_3d.global_position
+	):
+		return
+
+	if not courier.server_accept_order_bag(
+		server_held_order_bag_id
+	):
+		return
+
+	server_held_order_bag_id = -1
+
+	if requesting_peer_id == multiplayer.get_unique_id():
+		_clear_held_order_bag()
+	else:
+		clear_held_order_bag.rpc_id(requesting_peer_id)
+
+
 # ============================================================
 # MOP MANAGEMENT
 # ============================================================

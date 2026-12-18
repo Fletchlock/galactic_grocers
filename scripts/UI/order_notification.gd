@@ -16,6 +16,7 @@ signal removal_finished
 @export var completed_style: StyleBoxTexture
 @export var late_style: StyleBoxTexture
 @export var cancelled_style: StyleBoxTexture
+@export var courier_style: StyleBoxTexture
 
 @onready var notification_label: Label = $Label
 
@@ -185,3 +186,13 @@ func show_order_result(order: OrderData) -> void:
 	]
 
 	_set_background(result_style)
+
+
+func show_courier_arrival() -> void:
+	_set_background(
+		courier_style if courier_style != null else active_style
+	)
+
+	notification_label.text = (
+		"Courier Arrived - #%03d" % order_id
+	)
