@@ -2442,6 +2442,93 @@ func _receive_order_bag(order_id: int) -> void:
 
 
 # ============================================================
+# ORDER BAG STORAGE
+# ============================================================
+
+func request_store_order_bag(slot: OrderBagSlot) -> void:
+	if not is_multiplayer_authority():
+		return
+
+	if not is_instance_valid(slot):
+		return
+
+	if held_order_bag == null:
+		return
+
+	var slot_path: NodePath = slot.get_path()
+
+	if multiplayer.is_server():
+		_server_store_order_bag(
+			slot_path,
+			get_multiplayer_authority()
+		)
+	else:
+		request_store_order_bag_rpc.rpc_id(1, slot_path)
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func request_store_order_bag_rpc(slot_path: NodePath) -> void:
+	_server_store_order_bag(
+		slot_path,
+		multiplayer.get_remote_sender_id()
+	)
+
+
+func _server_store_order_bag(
+	slot_path: NodePath,
+	requesting_peer_id: int
+) -> void:
+	if not _is_valid_server_request(requesting_peer_id):
+		return
+
+	if DayManager.is_player_punched_out(requesting_peer_id):
+		return
+
+	if server_held_order_bag_id < 0:
+		return
+
+	var slot: OrderBagSlot = (
+		get_node_or_null(slot_path) as OrderBagSlot
+	)
+
+	if not is_instance_valid(slot):
+		return
+
+	if not slot.is_node_ready():
+		return
+
+	if not slot.is_within_interaction_distance(
+		interact_raycast_3d.global_position
+	):
+		return
+
+	if not slot.server_store_order_bag(server_held_order_bag_id):
+		return
+
+	server_held_order_bag_id = -1
+
+	if requesting_peer_id == multiplayer.get_unique_id():
+		_clear_held_order_bag()
+	else:
+		clear_held_order_bag.rpc_id(requesting_peer_id)
+
+
+func _clear_held_order_bag() -> void:
+	player_equipment.remove_equipment_visual(held_order_bag)
+
+	held_order_bag = null
+	network_held_order_bag_id = -1
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func clear_held_order_bag() -> void:
+	if not _is_server_rpc():
+		return
+
+	_clear_held_order_bag()
+
+
+# ============================================================
 # MOP MANAGEMENT
 # ============================================================
 

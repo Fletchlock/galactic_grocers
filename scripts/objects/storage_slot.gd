@@ -125,6 +125,32 @@ func _update_interaction_state() -> void:
 # INTERACTION
 # ============================================================
 
+func is_within_interaction_distance(
+	world_position: Vector3
+) -> bool:
+	var shape: BoxShape3D = interaction_shape.shape as BoxShape3D
+
+	if shape == null:
+		return false
+
+	var local_position: Vector3 = (
+		interaction_shape.to_local(world_position)
+	)
+
+	var half_size: Vector3 = shape.size * 0.5
+
+	var closest_point: Vector3 = local_position.clamp(
+		-half_size,
+		half_size
+	)
+
+	var distance: float = world_position.distance_to(
+		interaction_shape.to_global(closest_point)
+	)
+
+	return distance <= interaction_distance
+
+
 func get_interaction_prompt_position(
 	collision_shape: CollisionShape3D
 ) -> Vector3:
