@@ -1121,7 +1121,6 @@ attenuation_filter_cutoff_hz = 3500.0
 attenuation_filter_db = -6.0
 
 [node name="ForceField" parent="Door1" unique_id=1114598590 instance=ExtResource("51_utlnl")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.2333126)
 
 [node name="Door2" type="Node3D" parent="." unique_id=894372973]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -4.1)
