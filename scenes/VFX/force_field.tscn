@@ -1,13 +1,17 @@
 [gd_scene format=3 uid="uid://blc503t8jte4h"]
 
-[ext_resource type="Script" path="res://scenes/VFX/force_field.gd" id="2_field"]
 [ext_resource type="Shader" uid="uid://bjniisp1vhyvw" path="res://scenes/VFX/force_field.gdshader" id="1_1nb3k"]
+[ext_resource type="Script" uid="uid://kuq76esk35b" path="res://scenes/VFX/force_field.gd" id="2_field"]
+[ext_resource type="ArrayMesh" uid="uid://c7l4qpu2cawry" path="res://assets/models/objects/area51/area51_force_field_force_field.res" id="3_04e2q"]
+[ext_resource type="AudioStream" uid="uid://dlcqkfr4sgg01" path="res://assets/sounds/tutorial/02_Arc_hum_loop.wav" id="4_fe3cq"]
+[ext_resource type="AudioStream" uid="uid://cegmmtk3ae40r" path="res://assets/sounds/tutorial/02_Arc_impact.wav" id="5_dv158"]
+[ext_resource type="AudioStream" uid="uid://crd2tc62mljg8" path="res://assets/sounds/tutorial/02_Arc_shutdown.wav" id="6_d7ves"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_hd853"]
-size = Vector3(2.55, 2.5, 4)
+size = Vector3(1.8, 2.4, 2.5)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_6aigx"]
-size = Vector3(1.75, 2.5, 0.05)
+size = Vector3(1.8, 2.4, 0.05)
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_75rcy"]
 render_priority = 0
@@ -28,12 +32,11 @@ shader_parameter/sweep_intensity = 1.5
 shader_parameter/sweep_width = 0.12
 shader_parameter/scanline_strength = 0.15
 shader_parameter/flicker_strength = 0.05
-shader_parameter/field_size = Vector2(1.75, 2.5)
+shader_parameter/field_size = Vector2(1.8, 2.4)
+shader_parameter/corner_width = 0.575
+shader_parameter/corner_height = 0.2
 shader_parameter/border_width = 0.12
 shader_parameter/border_intensity = 0.800000038
-
-[sub_resource type="BoxMesh" id="BoxMesh_6aigx"]
-size = Vector3(1.75, 2.5, 0.05)
 
 [node name="ForceField" type="Node3D" unique_id=1114598590]
 script = ExtResource("2_field")
@@ -54,8 +57,13 @@ shape = SubResource("BoxShape3D_6aigx")
 [node name="MeshInstance3D" type="MeshInstance3D" parent="StaticBody3D" unique_id=799138936]
 material_override = SubResource("ShaderMaterial_75rcy")
 cast_shadow = 0
-mesh = SubResource("BoxMesh_6aigx")
+mesh = ExtResource("3_04e2q")
 
 [node name="ElectricalHumPlayer" type="AudioStreamPlayer3D" parent="." unique_id=1192427353]
+stream = ExtResource("4_fe3cq")
 
 [node name="ImpactSoundPlayer" type="AudioStreamPlayer3D" parent="." unique_id=618750387]
+stream = ExtResource("5_dv158")
+
+[node name="ShutdownSoundPlayer" type="AudioStreamPlayer3D" parent="." unique_id=1746978629]
+stream = ExtResource("6_d7ves")
