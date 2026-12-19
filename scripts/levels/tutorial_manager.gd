@@ -347,10 +347,24 @@ func _set_stage(stage: TutorialStage) -> void:
 # --------------------------------------------------
 
 func _start_training_area_task() -> void:
-	
-	voice_controller.play_voice("welcome")
-	await voice_controller.voice_finished
-	
+	var dialogue: TutorialDialogue = preload(
+		"res://scenes/UI/tutorial_dialogue.tscn"
+	).instantiate() as TutorialDialogue
+
+	tutorial_hud.add_child(dialogue)
+
+	dialogue.start_dialogue(
+		[
+			"Welcome to Operation Galactic Grocers, subject!",
+			"Please report to the illuminated training area."
+		],
+		voice_controller
+	)
+
+	await dialogue.dialogue_finished
+
+	dialogue.queue_free()
+
 	tutorial_hud.show_task(
 		"Report to the training area",
 		["Move to the illuminated area."]
@@ -375,9 +389,7 @@ func _on_marker_entered(player: Node3D) -> void:
 	await tutorial_hud.hide_task()
 
 	await get_tree().create_timer(next_task_delay).timeout
-	
-	voice_controller.play_voice("welcome2")
-	await voice_controller.voice_finished
+
 	
 	_set_stage(TutorialStage.STOCK_SHELVES)
 
@@ -517,33 +529,32 @@ func _start_stock_shelves_task() -> void:
 
 	local_player.set_tutorial_input_locked(true)
 
-	var message: String = (
-		"Before we can authorize your "
-		+ "deployment to our community, you must demonstrate an understanding "
-		+ "of basic human retail operations.\n\n"
-		+ "Your first assignment is to replenish the empty "
-		+ "product displays in the store. We have prepared "
-		+ "several boxes of merchandise in the stock room.\n\n"
-		+ "We will unlock the stock room once you acknowledge "
-		+ "these instructions."
+	var dialogue: TutorialDialogue = preload(
+		"res://scenes/UI/tutorial_dialogue.tscn"
+	).instantiate() as TutorialDialogue
+
+	tutorial_hud.add_child(dialogue)
+
+	dialogue.start_dialogue(
+		[
+			"Before we can authorize your deployment to our community, you must demonstrate an understanding of basic human retail operations.",
+
+			"Your first assignment is to replenish the empty product displays in the store. We have prepared several boxes of merchandise in the stock room.",
+
+			"We will unlock the stock room once you acknowledge these instructions."
+		],
+		voice_controller
 	)
 
-	tutorial_popup.show_popup(
-		"Training Exercise 01 — Stocking Shelves",
-		message
-	)
+	await dialogue.dialogue_finished
 
-	voice_controller.play_voice("stocking")
-
-	await tutorial_popup.accepted
+	dialogue.queue_free()
 
 	if not is_instance_valid(local_player):
 		return
 
 	local_player.set_tutorial_input_locked(false)
-	
-	await voice_controller.voice_finished
-	
+
 	_begin_stocking_exercise()
 
 

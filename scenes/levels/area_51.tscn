@@ -332,7 +332,7 @@ door_toggle_interval = 5.0
 
 [node name="TutorialVoiceController" type="Node3D" parent="." unique_id=813190181 node_paths=PackedStringArray("speakers")]
 script = ExtResource("2_smlut")
-speakers = [NodePath("PaSpeaker/Speaker01/AudioStreamPlayer3D"), NodePath("PaSpeaker/Speaker02/AudioStreamPlayer3D")]
+speakers = [NodePath("PaSpeaker/Speaker01/AudioStreamPlayer3D")]
 voice_tracks = Dictionary[StringName, AudioStream]({
 &"stocking": ExtResource("4_ejcp2"),
 &"welcome": ExtResource("3_axuqy"),
@@ -356,7 +356,7 @@ transform = Transform3D(-5.1648144e-08, 0, 1, 0, 1, 0, -1, 0, -5.1648144e-08, -4
 [node name="AudioStreamPlayer3D" parent="TutorialVoiceController/PaSpeaker/Speaker02" index="1" unique_id=1338208722]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.3939252)
 unit_size = 5.0
-max_distance = 40.0
+max_distance = 30.0
 bus = &"Tutorial Voice"
 
 [node name="TutorialMarker" parent="." unique_id=535050718 instance=ExtResource("39_pnpds")]

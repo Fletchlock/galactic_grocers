@@ -3,19 +3,16 @@ class_name TutorialVoiceController
 
 signal voice_finished
 
-@export_group("Animalese")
-@export var animalese_syllables: Array[AudioStream] = [
-	preload("res://assets/sounds/tutorial/ba.ogg"),
-	preload("res://assets/sounds/tutorial/be.ogg"),
-	preload("res://assets/sounds/tutorial/bi.ogg"),
-	preload("res://assets/sounds/tutorial/bo.ogg"),
-	preload("res://assets/sounds/tutorial/bu.ogg")
-]
-
-var _animalese_active: bool = false
-
 @export var speakers: Array[AudioStreamPlayer3D] = []
 @export var voice_tracks: Dictionary[StringName, AudioStream] = {}
+
+@export_group("Animalese")
+@export var animalese_stream: AudioStreamRandomizer = preload(
+	"res://assets/sounds/tutorial/animalese.tres"
+)
+@export var animalese_polyphony: int = 3
+
+var _animalese_active: bool = false
 
 
 func _ready() -> void:
@@ -28,26 +25,54 @@ func play_voice(voice_id: StringName) -> void:
 		push_warning("Voice track not found: " + str(voice_id))
 		return
 
+	stop_animalese()
+
 	var stream: AudioStream = voice_tracks[voice_id]
 
-	for speaker in speakers:
+	for speaker: AudioStreamPlayer3D in speakers:
 		speaker.stop()
 		speaker.stream = stream
 		speaker.play()
 
 
-func play_animalese_blip(base_pitch: float) -> void:
-	if animalese_syllables.is_empty():
-		return
-
-	_animalese_active = true
-
-	var syllable: AudioStream = animalese_syllables.pick_random()
-	var pitch: float = base_pitch * randf_range(0.93, 1.07)
+func stop_voice() -> void:
+	stop_animalese()
 
 	for speaker: AudioStreamPlayer3D in speakers:
-		speaker.stream = syllable
-		speaker.pitch_scale = pitch
+		speaker.stop()
+
+
+func is_speaking() -> bool:
+	for speaker: AudioStreamPlayer3D in speakers:
+		if speaker.playing:
+			return true
+
+	return false
+
+
+func _on_voice_finished() -> void:
+	if not _animalese_active:
+		voice_finished.emit()
+
+
+# ============================================================
+# ANIMALESE
+# ============================================================
+
+func play_animalese_blip(base_pitch: float) -> void:
+	if animalese_stream == null:
+		return
+
+	if not _animalese_active:
+		_animalese_active = true
+
+		for speaker: AudioStreamPlayer3D in speakers:
+			speaker.stop()
+			speaker.stream = animalese_stream
+			speaker.max_polyphony = animalese_polyphony
+
+	for speaker: AudioStreamPlayer3D in speakers:
+		speaker.pitch_scale = base_pitch
 		speaker.play()
 
 
@@ -58,23 +83,6 @@ func stop_animalese() -> void:
 	for speaker: AudioStreamPlayer3D in speakers:
 		speaker.stop()
 		speaker.pitch_scale = 1.0
+		speaker.max_polyphony = 1
 
 	_animalese_active = false
-
-
-func stop_voice() -> void:
-	for speaker in speakers:
-		speaker.stop()
-
-
-func is_speaking() -> bool:
-	for speaker in speakers:
-		if speaker.playing:
-			return true
-
-	return false
-
-
-func _on_voice_finished() -> void:
-	if not _animalese_active:
-		voice_finished.emit()
