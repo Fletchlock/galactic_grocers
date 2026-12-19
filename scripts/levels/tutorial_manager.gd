@@ -286,6 +286,37 @@ func _process(_delta: float) -> void:
 # STAGE MANAGEMENT
 # --------------------------------------------------
 
+var _dialogue_open: bool = false
+signal _dialogue_closed
+
+
+func _show_dialogue(title: String, message: String) -> void:
+	while _dialogue_open:
+		await _dialogue_closed
+
+	var lines: Array[String] = []
+	for paragraph: String in message.split("\n\n", false):
+		if not paragraph.strip_edges().is_empty():
+			lines.append(paragraph.strip_edges())
+
+	if lines.is_empty():
+		return
+
+	_dialogue_open = true
+	var dialogue: TutorialDialogue = preload(
+		"res://scenes/UI/tutorial_dialogue.tscn"
+	).instantiate() as TutorialDialogue
+
+	tutorial_hud.add_child(dialogue)
+	dialogue.add_to_group("tutorial_popup_open")
+	dialogue.start_dialogue(lines, voice_controller, title)
+	await dialogue.dialogue_finished
+	dialogue.remove_from_group("tutorial_popup_open")
+	dialogue.queue_free()
+	_dialogue_open = false
+	_dialogue_closed.emit()
+
+
 func start_tutorial() -> void:
 	if current_stage != TutorialStage.INTRO:
 		return
@@ -347,23 +378,12 @@ func _set_stage(stage: TutorialStage) -> void:
 # --------------------------------------------------
 
 func _start_training_area_task() -> void:
-	var dialogue: TutorialDialogue = preload(
-		"res://scenes/UI/tutorial_dialogue.tscn"
-	).instantiate() as TutorialDialogue
-
-	tutorial_hud.add_child(dialogue)
-
-	dialogue.start_dialogue(
-		[
-			"Welcome to Operation Galactic Grocers, subject!",
-			"Please come forward so we can have a good look at you."
-		],
-		voice_controller
+	await _show_dialogue(
+		"",
+		"Welcome to Operation Galactic Grocers, subject!"
+		+ "\n\n"
+		+ "Please come forward so we can have a good look at you."
 	)
-
-	await dialogue.dialogue_finished
-
-	dialogue.queue_free()
 
 	tutorial_hud.show_task(
 		"Report to the training area",
@@ -529,27 +549,14 @@ func _start_stock_shelves_task() -> void:
 
 	local_player.set_tutorial_input_locked(true)
 
-	var dialogue: TutorialDialogue = preload(
-		"res://scenes/UI/tutorial_dialogue.tscn"
-	).instantiate() as TutorialDialogue
-
-	tutorial_hud.add_child(dialogue)
-
-	dialogue.start_dialogue(
-		[
-			"Before we can authorize your deployment to our community, you must demonstrate an understanding of basic human retail operations.",
-
-			"Your first assignment is to replenish the empty product displays in the store. We have prepared several boxes of merchandise in the stock room.",
-
-			"We will unlock the stock room once you acknowledge these instructions."
-		],
-		voice_controller,
-		"Training Exercise 01 - Stocking Shelves"
+	await _show_dialogue(
+		"Training Exercise 01 - Stocking Shelves",
+		"Before we can authorize your deployment to our community, you must demonstrate an understanding of basic human retail operations."
+		+ "\n\n"
+		+ "Your first assignment is to replenish the empty product displays in the store. We have prepared several boxes of merchandise in the stock room."
+		+ "\n\n"
+		+ "We will unlock the stock room once you acknowledge these instructions."
 	)
-
-	await dialogue.dialogue_finished
-
-	dialogue.queue_free()
 
 	if not is_instance_valid(local_player):
 		return
@@ -643,12 +650,10 @@ func _start_checkout_intro_task() -> void:
 		+ "first human customer."
 	)
 
-	tutorial_popup.show_popup(
+	await _show_dialogue(
 		"Training Exercise 02 — Checkout Operations",
 		message
 	)
-
-	await tutorial_popup.accepted
 
 	if not is_instance_valid(local_player):
 		return
@@ -762,12 +767,10 @@ func _start_first_customer_task() -> void:
 		+ "Further instructions will be provided when required."
 	)
 
-	tutorial_popup.show_popup(
+	await _show_dialogue(
 		"Your First Human Customer",
 		message
 	)
-
-	await tutorial_popup.accepted
 
 	if not is_instance_valid(local_player):
 		return
@@ -870,12 +873,10 @@ func _show_barcode_instructions() -> void:
 		+ "above the shopping bag and Interact."
 	)
 
-	tutorial_popup.show_popup(
+	await _show_dialogue(
 		"Barcode Scanning",
 		message
 	)
-
-	await tutorial_popup.accepted
 
 	if not is_instance_valid(local_player):
 		return
@@ -922,7 +923,7 @@ func _update_customer_checkout_progress() -> void:
 	if local_player.active_checkout != tutorial_checkout:
 		return
 
-	if tutorial_popup.is_open:
+	if _dialogue_open:
 		return
 
 	var product: ProductData = local_player.held_item
@@ -968,12 +969,10 @@ func _show_produce_instructions() -> void:
 		+ "place the produce above the bag and Interact."
 	)
 
-	tutorial_popup.show_popup(
+	await _show_dialogue(
 		"Produce Product Codes",
 		message
 	)
-
-	await tutorial_popup.accepted
 
 	if not is_instance_valid(local_player):
 		return
@@ -1049,12 +1048,10 @@ func _show_checkout_completion() -> void:
 		+ "and prepare for your next assignment."
 	)
 
-	tutorial_popup.show_popup(
+	await _show_dialogue(
 		"Training Exercise 02 — Complete",
 		message
 	)
-
-	await tutorial_popup.accepted
 
 	if not is_instance_valid(local_player):
 		return
@@ -1096,7 +1093,7 @@ func _update_checkout_guidance() -> void:
 		_clear_checkout_guidance()
 		return
 
-	if tutorial_popup.is_open:
+	if _dialogue_open:
 		_clear_checkout_guidance()
 		return
 
@@ -1156,6 +1153,14 @@ func _clear_checkout_guidance() -> void:
 
 
 func _start_cart_intro_task() -> void:
+	if not is_instance_valid(local_player):
+		return
+
+	local_player.set_tutorial_input_locked(true)
+	await _show_dialogue(
+		"Training Exercise 03 - Using Carts",
+		"Retrieve the cart from the stockroom and push it to the online orders area.\n\nRelease the cart inside the illuminated parking area."
+	)
 	if not is_instance_valid(local_player):
 		return
 
@@ -1278,12 +1283,10 @@ func _start_first_online_order_task() -> void:
 		+ "with the online order mouse to accept it."
 	)
 
-	tutorial_popup.show_popup(
+	await _show_dialogue(
 		"Training Exercise 04 — Online Orders",
 		message
 	)
-
-	await tutorial_popup.accepted
 
 	if not is_instance_valid(local_player):
 		return
@@ -1381,12 +1384,10 @@ func _start_order_picking_task() -> void:
 		+ "also be highlighted to assist you."
 	)
 
-	tutorial_popup.show_popup(
+	await _show_dialogue(
 		"Picking Online Orders",
 		message
 	)
-
-	await tutorial_popup.accepted
 
 	if not is_instance_valid(local_player):
 		return
@@ -1666,12 +1667,10 @@ func _start_online_order_checkout_task() -> void:
 		+ "Exit the checkout station when finished."
 	)
 
-	tutorial_popup.show_popup(
+	await _show_dialogue(
 		"Processing Online Orders",
 		message
 	)
-
-	await tutorial_popup.accepted
 
 	if not is_instance_valid(local_player):
 		return
@@ -1794,12 +1793,10 @@ func _complete_online_order_exercise() -> void:
 			+ "maintain the store's inventory."
 		)
 
-	tutorial_popup.show_popup(
+	await _show_dialogue(
 		"Training Exercise 04 — Complete",
 		message
 	)
-
-	await tutorial_popup.accepted
 
 	if not is_instance_valid(local_player):
 		return
@@ -1816,7 +1813,7 @@ func _update_online_order_guidance() -> void:
 		_clear_online_order_guidance()
 		return
 
-	if tutorial_popup.is_open:
+	if _dialogue_open:
 		_clear_online_order_guidance()
 		return
 
@@ -1918,12 +1915,10 @@ func _start_reorder_stock_task() -> void:
 		+ "Retrieve the restock scanner to begin."
 	)
 
-	tutorial_popup.show_popup(
+	await _show_dialogue(
 		"Training Exercise 05 — Ordering Stock",
 		message
 	)
-
-	await tutorial_popup.accepted
 
 	if not is_instance_valid(local_player):
 		return
@@ -2020,12 +2015,10 @@ func _show_restock_scanner_instructions() -> void:
 		+ "quantity for each of the three highlighted products."
 	)
 
-	tutorial_popup.show_popup(
+	await _show_dialogue(
 		"Using the Restock Scanner",
 		message
 	)
-
-	await tutorial_popup.accepted
 
 	if not is_instance_valid(local_player):
 		return
@@ -2043,7 +2036,7 @@ func _update_reorder_progress() -> void:
 	if not is_instance_valid(local_player):
 		return
 
-	if tutorial_popup.is_open:
+	if _dialogue_open:
 		return
 
 	# The player has reached the terminal.
@@ -2353,12 +2346,10 @@ func _start_submit_stock_order_task() -> void:
 		+ "Terminal and place your revised stock order."
 	)
 
-	tutorial_popup.show_popup(
+	await _show_dialogue(
 		"Training Exercise 07 — Managing Stock Purchases",
 		message
 	)
-
-	await tutorial_popup.accepted
 
 	if not is_instance_valid(local_player):
 		return
@@ -2392,7 +2383,7 @@ func _update_insufficient_funds_progress() -> void:
 	if not insufficient_funds_confirmed:
 		return
 
-	if tutorial_popup.is_open:
+	if _dialogue_open:
 		return
 
 	if local_player.tutorial_input_locked:
@@ -2539,12 +2530,10 @@ func _complete_stock_submission_task() -> void:
 		+ "arrive shortly."
 	)
 
-	tutorial_popup.show_popup(
+	await _show_dialogue(
 		"Training Exercise 07 — Complete",
 		message
 	)
-
-	await tutorial_popup.accepted
 
 	if not is_instance_valid(local_player):
 		return
@@ -2610,6 +2599,19 @@ func _deliver_tutorial_stock() -> void:
 
 	tutorial_delivery_arrived = true
 
+	if not is_instance_valid(local_player):
+		return
+
+	local_player.set_tutorial_input_locked(true)
+	await _show_dialogue(
+		"Training Exercise 08 - Receiving Stock",
+		"Your delivery has arrived, subject. Proceed to the illuminated delivery area."
+	)
+	if not is_instance_valid(local_player):
+		return
+
+	local_player.set_tutorial_input_locked(false)
+
 	tutorial_hud.show_task(
 		"Receive the stock delivery",
 		[
@@ -2660,6 +2662,17 @@ func _start_delivery_restock_task() -> void:
 
 	if not _prepare_delivery_restock():
 		local_player.set_tutorial_input_locked(false)
+		return
+
+	if not is_instance_valid(local_player):
+		return
+
+	local_player.set_tutorial_input_locked(true)
+	await _show_dialogue(
+		"Replenishing Delivered Stock",
+		"Pick up the delivered boxes and restock the highlighted displays."
+	)
+	if not is_instance_valid(local_player):
 		return
 
 	var objectives: Array[String] = []
@@ -2859,6 +2872,17 @@ func _start_final_test_task() -> void:
 	tutorial_order_accept_area.allow_orders = false
 
 	_clear_checkout_guidance()
+
+	if not is_instance_valid(local_player):
+		return
+
+	local_player.set_tutorial_input_locked(true)
+	await _show_dialogue(
+		"Training Exercise 09 - Final Store Operations Test",
+		"Report to the checkout station to begin your final test.\n\nServe five customers and complete two online orders."
+	)
+	if not is_instance_valid(local_player):
+		return
 
 	tutorial_hud.show_task(
 		"Final Store Operations Test",
@@ -3352,12 +3376,10 @@ func _start_punch_out_task() -> void:
 		+ "Proceed to the punch clock and punch out."
 	)
 
-	tutorial_popup.show_popup(
+	await _show_dialogue(
 		"Training Exercise 10 — Punching Out",
 		message
 	)
-
-	await tutorial_popup.accepted
 
 	if not is_instance_valid(local_player):
 		return
@@ -3430,12 +3452,10 @@ func _start_exit_store_task() -> void:
 		+ "Good luck, subject. We will be in touch..."
 	)
 
-	tutorial_popup.show_popup(
+	await _show_dialogue(
 		"Training Complete",
 		message
 	)
-
-	await tutorial_popup.accepted
 
 	if not is_instance_valid(local_player):
 		return
