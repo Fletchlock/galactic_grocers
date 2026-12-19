@@ -957,6 +957,64 @@ func cancel_order(order: OrderData) -> void:
 	_sync_orders()
 
 
+func cancel_packed_order(order_id: int) -> bool:
+	if not multiplayer.is_server():
+		return false
+
+	var order: OrderData = get_order(order_id)
+
+	if order == null:
+		return false
+
+	if order.state != OrderData.OrderState.PACKED:
+		return false
+
+	order.state = OrderData.OrderState.CANCELLED
+
+	_remove_cancelled_order_bags(order_id)
+
+	ReputationManager.submit_order_reputation(
+		CANCELLED_ORDER_PENALTY,
+		"Courier left without order #%d" % order_id
+	)
+
+	order_updated.emit(order)
+	_sync_orders()
+
+	print(
+		"ORDER DIRECTOR: Courier timed out for order #",
+		order_id
+	)
+
+	return true
+
+
+func _remove_cancelled_order_bags(order_id: int) -> void:
+	if not multiplayer.is_server():
+		return
+
+	# Remove bags stored in the world.
+	for node: Node in get_tree().get_nodes_in_group("world_order_bags"):
+		var bag: OrderBagClosed = node as OrderBagClosed
+
+		if not is_instance_valid(bag):
+			continue
+
+		if bag.is_queued_for_deletion():
+			continue
+
+		if bag.order_id != order_id:
+			continue
+
+		bag.remove_from_world.rpc()
+		bag.queue_free()
+
+	# Remove bags currently being carried.
+	for player: Node in get_tree().get_nodes_in_group("player"):
+		if player.has_method("server_clear_cancelled_order_bag"):
+			player.server_clear_cancelled_order_bag(order_id)
+
+
 func _is_order_complete(order: OrderData) -> bool:
 	for item: OrderItem in order.items:
 		if not item.is_complete():
@@ -1444,3 +1502,7 @@ func pack_order(order: OrderData) -> bool:
 	)
 
 	return true
+
+
+func notify_courier_arrived(order_id: int) -> void:
+	courier_arrived.emit(order_id)

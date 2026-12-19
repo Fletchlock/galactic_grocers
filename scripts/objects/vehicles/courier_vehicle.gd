@@ -6,6 +6,10 @@ class_name CourierVehicle
 @export var courier_body_colour: Color = Color("#FFFFFF")
 @export var courier_trim_colour: Color = Color("#202024")
 
+@export_group("Courier Patience")
+@export var maximum_wait_time: float = 90.0
+@export var horn_reminder_interval: float = 30.0
+
 @export_group("Interaction")
 @export var interaction_distance: float = 2.1
 
@@ -14,6 +18,9 @@ class_name CourierVehicle
 @onready var interaction_shape: CollisionShape3D = $DeliverBagArea/CollisionShape3D
 
 var _interaction_enabled: bool = false
+var _patience_remaining: float = 0.0
+var _reminder_remaining: float = 0.0
+
 
 # Vehicle appearance
 
@@ -30,17 +37,21 @@ func _apply_vehicle_colour() -> void:
 func _finish_parking() -> void:
 	super._finish_parking()
 
+	_patience_remaining = maximum_wait_time
+	_reminder_remaining = horn_reminder_interval
+
 	if courier_order_id >= 0:
-		_play_courier_horn.rpc()
+		_play_courier_horn.rpc(true)
 
 
 # Courier audio and notification
 
 @rpc("authority", "call_local", "reliable")
-func _play_courier_horn() -> void:
+func _play_courier_horn(is_arrival: bool) -> void:
 	horn.play()
 
-	OrderManager.courier_arrived.emit(courier_order_id)
+	if is_arrival:
+		OrderManager.notify_courier_arrived(courier_order_id)
 
 
 # Courier visuals
@@ -62,6 +73,34 @@ func _update_courier_label() -> void:
 
 	if should_show:
 		courier_label.text = "Order #%03d" % courier_order_id
+
+
+func _update_parked(delta: float) -> void:
+	super._update_parked(delta)
+
+	if not multiplayer.is_server():
+		return
+
+	if not can_accept_delivery():
+		return
+
+	_patience_remaining -= delta
+
+	if _patience_remaining <= 0.0:
+		OrderManager.cancel_packed_order(courier_order_id)
+
+		depart()
+		return
+
+	if horn_reminder_interval <= 0.0:
+		return
+
+	_reminder_remaining -= delta
+
+	if _reminder_remaining <= 0.0:
+		_reminder_remaining = horn_reminder_interval
+
+		_play_courier_horn.rpc(false)
 
 
 # Interaction

@@ -26,6 +26,8 @@ func _ready() -> void:
 		$Area3D.collision_layer = 0
 		$Area3D.collision_mask = 0
 		$Area3D/CollisionShape3D.disabled = true
+	else:
+		add_to_group("world_order_bags")
 
 	_setup_receipt_material()
 	_update_receipt()

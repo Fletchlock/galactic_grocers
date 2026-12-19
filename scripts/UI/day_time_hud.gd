@@ -861,8 +861,44 @@ func _update_courier_notifications() -> void:
 	for order_id: int in courier_notifications.keys():
 		var order: OrderData = OrderManager.get_order(order_id)
 
-		if order == null or order.state != OrderData.OrderState.PACKED:
+		if order == null:
 			_remove_courier_notification(order_id)
+			continue
+
+		if order.state == OrderData.OrderState.COMPLETED:
+			_remove_courier_notification(order_id)
+			continue
+
+		if order.state == OrderData.OrderState.CANCELLED:
+			var slot: Control = courier_notifications[order_id]
+
+			var notification_text: OrderNotification = (
+				slot.get_child(0) as OrderNotification
+			)
+
+			if not notification_text.result_displayed:
+				notification_text.show_courier_timeout()
+				_finish_courier_notification(order_id)
+
+
+func _finish_courier_notification(order_id: int) -> void:
+	if not courier_notifications.has(order_id):
+		return
+
+	var slot: Control = courier_notifications[order_id]
+
+	var notification_text: OrderNotification = (
+		slot.get_child(0) as OrderNotification
+	)
+
+	await get_tree().create_timer(
+		notification_text.result_display_duration
+	).timeout
+
+	if not is_instance_valid(slot):
+		return
+
+	_remove_courier_notification(order_id)
 
 
 func _remove_courier_notification(order_id: int) -> void:
