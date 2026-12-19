@@ -14,6 +14,29 @@ cutoff_hz = 3500.0
 resource_name = "LowPassFilter"
 cutoff_hz = 20000.0
 
+[sub_resource type="AudioEffectEQ6" id="AudioEffectEQ6_ojtfd"]
+resource_name = "EQ6"
+band_db/32_hz = -60.0
+band_db/100_hz = -60.0
+band_db/1000_hz = 4.0
+band_db/3200_hz = 3.0
+band_db/10000_hz = -60.0
+
+[sub_resource type="AudioEffectDistortion" id="AudioEffectDistortion_ojtfd"]
+resource_name = "Distortion"
+pre_gain = 1.5
+drive = 0.15
+
+[sub_resource type="AudioEffectCompressor" id="AudioEffectCompressor_ojtfd"]
+resource_name = "Compressor"
+threshold = -16.0
+
+[sub_resource type="AudioEffectReverb" id="AudioEffectReverb_ojtfd"]
+resource_name = "Reverb"
+room_size = 0.35
+damping = 0.6
+wet = 0.08
+
 [resource]
 bus/0/volume_db = -0.09049988
 bus/1/name = &"Footsteps"
@@ -60,3 +83,11 @@ bus/6/mute = false
 bus/6/bypass_fx = false
 bus/6/volume_db = 0.0
 bus/6/send = &"Master"
+bus/6/effect/0/effect = SubResource("AudioEffectEQ6_ojtfd")
+bus/6/effect/0/enabled = true
+bus/6/effect/1/effect = SubResource("AudioEffectDistortion_ojtfd")
+bus/6/effect/1/enabled = true
+bus/6/effect/2/effect = SubResource("AudioEffectCompressor_ojtfd")
+bus/6/effect/2/enabled = true
+bus/6/effect/3/effect = SubResource("AudioEffectReverb_ojtfd")
+bus/6/effect/3/enabled = true
