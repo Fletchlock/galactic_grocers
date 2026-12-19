@@ -35,6 +35,12 @@ uniform float border_intensity : hint_range(0.0, 5.0) = 1.8;
 
 group_uniforms;
 
+// Full preview in the editor. Each instance drives its own response in game.
+instance uniform float proximity = 1.0;
+instance uniform vec2 focus_point = vec2(0.0);
+instance uniform vec2 impact_point = vec2(0.0);
+instance uniform float impact_age = 1.0;
+
 varying vec3 local_position;
 
 
@@ -185,6 +191,17 @@ void fragment() {
 		* border_pulse;
 
 	color += core_color.rgb * border_core * 1.5;
+
+	// Reveal individual cells around the subject as the field wakes up.
+	float reach = mix(0.15, 1.65, proximity);
+	float radius = length(p - focus_point) + (random_cell - 0.5) * 0.10;
+	float reveal = proximity * (1.0 - smoothstep(reach * 0.4, reach, radius));
+	float wave = length(p - impact_point) - impact_age * 4.0;
+	float ring = exp(-abs(wave) * 22.0) * (1.0 - impact_age);
+	float flash = 1.0 - smoothstep(0.0, 0.22, impact_age);
+	color = mix(color, vec3(1.0, 0.16, 0.035) * (grid + glow + 0.12), flash);
+	color *= reveal;
+	color += core_color.rgb * ring * (0.4 + glow + grid);
 
 	ALBEDO = color
 		* emission_strength

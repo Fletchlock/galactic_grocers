@@ -1464,6 +1464,8 @@ transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -7.2
 [node name="ExitSign6" parent="Signs" unique_id=1936491595 instance=ExtResource("61_y74r3")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -4.9343634, 2.5, -6.2)
 
+[connection signal="tutorial_punched_out" from="PunchClock" to="Door1/ForceField" method="deactivate"]
+
 [editable path="TutorialVoiceController/PaSpeaker"]
 [editable path="TutorialVoiceController/PaSpeaker/Speaker01"]
 [editable path="TutorialVoiceController/PaSpeaker/Speaker02"]

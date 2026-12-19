@@ -1,12 +1,13 @@
 [gd_scene format=3 uid="uid://blc503t8jte4h"]
 
+[ext_resource type="Script" path="res://scenes/VFX/force_field.gd" id="2_field"]
 [ext_resource type="Shader" uid="uid://bjniisp1vhyvw" path="res://scenes/VFX/force_field.gdshader" id="1_1nb3k"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_hd853"]
-size = Vector3(1.75, 2.5, 2)
+size = Vector3(2.55, 2.5, 4)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_6aigx"]
-size = Vector3(1.75, 2.25, 0.05)
+size = Vector3(1.75, 2.5, 0.05)
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_75rcy"]
 render_priority = 0
@@ -35,13 +36,17 @@ shader_parameter/border_intensity = 0.800000038
 size = Vector3(1.75, 2.5, 0.05)
 
 [node name="ForceField" type="Node3D" unique_id=1114598590]
+script = ExtResource("2_field")
 
 [node name="Area3D" type="Area3D" parent="." unique_id=965896415]
+collision_layer = 0
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Area3D" unique_id=687997919]
 shape = SubResource("BoxShape3D_hd853")
 
 [node name="StaticBody3D" type="StaticBody3D" parent="." unique_id=1191554448]
+collision_layer = 512
+collision_mask = 0
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="StaticBody3D" unique_id=354920526]
 shape = SubResource("BoxShape3D_6aigx")
