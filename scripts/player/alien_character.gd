@@ -377,6 +377,14 @@ func can_process_gameplay_input() -> bool:
 	)
 
 
+func can_process_camera_input() -> bool:
+	return (
+		is_multiplayer_authority()
+		and GameManager.current_state == GameManager.GameState.PLAYING
+		and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
+	)
+
+
 func is_holding_equipment() -> bool:
 	return (
 		held_item != null
@@ -506,6 +514,16 @@ func _initialize_network_synchronizer() -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if not can_process_gameplay_input():
+		if (
+			tutorial_input_locked
+			and can_process_camera_input()
+			and not checkout_mode_active
+			and event is InputEventMouseMotion
+		):
+			_mouse_input_direction += (
+				event.screen_relative * mouse_sensitivity
+			)
+
 		return
 		
 	if event is InputEventMouseButton:
@@ -1066,7 +1084,7 @@ func _get_gamepad_look_input() -> Vector2:
 			"look_up",
 			"look_down"
 		)
-	else:
+	elif not can_process_camera_input():
 		_clear_camera_input()
 
 	var controller_rotating_product: bool = (

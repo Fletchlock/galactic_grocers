@@ -11,6 +11,7 @@ signal dialogue_finished
 @onready var label: RichTextLabel = $Panel/MarginContainer/DialogLabel
 @onready var timer: Timer = $LetterTimer
 @onready var continue_label: Label = $Panel/MarginContainer/ContinueLabel
+@onready var title_label: Label = $Panel/TitleLabel
 
 var _voice_controller: TutorialVoiceController
 var _dialogue_lines: Array[String] = []
@@ -26,10 +27,14 @@ func _ready() -> void:
 
 func start_dialogue(
 	lines: Array[String],
-	voice_controller: TutorialVoiceController
+	voice_controller: TutorialVoiceController,
+	title: String = ""
 ) -> void:
 	if lines.is_empty():
 		return
+
+	title_label.text = title
+	title_label.visible = not title.is_empty()
 
 	_dialogue_lines = lines
 	_voice_controller = voice_controller
