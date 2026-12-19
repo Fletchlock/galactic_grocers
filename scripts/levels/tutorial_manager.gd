@@ -356,7 +356,7 @@ func _start_training_area_task() -> void:
 	dialogue.start_dialogue(
 		[
 			"Welcome to Operation Galactic Grocers, subject!",
-			"Please report to the illuminated training area."
+			"Please come forward so we can have a good look at you."
 		],
 		voice_controller
 	)
@@ -543,7 +543,8 @@ func _start_stock_shelves_task() -> void:
 
 			"We will unlock the stock room once you acknowledge these instructions."
 		],
-		voice_controller
+		voice_controller,
+		"Training Exercise 01 - Stocking Shelves"
 	)
 
 	await dialogue.dialogue_finished

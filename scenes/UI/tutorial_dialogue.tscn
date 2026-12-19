@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://dphqs7itdrbdx"]
 
 [ext_resource type="Script" uid="uid://dmrdfid2bbhgb" path="res://scripts/UI/tutorial_dialogue.gd" id="1_v0gl7"]
-[ext_resource type="Texture2D" uid="uid://byiqbpxrirkiv" path="res://assets/images/menu_button_pressed_grey.png" id="2_ncuf7"]
+[ext_resource type="Texture2D" uid="uid://dqk5gqqlf23bk" path="res://assets/images/menu_button_pressed.png" id="2_ncuf7"]
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_v0gl7"]
 texture = ExtResource("2_ncuf7")
@@ -18,13 +18,17 @@ anchor_left = 0.5
 anchor_top = 1.0
 anchor_right = 0.5
 anchor_bottom = 1.0
+offset_left = -300.0
+offset_top = -230.0
+offset_right = 300.0
+offset_bottom = -30.0
 grow_horizontal = 2
 grow_vertical = 0
 offset_transform_position = Vector2(0, -20)
 script = ExtResource("1_v0gl7")
 
 [node name="Panel" type="Panel" parent="." unique_id=1328518793]
-custom_minimum_size = Vector2(600, 160)
+custom_minimum_size = Vector2(600, 180)
 layout_mode = 1
 anchors_preset = 8
 anchor_left = 0.5
@@ -42,23 +46,38 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_constants/margin_left = 15
-theme_override_constants/margin_top = 15
-theme_override_constants/margin_right = 15
-theme_override_constants/margin_bottom = 15
+theme_override_constants/margin_left = 10
+theme_override_constants/margin_top = 35
+theme_override_constants/margin_right = 10
+theme_override_constants/margin_bottom = 10
 
 [node name="DialogLabel" type="RichTextLabel" parent="Panel/MarginContainer" unique_id=1230009749]
 layout_mode = 2
 mouse_filter = 2
-theme_override_font_sizes/normal_font_size = 24
+theme_override_font_sizes/normal_font_size = 20
 
 [node name="ContinueLabel" type="Label" parent="Panel/MarginContainer" unique_id=131070694]
 layout_mode = 2
 size_flags_vertical = 8
 offset_transform_position = Vector2(0, -10)
 theme_override_colors/font_color = Color(0.86036915, 0.8603692, 0.8603692, 1)
-theme_override_font_sizes/font_size = 20
+theme_override_font_sizes/font_size = 16
 horizontal_alignment = 2
 vertical_alignment = 2
+
+[node name="TitleLabel" type="Label" parent="Panel" unique_id=461284415]
+visible = false
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_bottom = 23.0
+grow_horizontal = 2
+offset_transform_enabled = true
+offset_transform_position = Vector2(8, 2)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 2
+theme_override_font_sizes/font_size = 20
+text = "Training Exercise 01 - Stocking Shelves"
+horizontal_alignment = 1
 
 [node name="LetterTimer" type="Timer" parent="." unique_id=1188850592]
