@@ -294,8 +294,35 @@ func _process(_delta: float) -> void:
 # STAGE MANAGEMENT
 # --------------------------------------------------
 
+const CONTAINMENT_WARNINGS: Array[String] = [
+	"Remain in the room, subject!",
+	"Unauthorized departure detected.",
+	"Your cooperation is mandatory.",
+	"We are beginning to question your intelligence.",
+	"Perhaps we selected the wrong specimen.",
+]
+const WARNING_COOLDOWN_MS: int = 8000
+
+var _warning_index: int = 0
+var _next_warning_ms: int = 0
+
 var _dialogue_open: bool = false
 signal _dialogue_closed
+
+
+func _on_force_field_impact(player: Node3D) -> void:
+	if _dialogue_open or voice_controller.is_speaking() or player.tutorial_input_locked:
+		return
+	if Time.get_ticks_msec() < _next_warning_ms:
+		return
+
+	var line: String = CONTAINMENT_WARNINGS[_warning_index]
+	_warning_index = (_warning_index + 1) % CONTAINMENT_WARNINGS.size()
+	player.set_tutorial_input_locked(true)
+	await _show_dialogue("", line)
+	_next_warning_ms = Time.get_ticks_msec() + WARNING_COOLDOWN_MS
+	if is_instance_valid(player) and not _dialogue_open:
+		player.set_tutorial_input_locked(false)
 
 
 func _show_dialogue(title: String, message: String) -> void:
