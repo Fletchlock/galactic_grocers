@@ -1,5 +1,7 @@
 extends Node3D
 
+signal player_impact(player: CharacterBody3D)
+
 
 @export_group("Electrical Hum")
 @export_range(-80.0, 6.0, 0.5) var hum_min_volume: float = -45.0
@@ -91,6 +93,7 @@ func _physics_process(delta: float) -> void:
 					impact_player.volume_db = impact_volume
 					impact_player.pitch_scale = randf_range(0.92, 1.08)
 					impact_player.play()
+					player_impact.emit(_player)
 					break
 
 	_strength = move_toward(_strength, target, delta * 6.0)
