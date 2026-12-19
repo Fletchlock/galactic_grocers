@@ -2603,6 +2603,23 @@ func _server_deliver_order_bag(
 		clear_held_order_bag.rpc_id(requesting_peer_id)
 
 
+func server_clear_cancelled_order_bag(order_id: int) -> void:
+	if not multiplayer.is_server():
+		return
+
+	if server_held_order_bag_id != order_id:
+		return
+
+	server_held_order_bag_id = -1
+
+	var peer_id: int = get_multiplayer_authority()
+
+	if peer_id == multiplayer.get_unique_id():
+		_clear_held_order_bag()
+	else:
+		clear_held_order_bag.rpc_id(peer_id)
+
+
 # ============================================================
 # MOP MANAGEMENT
 # ============================================================

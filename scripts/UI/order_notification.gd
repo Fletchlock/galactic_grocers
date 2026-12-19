@@ -196,3 +196,13 @@ func show_courier_arrival() -> void:
 	notification_label.text = (
 		"Courier Arrived - #%03d" % order_id
 	)
+
+
+func show_courier_timeout() -> void:
+	result_displayed = true
+
+	_set_background(cancelled_style)
+
+	notification_label.text = (
+		"Courier Left - #%03d" % order_id
+	)
