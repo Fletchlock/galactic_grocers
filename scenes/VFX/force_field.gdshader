@@ -29,15 +29,19 @@ uniform float flicker_strength : hint_range(0.0, 0.5) = 0.05;
 
 group_uniforms Border;
 
-uniform vec2 field_size = vec2(4.0, 3.0);
+uniform vec2 field_size = vec2(1.8, 2.4);
+
+uniform float corner_width : hint_range(0.001, 1.0, 0.001) = 0.575;
+uniform float corner_height : hint_range(0.001, 1.0, 0.001) = 0.2;
+
 uniform float border_width : hint_range(0.001, 0.5) = 0.12;
-uniform float border_intensity : hint_range(0.0, 5.0) = 1.8;
+uniform float border_intensity : hint_range(0.0, 5.0) = 0.8;
 
 group_uniforms;
 
 // Full preview in the editor. Each instance drives its own response in game.
 instance uniform float proximity = 1.0;
-instance uniform vec2 focus_point = vec2(0.0);
+instance uniform vec2 focus_point = vec2(0.0, 1.2);
 instance uniform vec2 impact_point = vec2(0.0);
 instance uniform float impact_age = 1.0;
 
@@ -119,7 +123,7 @@ void fragment() {
 	spark *= smoothstep(0.8, 1.0, random_cell);
 
 	// Travelling energy sweep.
-	float normalized_y = p.y / field_size.y + 0.5;
+	float normalized_y = p.y / field_size.y;
 
 	float sweep_position = fract(t * sweep_speed) * 1.6 - 0.3;
 
@@ -141,21 +145,48 @@ void fragment() {
 		p.y * 210.0 - t * 5.0
 	) * 0.5 + 0.5;
 
-	// Perimeter illumination.
-	vec2 border_distance = field_size * 0.5 - abs(p);
+		// Perimeter illumination.
+	float half_width = field_size.x * 0.5;
 
-	float nearest_border = max(
-		0.0,
-		min(border_distance.x, border_distance.y)
+	// Distance from the straight edges.
+	float side_dist = half_width - abs(p.x);
+	float bottom_dist = p.y;
+	float top_dist = field_size.y - p.y;
+
+	// Distance from the angled upper corners.
+	vec2 corner_normal = normalize(
+		vec2(corner_height, corner_width)
 	);
 
+	float angled_dist = dot(
+		vec2(
+			half_width - abs(p.x),
+			field_size.y - p.y
+		),
+		corner_normal
+	) - corner_width * corner_normal.x;
+
+	// Find the closest perimeter edge.
+	float nearest_border = min(
+		min(side_dist, bottom_dist),
+		min(top_dist, angled_dist)
+	);
+
+	nearest_border = max(0.0, nearest_border);
+
+	// Soft energy glow.
 	float border = exp(
 		-nearest_border / border_width * 3.0
 	);
 
-	float border_core = exp(-nearest_border * 140.0);
+	// Bright energy core.
+	float border_core = exp(
+		-nearest_border * 140.0
+	);
 
-	float border_pulse = 0.85 + 0.15 * sin(t * 3.0);
+	// Animated perimeter.
+	float border_pulse = 0.85
+		+ 0.15 * sin(t * 3.0);
 
 	// Electrical instability.
 	float flicker = 1.0 - flicker_strength * (
