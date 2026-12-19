@@ -61,9 +61,12 @@ mesh = ExtResource("3_04e2q")
 
 [node name="ElectricalHumPlayer" type="AudioStreamPlayer3D" parent="." unique_id=1192427353]
 stream = ExtResource("4_fe3cq")
+unit_size = 3.0
 
 [node name="ImpactSoundPlayer" type="AudioStreamPlayer3D" parent="." unique_id=618750387]
 stream = ExtResource("5_dv158")
+unit_size = 3.0
 
 [node name="ShutdownSoundPlayer" type="AudioStreamPlayer3D" parent="." unique_id=1746978629]
 stream = ExtResource("6_d7ves")
+unit_size = 3.0

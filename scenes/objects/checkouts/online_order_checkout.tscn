@@ -19,7 +19,7 @@
 [ext_resource type="Texture2D" uid="uid://ifkotnnto2y6" path="res://assets/images/order_notify_bg_dk_grey.png" id="15_u1y1d"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_2bvqw"]
-size = Vector3(0.6013806, 0.5445353, 0.6552088)
+size = Vector3(0.55869305, 0.6477559, 0.5302943)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_6aigx"]
 size = Vector3(1.2986145, 0.91012573, 1.0891113)
@@ -104,11 +104,12 @@ outline_material = ExtResource("2_mcdyc")
 metadata/_custom_type_script = "uid://cjpcpdqhqpcgo"
 
 [node name="InteractionArea" type="Area3D" parent="OrderGrid" unique_id=2127909686]
+transform = Transform3D(0.86200666, 0, -0.506897, 0, 1, 0, 0.506897, 0, 0.86200666, 0.21956176, 0, -0.13748562)
 collision_layer = 0
 collision_mask = 0
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="OrderGrid/InteractionArea" unique_id=1039239870]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.3176054, 0.26966453, 0.3663906)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.37559816, 0.32127488, 0.32874835)
 shape = SubResource("BoxShape3D_2bvqw")
 debug_color = Color(0.9847451, 0.4989375, 0.4725191, 1)
 
