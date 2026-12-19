@@ -137,6 +137,10 @@ var tutorial_cart_grid: CartGrid = null
 var required_order_quantities: Dictionary = {}
 var highlighted_order_displays: Array[Node3D] = []
 
+@onready var order_pickup_marker: TutorialMarker = $"../OrderPickupMarker"
+@onready var _order_pickup_slots: Node = $"../OrderPickupCounter/OrderBagSlots"
+var order_pickup_active: bool = false
+var _pickup_bag_collected: bool = false
 var order_checkout_active: bool = false
 var order_scanning_complete: bool = false
 var order_total_items: int = 0
@@ -206,6 +210,7 @@ func _ready() -> void:
 	
 	tutorial_order_accept_area.allow_orders = false
 	order_accept_marker.deactivate()
+	order_pickup_marker.deactivate()
 	tutorial_restock_scanner.allow_pickup = false
 
 	restock_scanner_marker.deactivate()
@@ -266,6 +271,9 @@ func _process(_delta: float) -> void:
 
 	if order_checkout_active:
 		_update_order_checkout_progress()
+
+	if order_pickup_active:
+		_update_order_pickup_progress()
 
 	_update_online_order_guidance()
 
@@ -1714,7 +1722,7 @@ func _update_order_checkout_progress() -> void:
 		if local_player.checkout_mode_active:
 			return
 
-		_complete_online_order_exercise()
+		_start_order_pickup_task()
 		return
 
 	if not is_instance_valid(tutorial_online_checkout):
@@ -1753,12 +1761,65 @@ func _update_order_checkout_progress() -> void:
 		tutorial_hud.reset_objective(1)
 
 
-func _complete_online_order_exercise() -> void:
+func _start_order_pickup_task() -> void:
 	order_checkout_active = false
-
-
 	tutorial_hud.complete_objective(3)
+	local_player.set_tutorial_input_locked(true)
+	await get_tree().create_timer(task_complete_delay).timeout
+	await tutorial_hud.hide_task()
+	await get_tree().create_timer(next_task_delay).timeout
 
+	if not is_instance_valid(local_player):
+		return
+
+	order_pickup_marker.deactivate_on_player_enter = false
+	order_pickup_marker.activate()
+	await _show_dialogue(
+		"Preparing an Order for Pickup",
+		"Pick up the sealed order bag at the online checkout and place it on an empty shelf at the illuminated pickup counter.\n\n"
+		+ "Normally, a courier or the customer will collect the order. For this exercise, leave the bag on the shelf."
+	)
+	if not is_instance_valid(local_player):
+		return
+
+	tutorial_hud.show_task(
+		"Prepare order #%03d for pickup" % tutorial_order.order_id,
+		["Pick up the sealed order bag.", "Place it on the marked pickup counter."]
+	)
+	local_player.set_tutorial_input_locked(false)
+	_pickup_bag_collected = false
+	order_pickup_active = true
+
+
+func _update_order_pickup_progress() -> void:
+	if not is_instance_valid(local_player) or tutorial_order == null:
+		return
+
+	var order_id: int = tutorial_order.order_id
+	if local_player.network_held_order_bag_id == order_id:
+		if not _pickup_bag_collected:
+			_pickup_bag_collected = true
+			tutorial_hud.complete_objective(0)
+		return
+
+	for child: Node in _order_pickup_slots.get_children():
+		var slot: OrderBagSlot = child as OrderBagSlot
+		if not is_instance_valid(slot) or not is_instance_valid(slot.stored_box):
+			continue
+		var bag: OrderBagClosed = slot.stored_box as OrderBagClosed
+		if bag == null or bag.is_queued_for_deletion() or bag.order_id != order_id:
+			continue
+
+		order_pickup_active = false
+		order_pickup_marker.deactivate()
+		if not _pickup_bag_collected:
+			tutorial_hud.complete_objective(0)
+		tutorial_hud.complete_objective(1)
+		_complete_online_order_exercise()
+		return
+
+
+func _complete_online_order_exercise() -> void:
 	local_player.set_tutorial_input_locked(true)
 
 	print(
