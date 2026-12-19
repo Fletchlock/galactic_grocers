@@ -12,6 +12,7 @@ class_name CourierVehicle
 
 @export_group("Interaction")
 @export var interaction_distance: float = 2.1
+@export var prompt_height_offset: float = 0.5
 
 @onready var horn: AudioStreamPlayer3D = $Audio/Horn
 @onready var courier_label: Label3D = $CourierLabel
@@ -144,6 +145,10 @@ func get_interaction_prompt_for_player(
 		return "Wrong Order - Requires #%03d" % courier_order_id
 
 	return "Deliver Order #%03d" % courier_order_id
+
+
+func get_interaction_prompt_offset() -> Vector3:
+	return Vector3.UP * prompt_height_offset
 
 
 func request_interact(player: CharacterBody3D) -> void:

@@ -390,6 +390,9 @@ func _update_interaction_prompt(
 
 		prompt_position += world_offset
 
+	if interactable.has_method("get_interaction_prompt_offset"):
+		prompt_position += interactable.get_interaction_prompt_offset()
+
 	interaction_prompt.global_position = prompt_position
 	interaction_prompt.visible = true
 	if current_outline_mesh:
