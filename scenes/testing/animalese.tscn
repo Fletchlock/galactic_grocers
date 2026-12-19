@@ -15,7 +15,6 @@ grow_horizontal = 2
 grow_vertical = 0
 script = ExtResource("1_c2ddy")
 base_pitch = 1.0
-typing_speed = 0.03
 speak_every_n_chars = 3
 
 [node name="Panel" type="Panel" parent="." unique_id=81974995]
