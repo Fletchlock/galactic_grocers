@@ -70,6 +70,8 @@
 [ext_resource type="PackedScene" uid="uid://dsfutqoanfei1" path="res://scenes/objects/terminals/punch_clock.tscn" id="50_smqka"]
 [ext_resource type="PackedScene" uid="uid://1hei66lsnpc5" path="res://scenes/objects/carts/cart_small.tscn" id="51_k3xn1"]
 [ext_resource type="Script" uid="uid://brvvd38nl3oyy" path="res://scripts/levels/directional_light_3d.gd" id="57_8865k"]
+[ext_resource type="Resource" uid="uid://dxto54boirhwo" path="res://resources/products/mustard.tres" id="57_iteik"]
+[ext_resource type="Resource" uid="uid://byy71xgkrvqa2" path="res://resources/products/ketchup.tres" id="58_ow7vr"]
 [ext_resource type="Resource" uid="uid://d3jqvdkoelkwc" path="res://resources/products/pop_canuck_cola.tres" id="59_smqka"]
 [ext_resource type="PackedScene" uid="uid://clwkhisl0383x" path="res://scenes/objects/terminals/scanner_holder.tscn" id="63_0g1cj"]
 [ext_resource type="PackedScene" uid="uid://cql32yiol8kkj" path="res://scenes/objects/checkouts/online_order_checkout.tscn" id="63_5gipu"]
@@ -217,53 +219,49 @@ properties/3/path = NodePath(".:current_shoppers")
 properties/3/spawn = true
 properties/3/replication_mode = 2
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_nrueb"]
+[sub_resource type="BoxShape3D" id="BoxShape3D_ow7vr"]
 resource_local_to_scene = true
 size = Vector3(0.67819774, 0.2515969, 0.94000006)
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_ow7vr"]
-resource_local_to_scene = true
-size = Vector3(1.36, 0.34, 0.56)
-
 [sub_resource type="BoxShape3D" id="BoxShape3D_agcrd"]
 resource_local_to_scene = true
-size = Vector3(0.28, 0.22999999, 0.48)
+size = Vector3(1.36005, 0.34, 0.56)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_8nnhr"]
 resource_local_to_scene = true
-size = Vector3(0.75370383, 0.0674668, 0.75370383)
+size = Vector3(0.28, 0.22999999, 0.48)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_wq1qu"]
 resource_local_to_scene = true
-size = Vector3(1.7394036, 0.40417677, 0.5731345)
+size = Vector3(0.75370383, 0.0674668, 0.75370383)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_gebd3"]
 resource_local_to_scene = true
-size = Vector3(0.62, 0.21000002, 0.58)
+size = Vector3(1.7394036, 0.40417677, 0.5731345)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_dnxjb"]
 resource_local_to_scene = true
-size = Vector3(0.75339556, 0.069360465, 0.75339556)
+size = Vector3(0.62, 0.21000002, 0.58)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_7rb0i"]
 resource_local_to_scene = true
-size = Vector3(1.35006, 0.3, 0.62)
+size = Vector3(0.75339556, 0.069360465, 0.75339556)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_w5lqj"]
 resource_local_to_scene = true
-size = Vector3(0.52665436, 0.046109058, 0.5805085)
+size = Vector3(1.35006, 0.3, 0.62)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_t3vjv"]
 resource_local_to_scene = true
-size = Vector3(0.58, 0.19999999, 0.58000004)
+size = Vector3(0.52665436, 0.046109058, 0.5805085)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_ml4vd"]
 resource_local_to_scene = true
-size = Vector3(0.52665436, 0.046109058, 0.5805085)
+size = Vector3(0.58004, 0.19999999, 0.58000004)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_1heq5"]
 resource_local_to_scene = true
-size = Vector3(0.29999998, 0.22999999, 0.52)
+size = Vector3(0.52665436, 0.046109058, 0.5805085)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_cd4y6"]
 resource_local_to_scene = true
@@ -271,7 +269,7 @@ size = Vector3(0.29999998, 0.22999999, 0.52)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_n1dd4"]
 resource_local_to_scene = true
-size = Vector3(0.49346137, 0.10305756, 0.4861799)
+size = Vector3(0.29999998, 0.22999999, 0.52)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_t6lx5"]
 resource_local_to_scene = true
@@ -279,7 +277,7 @@ size = Vector3(0.49346137, 0.10305756, 0.4861799)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_psi6w"]
 resource_local_to_scene = true
-size = Vector3(0.4997532, 0.094916426, 0.4997532)
+size = Vector3(0.49346137, 0.10305756, 0.4861799)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_nhbh4"]
 resource_local_to_scene = true
@@ -291,55 +289,67 @@ size = Vector3(0.4997532, 0.094916426, 0.4997532)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_iff1d"]
 resource_local_to_scene = true
-size = Vector3(0.5306245, 0.08112097, 0.63874936)
+size = Vector3(0.4997532, 0.094916426, 0.4997532)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_m7tku"]
 resource_local_to_scene = true
-size = Vector3(0.64964837, 0.09418695, 0.783578)
+size = Vector3(0.5306245, 0.08112097, 0.63874936)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_t08rh"]
 resource_local_to_scene = true
-size = Vector3(0.60247105, 0.16005664, 0.85145944)
+size = Vector3(0.64964837, 0.09418695, 0.783578)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_401nn"]
 resource_local_to_scene = true
-size = Vector3(0.60247105, 0.15892774, 0.85145944)
+size = Vector3(0.60247105, 0.16005664, 0.85145944)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_co3xl"]
 resource_local_to_scene = true
-size = Vector3(0.60247105, 0.15993766, 0.85145944)
+size = Vector3(0.60247105, 0.15892774, 0.85145944)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_h83qq"]
 resource_local_to_scene = true
-size = Vector3(0.60247105, 0.15987545, 0.85145944)
+size = Vector3(0.60247105, 0.15993766, 0.85145944)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_p3teh"]
 resource_local_to_scene = true
-size = Vector3(1.7259705, 0.43843687, 0.69765544)
+size = Vector3(0.60247105, 0.15987545, 0.85145944)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_kmb11"]
 resource_local_to_scene = true
-size = Vector3(0.40012142, 0.21095532, 0.65219426)
+size = Vector3(1.7259705, 0.43843687, 0.69765544)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_jcw2q"]
 resource_local_to_scene = true
-size = Vector3(0.6233003, 0.037192717, 0.6209756)
+size = Vector3(0.40012142, 0.21095532, 0.65219426)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_8i1vw"]
 resource_local_to_scene = true
-size = Vector3(0.68504757, 0.03036055, 0.55041945)
+size = Vector3(0.6233003, 0.037192717, 0.6209756)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_rte7c"]
 resource_local_to_scene = true
-size = Vector3(0.46349537, 0.11421314, 0.46349537)
+size = Vector3(0.68504757, 0.03036055, 0.55041945)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_l37jw"]
 resource_local_to_scene = true
-size = Vector3(0.53420514, 0.26714498, 0.53420514)
+size = Vector3(0.46349537, 0.11421314, 0.46349537)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_cp4av"]
 resource_local_to_scene = true
+size = Vector3(0.53420514, 0.26714498, 0.53420514)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_fe6tk"]
+resource_local_to_scene = true
 size = Vector3(0.46349537, 0.11421314, 0.46349537)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_os140"]
+resource_local_to_scene = true
+size = Vector3(0.5565498, 0.21797082, 0.43694398)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_6cyfl"]
+resource_local_to_scene = true
+size = Vector3(0.5565498, 0.25, 0.43694398)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_4av8r"]
 size = Vector3(1.1532593, 2.4024658, 3)
@@ -358,6 +368,23 @@ backface_collision = true
 text = "GALACTIC   GROCERS"
 font = ExtResource("68_pvbuq")
 font_size = 90
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_hd853"]
+
+[sub_resource type="TextMesh" id="TextMesh_fe6tk"]
+material = SubResource("StandardMaterial3D_hd853")
+text = "CHECKOUT"
+font = ExtResource("68_pvbuq")
+font_size = 24
+depth = 0.03
+
+[sub_resource type="TextMesh" id="TextMesh_iteik"]
+material = SubResource("StandardMaterial3D_hd853")
+text = "Online Orders
+"
+font = ExtResource("68_pvbuq")
+font_size = 20
+depth = 0.03
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_mxygy"]
 size = Vector3(0.56610715, 0.767572, 0.5583141)
@@ -547,7 +574,7 @@ replication_config = SubResource("SceneReplicationConfig_ho602")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4540367, 18.77881)
 
 [node name="Bread" parent="NavigationRegion3D/Items" unique_id=1658817678 instance=ExtResource("16_om5ry")]
-transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 5.6306605, -0.9133803, -6.3041496)
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 5.6306605, -0.9133803, -5.6033735)
 save_id = "uid://bablcb177ukdb"
 product_data = ExtResource("16_t00v6")
 grid_rows = 3
@@ -560,7 +587,7 @@ quantity = 30
 
 [node name="CollisionShape3D" parent="NavigationRegion3D/Items/Bread/Area3D" parent_id_path=PackedInt32Array(1658817678, 1400837386) index="0" unique_id=211993197]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.27927908, 0.12579845, 0.32000002)
-shape = SubResource("BoxShape3D_nrueb")
+shape = SubResource("BoxShape3D_ow7vr")
 
 [node name="AIShopperPoint" parent="NavigationRegion3D/Items/Bread" index="4" unique_id=2005891054]
 transform = Transform3D(-1, 0, -8.742277e-08, 0, 1, 0, 8.742277e-08, 0, -1, 0.32098866, 0, 1.1048112)
@@ -581,8 +608,8 @@ max_quantity = 25
 quantity = 15
 
 [node name="CollisionShape3D" parent="NavigationRegion3D/Items/Cereal/Area3D" parent_id_path=PackedInt32Array(452188552, 1400837386) index="0" unique_id=211993197]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.56, 0.17, 0.24)
-shape = SubResource("BoxShape3D_ow7vr")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.56001997, 0.17, 0.24)
+shape = SubResource("BoxShape3D_agcrd")
 
 [node name="AIShopperPoint" parent="NavigationRegion3D/Items/Cereal" index="4" unique_id=2005891054]
 transform = Transform3D(-1, 0, -8.742277e-08, 0, 1, 0, 8.742277e-08, 0, -1, 0.55456495, 0, 0.82408166)
@@ -604,7 +631,7 @@ quantity = 30
 
 [node name="CollisionShape3D" parent="NavigationRegion3D/Items/Corn Can/Area3D" parent_id_path=PackedInt32Array(153784913, 1400837386) index="0" unique_id=211993197]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.1, 0.114999995, 0.2)
-shape = SubResource("BoxShape3D_agcrd")
+shape = SubResource("BoxShape3D_8nnhr")
 
 [node name="AIShopperPoint" parent="NavigationRegion3D/Items/Corn Can" index="4" unique_id=2005891054]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0.10692656, 0, 0.820158)
@@ -627,7 +654,7 @@ quantity = 36
 
 [node name="CollisionShape3D" parent="NavigationRegion3D/Items/Tomatoes/Area3D" parent_id_path=PackedInt32Array(656946575, 1400837386) index="0" unique_id=211993197]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.3348766, 0.0337334, 0.3348766)
-shape = SubResource("BoxShape3D_8nnhr")
+shape = SubResource("BoxShape3D_wq1qu")
 
 [node name="AIShopperPoint" parent="NavigationRegion3D/Items/Tomatoes" index="4" unique_id=2005891054]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0.33683014, 0.0870316, 1.0990152)
@@ -650,7 +677,7 @@ quantity = 24
 
 [node name="CollisionShape3D" parent="NavigationRegion3D/Items/Bag Mandarin/Area3D" parent_id_path=PackedInt32Array(193303494, 1400837386) index="0" unique_id=211993197]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.7289182, 0.20208839, 0.14578362)
-shape = SubResource("BoxShape3D_wq1qu")
+shape = SubResource("BoxShape3D_gebd3")
 
 [node name="AIShopperPoint" parent="NavigationRegion3D/Items/Bag Mandarin" index="4" unique_id=2005891054]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0.7403743, 0.3155322, 0.8767338)
@@ -672,7 +699,7 @@ quantity = 20
 
 [node name="CollisionShape3D" parent="NavigationRegion3D/Items/Eggs/Area3D" parent_id_path=PackedInt32Array(718564412, 1400837386) index="0" unique_id=211993197]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.16000001, 0.10500001, 0.24000001)
-shape = SubResource("BoxShape3D_gebd3")
+shape = SubResource("BoxShape3D_dnxjb")
 
 [node name="AIShopperPoint" parent="NavigationRegion3D/Items/Eggs" index="4" unique_id=2005891054]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0.16239858, -0.43800282, 1.1055603)
@@ -695,7 +722,7 @@ quantity = 36
 
 [node name="CollisionShape3D" parent="NavigationRegion3D/Items/Mandarins/Area3D" parent_id_path=PackedInt32Array(2012166865, 1400837386) index="0" unique_id=211993197]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.33474815, 0.034680232, 0.33474815)
-shape = SubResource("BoxShape3D_dnxjb")
+shape = SubResource("BoxShape3D_7rb0i")
 
 [node name="AIShopperPoint" parent="NavigationRegion3D/Items/Mandarins" index="4" unique_id=2005891054]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0.33683014, 0.0870316, 1.0564075)
@@ -718,7 +745,7 @@ quantity = 15
 
 [node name="CollisionShape3D" parent="NavigationRegion3D/Items/Flour/Area3D" parent_id_path=PackedInt32Array(885535414, 1400837386) index="0" unique_id=211993197]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.575025, 0.15, 0.26)
-shape = SubResource("BoxShape3D_7rb0i")
+shape = SubResource("BoxShape3D_w5lqj")
 
 [node name="AIShopperPoint" parent="NavigationRegion3D/Items/Flour" index="4" unique_id=2005891054]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0.5863396, 0, 0.86268234)
@@ -727,7 +754,7 @@ transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0.58
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.11462355, -0.02067113, 0.60824585)
 
 [node name="Limes" parent="NavigationRegion3D/Items" unique_id=1253331758 instance=ExtResource("16_om5ry")]
-transform = Transform3D(-4.3123094e-08, 0.094616435, 0.9955138, 1.24074475e-08, 0.9955138, -0.094616435, -1, 8.271633e-09, -4.410358e-08, -7.533248, -0.24175596, -9.710347)
+transform = Transform3D(-4.4299682e-08, -0.094616435, -0.9955138, 1.24074475e-08, 0.9955138, -0.094616435, 1, -1.6543265e-08, -4.2927e-08, 5.5508924, -0.24149668, -6.591721)
 save_id = "uid://btbm7dmkre7at"
 product_data = ExtResource("18_2u3hl")
 grid_columns = 6
@@ -741,7 +768,7 @@ quantity = 36
 
 [node name="CollisionShape3D" parent="NavigationRegion3D/Items/Limes/Area3D" parent_id_path=PackedInt32Array(1253331758, 1400837386) index="0" unique_id=211993197]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.24027264, 0.023054529, 0.26271185)
-shape = SubResource("BoxShape3D_w5lqj")
+shape = SubResource("BoxShape3D_t3vjv")
 
 [node name="AIShopperPoint" parent="NavigationRegion3D/Items/Limes" index="4" unique_id=2005891054]
 transform = Transform3D(-1, 1.7763568e-15, -8.7422805e-08, -8.881784e-16, 1, 1.9411757e-22, 8.742278e-08, 1.1647052e-22, -1, 0.33683014, -0.4555046, 1.1394286)
@@ -762,8 +789,8 @@ max_quantity = 20
 quantity = 20
 
 [node name="CollisionShape3D" parent="NavigationRegion3D/Items/Sugar/Area3D" parent_id_path=PackedInt32Array(267980143, 1400837386) index="0" unique_id=211993197]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.225, 0.099999994, 0.24000002)
-shape = SubResource("BoxShape3D_t3vjv")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.22501498, 0.099999994, 0.24000002)
+shape = SubResource("BoxShape3D_ml4vd")
 
 [node name="AIShopperPoint" parent="NavigationRegion3D/Items/Sugar" index="4" unique_id=2005891054]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0.3824222, 0, 0.9391596)
@@ -772,7 +799,7 @@ transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0.38
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.092999935, -0.014999986, 0.55317533)
 
 [node name="Lemons" parent="NavigationRegion3D/Items" unique_id=1919858001 instance=ExtResource("16_om5ry")]
-transform = Transform3D(-4.3123094e-08, 0.094616435, 0.9955138, 1.24074475e-08, 0.9955138, -0.094616435, -1, 8.271633e-09, -4.410358e-08, -7.533248, -0.24175596, -7.9259863)
+transform = Transform3D(1.3054587e-07, -0.094616435, -0.9955138, 1.24074475e-08, 0.9955138, -0.094616435, 1, -8.881784e-16, 1.3113416e-07, 5.551195, -0.24146783, -7.3697577)
 save_id = "uid://c1xbikyq1vws5"
 product_data = ExtResource("19_rob7k")
 grid_columns = 6
@@ -786,7 +813,7 @@ quantity = 36
 
 [node name="CollisionShape3D" parent="NavigationRegion3D/Items/Lemons/Area3D" parent_id_path=PackedInt32Array(1919858001, 1400837386) index="0" unique_id=211993197]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.24027264, 0.023054529, 0.26271185)
-shape = SubResource("BoxShape3D_ml4vd")
+shape = SubResource("BoxShape3D_1heq5")
 
 [node name="AIShopperPoint" parent="NavigationRegion3D/Items/Lemons" index="4" unique_id=2005891054]
 transform = Transform3D(-1, 1.7763568e-15, -8.7422805e-08, -8.881784e-16, 1, 1.9411757e-22, 8.742278e-08, 1.1647052e-22, -1, 0.33683014, -0.33661965, 1.1876707)
@@ -809,7 +836,7 @@ quantity = 20
 
 [node name="CollisionShape3D" parent="NavigationRegion3D/Items/Peas Can/Area3D" parent_id_path=PackedInt32Array(1581059352, 1400837386) index="0" unique_id=211993197]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.11, 0.114999995, 0.22)
-shape = SubResource("BoxShape3D_1heq5")
+shape = SubResource("BoxShape3D_cd4y6")
 
 [node name="AIShopperPoint" parent="NavigationRegion3D/Items/Peas Can" index="4" unique_id=2005891054]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0.10866308, -0.10875046, 0.9554019)
@@ -818,7 +845,7 @@ transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0.10
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.11686343, -0.01593852, 0.4959259)
 
 [node name="Beans Can" parent="NavigationRegion3D/Items" unique_id=105025190 instance=ExtResource("16_om5ry")]
-transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, 0.79915744, -0.572134, -8.805416)
+transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, 1.5116792, -0.572134, -3.805416)
 save_id = "uid://d0ekqfbmaccol"
 product_data = ExtResource("19_7stf3")
 grid_columns = 3
@@ -832,7 +859,7 @@ quantity = 30
 
 [node name="CollisionShape3D" parent="NavigationRegion3D/Items/Beans Can/Area3D" parent_id_path=PackedInt32Array(105025190, 1400837386) index="0" unique_id=211993197]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.11, 0.114999995, 0.22)
-shape = SubResource("BoxShape3D_cd4y6")
+shape = SubResource("BoxShape3D_n1dd4")
 
 [node name="AIShopperPoint" parent="NavigationRegion3D/Items/Beans Can" index="4" unique_id=2005891054]
 transform = Transform3D(-1, 0, -8.742277e-08, 0, 1, 0, 8.742277e-08, 0, -1, 0.14186156, 0, 0.79969597)
@@ -854,7 +881,7 @@ quantity = 36
 
 [node name="CollisionShape3D" parent="NavigationRegion3D/Items/Pear Green/Area3D" parent_id_path=PackedInt32Array(1552644355, 1400837386) index="0" unique_id=211993197]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.21394224, 0.05152878, 0.2109083)
-shape = SubResource("BoxShape3D_n1dd4")
+shape = SubResource("BoxShape3D_t6lx5")
 
 [node name="AIShopperPoint" parent="NavigationRegion3D/Items/Pear Green" index="4" unique_id=2005891054]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0.2094579, 0, 0.78161335)
@@ -876,7 +903,7 @@ quantity = 36
 
 [node name="CollisionShape3D" parent="NavigationRegion3D/Items/Pear Brown/Area3D" parent_id_path=PackedInt32Array(2060857232, 1400837386) index="0" unique_id=211993197]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.21394224, 0.05152878, 0.2109083)
-shape = SubResource("BoxShape3D_t6lx5")
+shape = SubResource("BoxShape3D_psi6w")
 
 [node name="AIShopperPoint" parent="NavigationRegion3D/Items/Pear Brown" index="4" unique_id=2005891054]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0.20319676, 0, 0.76663136)
@@ -897,7 +924,7 @@ quantity = 25
 
 [node name="CollisionShape3D" parent="NavigationRegion3D/Items/Apple Gala/Area3D" parent_id_path=PackedInt32Array(1367205065, 1400837386) index="0" unique_id=211993197]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.20790128, 0.047458213, 0.20790128)
-shape = SubResource("BoxShape3D_psi6w")
+shape = SubResource("BoxShape3D_nhbh4")
 
 [node name="AIShopperPoint" parent="NavigationRegion3D/Items/Apple Gala" index="4" unique_id=2005891054]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0.20319676, 0, 0.77705765)
@@ -919,7 +946,7 @@ initially_locked = true
 
 [node name="CollisionShape3D" parent="NavigationRegion3D/Items/Apple Red Del/Area3D" parent_id_path=PackedInt32Array(233144999, 1400837386) index="0" unique_id=211993197]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.20790128, 0.047458213, 0.20790128)
-shape = SubResource("BoxShape3D_nhbh4")
+shape = SubResource("BoxShape3D_vm36h")
 
 [node name="AIShopperPoint" parent="NavigationRegion3D/Items/Apple Red Del" index="4" unique_id=2005891054]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0.20319676, 0, 0.7979188)
@@ -940,7 +967,7 @@ quantity = 25
 
 [node name="CollisionShape3D" parent="NavigationRegion3D/Items/Apple Granny/Area3D" parent_id_path=PackedInt32Array(461886373, 1400837386) index="0" unique_id=211993197]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.20790128, 0.047458213, 0.20790128)
-shape = SubResource("BoxShape3D_vm36h")
+shape = SubResource("BoxShape3D_iff1d")
 
 [node name="AIShopperPoint" parent="NavigationRegion3D/Items/Apple Granny" index="4" unique_id=2005891054]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0.20319676, 0, 0.62655187)
@@ -962,7 +989,7 @@ quantity = 30
 
 [node name="CollisionShape3D" parent="NavigationRegion3D/Items/Oranges/Area3D" parent_id_path=PackedInt32Array(640975976, 1400837386) index="0" unique_id=211993197]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2162498, 0.040560484, 0.27031222)
-shape = SubResource("BoxShape3D_iff1d")
+shape = SubResource("BoxShape3D_m7tku")
 
 [node name="AIShopperPoint" parent="NavigationRegion3D/Items/Oranges" index="4" unique_id=2005891054]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0.2286981, 0, 0.97733945)
@@ -983,7 +1010,7 @@ quantity = 30
 
 [node name="CollisionShape3D" parent="NavigationRegion3D/Items/Grapefruit/Area3D" parent_id_path=PackedInt32Array(2002736817, 1400837386) index="0" unique_id=211993197]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.26785934, 0.047093473, 0.33482417)
-shape = SubResource("BoxShape3D_m7tku")
+shape = SubResource("BoxShape3D_t08rh")
 
 [node name="AIShopperPoint" parent="NavigationRegion3D/Items/Grapefruit" index="4" unique_id=2005891054]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0.11123538, -0.27695525, 1.24016)
@@ -1004,7 +1031,7 @@ quantity = 22
 
 [node name="CollisionShape3D" parent="NavigationRegion3D/Items/Pepper Red/Area3D" parent_id_path=PackedInt32Array(549814252, 1400837386) index="0" unique_id=211993197]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.24898842, 0.08002832, 0.3734826)
-shape = SubResource("BoxShape3D_t08rh")
+shape = SubResource("BoxShape3D_401nn")
 
 [node name="AIShopperPoint" parent="NavigationRegion3D/Items/Pepper Red" index="4" unique_id=2005891054]
 transform = Transform3D(-1, -4.440892e-16, -8.742278e-08, 8.881784e-16, 1.0000008, 1.8060929e-16, 8.7422876e-08, 1.7901353e-16, -1.0000008, 0.14484859, -0.17924577, 1.2716737)
@@ -1025,7 +1052,7 @@ quantity = 18
 
 [node name="CollisionShape3D" parent="NavigationRegion3D/Items/Pepper Green/Area3D" parent_id_path=PackedInt32Array(525088530, 1400837386) index="0" unique_id=211993197]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.24898842, 0.07946387, 0.3734826)
-shape = SubResource("BoxShape3D_401nn")
+shape = SubResource("BoxShape3D_co3xl")
 
 [node name="AIShopperPoint" parent="NavigationRegion3D/Items/Pepper Green" index="4" unique_id=2005891054]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1.0000007, 1.8060931e-16, 8.742286e-08, 1.790135e-16, -1.0000007, 0.28367543, -0.17610708, 1.3048778)
@@ -1046,7 +1073,7 @@ quantity = 19
 
 [node name="CollisionShape3D" parent="NavigationRegion3D/Items/Pepper Yellow/Area3D" parent_id_path=PackedInt32Array(1498871279, 1400837386) index="0" unique_id=211993197]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.24898842, 0.07996883, 0.3734826)
-shape = SubResource("BoxShape3D_co3xl")
+shape = SubResource("BoxShape3D_h83qq")
 
 [node name="AIShopperPoint" parent="NavigationRegion3D/Items/Pepper Yellow" index="4" unique_id=2005891054]
 transform = Transform3D(-1, 0, -8.742278e-08, 4.440892e-16, 1.0000006, 1.8060933e-16, 8.742285e-08, 1.7901347e-16, -1.0000006, 0.23196423, -0.1735979, 1.3314233)
@@ -1067,7 +1094,7 @@ quantity = 23
 
 [node name="CollisionShape3D" parent="NavigationRegion3D/Items/Pepper Orange/Area3D" parent_id_path=PackedInt32Array(663179368, 1400837386) index="0" unique_id=211993197]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.24898842, 0.079937726, 0.3734826)
-shape = SubResource("BoxShape3D_h83qq")
+shape = SubResource("BoxShape3D_p3teh")
 
 [node name="AIShopperPoint" parent="NavigationRegion3D/Items/Pepper Orange" index="4" unique_id=2005891054]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1.0000007, 1.8060931e-16, 8.742286e-08, 1.790135e-16, -1.0000007, 0.41694254, -0.1700888, 1.3685446)
@@ -1092,7 +1119,7 @@ unlock_rating = 2.0
 
 [node name="CollisionShape3D" parent="NavigationRegion3D/Items/Watermelon/Area3D" parent_id_path=PackedInt32Array(2023423376, 1400837386) index="0" unique_id=211993197]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.7274877, 0.21921843, 0.23921847)
-shape = SubResource("BoxShape3D_p3teh")
+shape = SubResource("BoxShape3D_kmb11")
 
 [node name="AIShopperPoint" parent="NavigationRegion3D/Items/Watermelon" index="4" unique_id=2005891054]
 transform = Transform3D(-1, 1.3322676e-15, -8.742278e-08, 0, 1, -1.323489e-22, 8.742278e-08, 3.2722603e-16, -1, 0.6389017, 0, 1.0605731)
@@ -1110,7 +1137,7 @@ quantity = 40
 
 [node name="CollisionShape3D" parent="NavigationRegion3D/Items/Canuck Cola/Area3D" parent_id_path=PackedInt32Array(2109163323, 1400837386) index="0" unique_id=211993197]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.16804858, 0.10547766, 0.294085)
-shape = SubResource("BoxShape3D_kmb11")
+shape = SubResource("BoxShape3D_jcw2q")
 
 [node name="AIShopperPoint" parent="NavigationRegion3D/Items/Canuck Cola" index="4" unique_id=2005891054]
 transform = Transform3D(-1, 0, -8.742277e-08, 0, 1, 0, 8.742277e-08, 0, -1, 0.27101755, -0.54807055, 1.1772594)
@@ -1132,7 +1159,7 @@ quantity = 50
 
 [node name="CollisionShape3D" parent="NavigationRegion3D/Items/Jalapeno/Area3D" parent_id_path=PackedInt32Array(621968759, 1400837386) index="0" unique_id=211993197]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.28948513, 0.018596359, 0.25639024)
-shape = SubResource("BoxShape3D_jcw2q")
+shape = SubResource("BoxShape3D_8i1vw")
 
 [node name="AIShopperPoint" parent="NavigationRegion3D/Items/Jalapeno" index="4" unique_id=2005891054]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0.24660537, 0, 1.0469974)
@@ -1154,7 +1181,7 @@ quantity = 31
 
 [node name="CollisionShape3D" parent="NavigationRegion3D/Items/Carrots/Area3D" parent_id_path=PackedInt32Array(456296455, 1400837386) index="0" unique_id=211993197]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.32734352, 0.015180275, 0.19013982)
-shape = SubResource("BoxShape3D_8i1vw")
+shape = SubResource("BoxShape3D_rte7c")
 
 [node name="AIShopperPoint" parent="NavigationRegion3D/Items/Carrots" index="4" unique_id=2005891054]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0.5000001, 0, 0.97758985)
@@ -1173,7 +1200,7 @@ quantity = 18
 
 [node name="CollisionShape3D" parent="NavigationRegion3D/Items/V&D Can/Area3D" parent_id_path=PackedInt32Array(813833733, 1400837386) index="0" unique_id=211993197]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.19739816, 0.05710657, 0.20476851)
-shape = SubResource("BoxShape3D_rte7c")
+shape = SubResource("BoxShape3D_l37jw")
 
 [node name="MeshOutline" parent="NavigationRegion3D/Items/V&D Can/Area3D" parent_id_path=PackedInt32Array(813833733, 1400837386) index="1" unique_id=334576936]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.0073703527)
@@ -1203,7 +1230,7 @@ unlock_rating = 2.5
 
 [node name="CollisionShape3D" parent="NavigationRegion3D/Items/Fantasi 1litre/Area3D" parent_id_path=PackedInt32Array(24309262, 1400837386) index="0" unique_id=211993197]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.22568205, 0.13357249, 0.22568205)
-shape = SubResource("BoxShape3D_l37jw")
+shape = SubResource("BoxShape3D_cp4av")
 
 [node name="AIShopperPoint" parent="NavigationRegion3D/Items/Fantasi 1litre" index="4" unique_id=2005891054]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0.07923031, -0.14336228, 1.0641675)
@@ -1224,7 +1251,7 @@ unlock_rating = 2.5
 
 [node name="CollisionShape3D" parent="NavigationRegion3D/Items/Faerie Dust Can/Area3D" parent_id_path=PackedInt32Array(860729812, 1400837386) index="0" unique_id=211993197]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.1673226, 0.05710657, 0.31115115)
-shape = SubResource("BoxShape3D_cp4av")
+shape = SubResource("BoxShape3D_fe6tk")
 
 [node name="MeshOutline" parent="NavigationRegion3D/Items/Faerie Dust Can/Area3D" parent_id_path=PackedInt32Array(860729812, 1400837386) index="1" unique_id=334576936]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.03007555, 0, 0.11375299)
@@ -1241,6 +1268,48 @@ transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0.22
 [node name="ShelfTag" parent="NavigationRegion3D/Items/Faerie Dust Can" index="5" unique_id=1652248112]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.083642006, -0.020699024, 0.55026764)
 
+[node name="Mustard" parent="NavigationRegion3D/Items" unique_id=1083282104 instance=ExtResource("16_om5ry")]
+transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, 0.72869146, -0.25592887, -8.857844)
+save_id = "uid://4rmgb317886p"
+product_data = ExtResource("57_iteik")
+grid_columns = 4
+grid_rows = 5
+position_variation = 0.01
+variation_seed = 456654
+max_quantity = 20
+quantity = 20
+
+[node name="CollisionShape3D" parent="NavigationRegion3D/Items/Mustard/Area3D" parent_id_path=PackedInt32Array(1083282104, 1400837386) index="0" unique_id=211993197]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.21620616, 0.10898541, 0.1827776)
+shape = SubResource("BoxShape3D_os140")
+
+[node name="AIShopperPoint" parent="NavigationRegion3D/Items/Mustard" index="4" unique_id=2005891054]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0.23108089, 0, 0.86529255)
+
+[node name="ShelfTag" parent="NavigationRegion3D/Items/Mustard" index="5" unique_id=1652248112]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.22046983, -0.012938619, 0.45915222)
+
+[node name="Ketchup" parent="NavigationRegion3D/Items" unique_id=2063197839 instance=ExtResource("16_om5ry")]
+transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, -0.2795211, -0.25592887, -8.857844)
+save_id = "uid://cpjlbyvknf2wh"
+product_data = ExtResource("58_ow7vr")
+grid_columns = 4
+grid_rows = 5
+position_variation = 0.01
+variation_seed = 5252
+max_quantity = 20
+quantity = 20
+
+[node name="CollisionShape3D" parent="NavigationRegion3D/Items/Ketchup/Area3D" parent_id_path=PackedInt32Array(2063197839, 1400837386) index="0" unique_id=211993197]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.21620616, 0.125, 0.1827776)
+shape = SubResource("BoxShape3D_6cyfl")
+
+[node name="AIShopperPoint" parent="NavigationRegion3D/Items/Ketchup" index="4" unique_id=2005891054]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0.23108089, 0, 0.86529255)
+
+[node name="ShelfTag" parent="NavigationRegion3D/Items/Ketchup" index="5" unique_id=1652248112]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.22046983, -0.012938619, 0.45915222)
+
 [node name="Events" type="Node3D" parent="NavigationRegion3D" unique_id=1317218212]
 
 [node name="Shelves" type="Node3D" parent="NavigationRegion3D" unique_id=489182429]
@@ -1252,10 +1321,6 @@ metadata/_edit_lock_ = true
 
 [node name="Freezer_Open_2row_col3" parent="NavigationRegion3D/Shelves" unique_id=1227593898 groups=["level_geo"] instance=ExtResource("16_phxxo")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 1, 0.13303673, 20.200169)
-metadata/_edit_lock_ = true
-
-[node name="Produce_2row_col2" parent="NavigationRegion3D/Shelves" unique_id=301518425 groups=["level_geo"] instance=ExtResource("17_tfknh")]
-transform = Transform3D(1, 0, -1.7484555e-07, 0, 1, 0, 1.7484555e-07, 0, 1, -7.981548, 0.13303673, 11.191616)
 metadata/_edit_lock_ = true
 
 [node name="Produce_2row_col3" parent="NavigationRegion3D/Shelves" unique_id=455553691 groups=["level_geo"] instance=ExtResource("17_tfknh")]
@@ -1602,6 +1667,14 @@ transform = Transform3D(1, 0, 5.684342e-14, 0, 1, 0, -5.684342e-14, 0, 1, 0.4308
 mesh = SubResource("TextMesh_6aigx")
 surface_material_override/0 = ExtResource("69_bf2sh")
 
+[node name="CheckoutText" type="MeshInstance3D" parent="StoreSmallGreybox" unique_id=1235545787]
+transform = Transform3D(1.3113413e-07, 0, 1, 0, 1, 0, -1, 0, 1.3113413e-07, -6.52, 3.8, 8)
+mesh = SubResource("TextMesh_fe6tk")
+
+[node name="OnlineOrderText" type="MeshInstance3D" parent="StoreSmallGreybox" unique_id=1081143134]
+transform = Transform3D(-4.3711285e-08, 0, -1, 0, 1, 0, 1, 0, -4.3711285e-08, 7.3668127, 1.975957, 6.439177)
+mesh = SubResource("TextMesh_iteik")
+
 [node name="AutomaticDoors" parent="StoreSmallGreybox" unique_id=435809573 instance=ExtResource("67_k2133")]
 transform = Transform3D(1, 0, 1.0899726e-11, 0, 1, 0, -1.0899726e-11, 0, 1, 0.463, 0, -0.33)
 
@@ -1741,7 +1814,7 @@ transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 6.00
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.861133, -1.3201431, 2.6262245)
 
 [node name="OrderPickupCounter" parent="." unique_id=683298045 groups=["level_geo"] instance=ExtResource("92_f6j47")]
-transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, -2.7292862, -1.3205577, 6.5601854)
+transform = Transform3D(1.3113416e-07, 0, 1, 0, 1, 0, -1, 0, 1.3113416e-07, -7.5923076, -1.3205578, -9.771812)
 
 [connection signal="body_entered" from="IndoorAudioArea" to="DirectionalLight3D" method="_on_indoor_audio_area_body_entered"]
 [connection signal="body_exited" from="IndoorAudioArea" to="DirectionalLight3D" method="_on_indoor_audio_area_body_exited"]
@@ -1778,6 +1851,8 @@ transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, -2.7
 [editable path="NavigationRegion3D/Items/V&D Can"]
 [editable path="NavigationRegion3D/Items/Fantasi 1litre"]
 [editable path="NavigationRegion3D/Items/Faerie Dust Can"]
+[editable path="NavigationRegion3D/Items/Mustard"]
+[editable path="NavigationRegion3D/Items/Ketchup"]
 [editable path="NavigationRegion3D/Shelves/Produce_2row_col3"]
 [editable path="NavigationRegion3D/Shelves/Freezer_Left_5row3"]
 [editable path="NavigationRegion3D/Shelves/Freezer_Right_5row3"]

@@ -4,4 +4,7 @@
 
 [node name="OrderManager" type="Node" unique_id=756232929]
 script = ExtResource("1_8dnq8")
+max_products = 6
+max_items = 2
 order_end_hour = 20
+starting_max_orders = 2
