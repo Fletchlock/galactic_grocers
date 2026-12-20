@@ -956,7 +956,7 @@ func _get_obstacle_speed_limit() -> float:
 	obstacle_detected = false
 	obstacle_distance = INF
 
-	if not obstacle_detection_enabled:
+	if not obstacle_detection_enabled or current_state == State.PARKING:
 		return INF
 
 	var sensor: ShapeCast3D = front_obstacle_sensor
