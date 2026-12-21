@@ -44,8 +44,18 @@ var selected_shopper_mesh: Mesh = null
 @export var shopping_wander_distance_min: float = 1.0
 @export var shopping_wander_distance_max: float = 3.0
 
-@export var network_is_grabbing: bool = false
-@export var network_grab_animation: StringName = &""
+@export var network_is_grabbing: bool = false:
+	set(value):
+		if network_is_grabbing != value:
+			network_is_grabbing = value
+			_animation_dirty = true
+
+@export var network_grab_animation: StringName = &"":
+	set(value):
+		if network_grab_animation != value:
+			network_grab_animation = value
+			_animation_dirty = true
+
 
 @export_group("Navigation References")
 @export var shopping_points_node: Node3D
@@ -90,6 +100,7 @@ const RETURN_STUCK_TIMEOUT: float = 5.0
 const RETURN_MIN_MOVEMENT: float = 0.1
 
 # Animations
+var _animation_dirty: bool = true
 var current_animation: StringName = &""
 @onready var skeleton_ik_node: SkeletonIK3D = $Armature/Skeleton3D/SkeletonIK3D
 @onready var bag_mesh: MeshInstance3D = $Armature/Skeleton3D/BoneAttachment3D/BagMesh
@@ -123,8 +134,10 @@ var look_target: Node3D = null
 # Network replication
 @export var state: State = State.IDLE:
 	set(value):
+		if state == value:
+			return
 		state = value
-		update_animation()
+		_animation_dirty = true
 
 		if is_node_ready() and value == State.BAGGING_IDLE:
 			set_bag_active(true)
@@ -187,6 +200,17 @@ func set_shopper_mesh(new_mesh: Mesh) -> void:
 
 
 func _ready() -> void:
+	add_to_group("shopper_ai")
+	set_bag_active(state == State.BAGGING_IDLE)
+	blink_timer = randf_range(blink_min_time, blink_max_time)
+
+	_armature_original_rotation = armature.quaternion
+	_visual_position = armature.global_position
+	_visual_rotation = armature.global_basis.get_rotation_quaternion()
+
+	if not multiplayer.is_server():
+		return
+
 	if shopping_points_node == null:
 		shopping_points_node = get_node_or_null("../Items") as Node3D
 
@@ -195,30 +219,16 @@ func _ready() -> void:
 
 	if exit_point == null:
 		exit_point = get_node_or_null("../ExitPoint") as Marker3D
-	
-	add_to_group("shopper_ai")
-	
-	skeleton_ik_node.stop()
-	bag_mesh.hide()
-	
-	blink_timer = randf_range(blink_min_time, blink_max_time)
-	
-	if multiplayer.is_server():
-		experience = ShopperExperience.new(
-			ReputationManager.get_starting_experience()
-		)
-	
+
+	experience = ShopperExperience.new(
+		ReputationManager.get_starting_experience()
+	)
 	collect_shopping_points()
 
 	var start_delay: float = randf_range(
 		shopping_start_delay_min,
 		shopping_start_delay_max
 	)
-	
-	_armature_original_rotation = armature.quaternion
-	_visual_position = armature.global_position
-	_visual_rotation = armature.global_basis.get_rotation_quaternion()
-	
 	await get_tree().create_timer(start_delay).timeout
 
 	go_to_enter()
@@ -230,6 +240,10 @@ func _process(delta: float) -> void:
 
 	if not is_multiplayer_authority():
 		_update_network_visuals(delta)
+
+	# Apply state and grab properties together after replication.
+	if _animation_dirty:
+		_animation_dirty = false
 		update_animation()
 
 
@@ -288,9 +302,6 @@ func _physics_process(delta: float) -> void:
 		State.RETURNING_TO_SPAWN:
 			_on_moving(delta)
 
-	
-	update_animation()
-	
 	# ONLY call move_and_slide here for non-moving states (like standing idle)
 	if state not in [
 		State.ENTERING,
@@ -565,7 +576,6 @@ func _on_shopping_idle(delta: float) -> void:
 	is_grabbing = true
 	network_is_grabbing = true
 	network_grab_animation = get_shopping_grab_animation()
-	update_animation()
 
 
 func _take_shopping_product() -> void:
@@ -919,8 +929,9 @@ func face_marker(marker: Marker3D) -> void:
 
 
 func _on_navigation_agent_3d_target_reached() -> void:
+	if not is_multiplayer_authority():
+		return
 
-	
 	if state == State.ENTERING:
 		velocity = Vector3.ZERO
 		navigation_agent_3d.velocity = Vector3.ZERO
@@ -1028,9 +1039,6 @@ func _on_navigation_agent_3d_target_reached() -> void:
 			face_marker(checkout.bag_point)
 			checkout.customer_arrived_at_bag_point(self)
 			
-		# Show bag and start arm IK
-		set_bag_active(true)
-		
 		bagging_timer = 1.0
 		state = State.BAGGING_IDLE
 		return
@@ -1039,6 +1047,9 @@ func _on_navigation_agent_3d_target_reached() -> void:
 
 
 func _on_navigation_agent_3d_velocity_computed(safe_velocity: Vector3) -> void:
+	if not is_multiplayer_authority():
+		return
+
 	if state in [
 		State.ENTERING,
 		State.MOVING,
@@ -1128,7 +1139,7 @@ func update_animation() -> void:
 			new_animation = &"low_poly_character_anims/idle"
 		
 		State.SHOPPING_IDLE:
-			if network_is_grabbing:
+			if network_is_grabbing and not network_grab_animation.is_empty():
 				new_animation = network_grab_animation
 			else:
 				new_animation = &"low_poly_character_anims/idle"
