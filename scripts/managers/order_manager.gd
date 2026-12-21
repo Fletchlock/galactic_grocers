@@ -93,7 +93,8 @@ var collected_order_stock: Dictionary = {}
 var drone_order_id: int = -1
 
 var timer_sync_accumulator: float = 0.0
-const TIMER_SYNC_INTERVAL: float = 0.1
+const TIMER_SYNC_INTERVAL: float = 5.0
+var _in_store: bool = false
 
 
 func _ready() -> void:
@@ -239,26 +240,46 @@ func _process(delta: float) -> void:
 	if tutorial_mode:
 		return
 
+	var current_level: Node = LevelManager.current_level
+	var in_store: bool = current_level != null and current_level.scene_file_path == \
+			"res://scenes/levels/third_person_level.tscn"
+
 	if not multiplayer.is_server():
+		# Refresh once when joining or returning from a minigame.
+		if in_store and not _in_store:
+			_request_order_snapshot.rpc_id(1)
+		_in_store = in_store
 		return
 
-	# Run the dynamic order director.
 	if order_director_running and DayManager.clock_running:
 		_update_order_director(delta)
 
-	# Do not synchronize grocery-store orders during minigames.
-	var current_level: Node = LevelManager.current_level
-
-	if current_level == null or current_level.scene_file_path != \
-			"res://scenes/levels/third_person_level.tscn":
+	if not in_store or waiting_order_deadlines.is_empty() or multiplayer.get_peers().is_empty():
 		timer_sync_accumulator = 0.0
 		return
 
 	timer_sync_accumulator += delta
-
 	if timer_sync_accumulator >= TIMER_SYNC_INTERVAL:
-		timer_sync_accumulator = 0.0
-		_sync_orders()
+		timer_sync_accumulator = fmod(timer_sync_accumulator, TIMER_SYNC_INTERVAL)
+		_sync_deadlines.rpc(waiting_order_deadlines)
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func _request_order_snapshot() -> void:
+	if not multiplayer.is_server() or tutorial_mode:
+		return
+
+	_sync_orders(null, multiplayer.get_remote_sender_id())
+
+
+# Only waiting orders have a running countdown. Clients already receive
+# the game clock from DayManager. Never rebuild items for a correction.
+@rpc("authority", "call_remote", "reliable")
+func _sync_deadlines(deadlines: Dictionary) -> void:
+	if tutorial_mode:
+		return
+
+	waiting_order_deadlines = deadlines
 
 
 func _collect_available_products() -> void:
@@ -330,8 +351,8 @@ func _update_order_director(delta: float) -> void:
 		set_next_order_timer()
 		return
 
-	_create_order()
-	_sync_orders()
+	var order: OrderData = _create_order()
+	_sync_orders(order)
 
 	set_next_order_timer()
 
@@ -485,7 +506,7 @@ func _expire_waiting_order(order: OrderData) -> void:
 	)
 	
 	order_updated.emit(order)
-	_sync_orders()
+	_sync_orders(order)
 
 	print(
 		"ORDER DIRECTOR: Customer cancelled order #",
@@ -574,7 +595,7 @@ func debug_spawn_order() -> void:
 
 	var order: OrderData = _create_order()
 
-	_sync_orders()
+	_sync_orders(order)
 
 	print("TEST: Manually generated online order #", order.order_id)
 
@@ -683,7 +704,7 @@ func accept_drone_order() -> OrderData:
 	waiting_order_deadlines.erase(order.order_id)
 
 	order_updated.emit(order)
-	_sync_orders()
+	_sync_orders(order)
 
 	print(
 		"ORDER DRONE: Accepted online order #",
@@ -756,7 +777,7 @@ func accept_order(player: CharacterBody3D) -> void:
 			)
 
 		order_updated.emit(order)
-		_sync_orders()
+		_sync_orders(order)
 
 		return
 
@@ -784,7 +805,7 @@ func start_order_checkout(peer_id: int) -> bool:
 	order.incorrect_item_count = 0
 
 	order_updated.emit(order)
-	_sync_orders()
+	_sync_orders(order)
 
 	return true
 
@@ -805,7 +826,7 @@ func record_checkout_scan(
 		return false
 
 	order_updated.emit(order)
-	_sync_orders()
+	_sync_orders(order)
 
 	return true
 
@@ -868,10 +889,8 @@ func submit_product(
 
 		order_updated.emit(order)
 
-		if _is_order_complete(order):
-			complete_order(order)
-		else:
-			_sync_orders()
+		if not _is_order_complete(order) or not complete_order(order):
+			_sync_orders(order)
 
 		return true
 
@@ -910,7 +929,7 @@ func complete_order(order: OrderData) -> bool:
 		shopper_stats.record_order(payout)
 
 	order_updated.emit(order)
-	_sync_orders()
+	_sync_orders(order)
 
 	print(
 		"ORDER DIRECTOR: Transaction completed for order #",
@@ -954,7 +973,7 @@ func cancel_order(order: OrderData) -> void:
 	)
 
 	order_updated.emit(order)
-	_sync_orders()
+	_sync_orders(order)
 
 
 func cancel_packed_order(order_id: int) -> bool:
@@ -979,7 +998,7 @@ func cancel_packed_order(order_id: int) -> bool:
 	)
 
 	order_updated.emit(order)
-	_sync_orders()
+	_sync_orders(order)
 
 	print(
 		"ORDER DIRECTOR: Courier timed out for order #",
@@ -1030,13 +1049,22 @@ func _apply_completion_reputation(order: OrderData) -> void:
 	)
 
 
-func _sync_orders() -> void:
+# Reset and bulk settlement use snapshots. Gameplay events send one order.
+func _sync_orders(changed: OrderData = null, target_peer: int = 0) -> void:
 	if not multiplayer.is_server():
 		return
 
-	var data: Array[Dictionary] = []
+	if multiplayer.get_peers().is_empty():
+		if target_peer == 0:
+			orders_synced.emit()
+		return
 
-	for order: OrderData in orders:
+	var data: Array[Dictionary] = []
+	var batch: Array[OrderData] = orders
+	if changed != null:
+		batch = [changed]
+
+	for order: OrderData in batch:
 		var order_data: Dictionary = {
 			"order_id": order.order_id,
 			"state": order.state,
@@ -1062,29 +1090,43 @@ func _sync_orders() -> void:
 				"product_path": item.product.resource_path,
 				"quantity": item.quantity,
 				"quantity_fulfilled": item.quantity_fulfilled,
+				"picked_quantity": item.picked_quantity,
 				"fully_picked": item.fully_picked
 			})
 
 		data.append(order_data)
 
-	sync_orders.rpc(data)
+	if target_peer != 0:
+		sync_orders.rpc_id(target_peer, data, true)
+		return
+
+	sync_orders.rpc(data, changed == null)
 	orders_synced.emit()
 
 
 @rpc("authority", "reliable")
 func sync_orders(
-	data: Array[Dictionary]
+	data: Array[Dictionary],
+	replace_all: bool = true
 ) -> void:
 	if multiplayer.is_server():
 		return
 
-	orders.clear()
-	waiting_order_deadlines.clear()
+	if replace_all:
+		orders.clear()
+		waiting_order_deadlines.clear()
 
 	for order_data: Dictionary in data:
-		var order: OrderData = OrderData.new()
+		var id: int = order_data["order_id"]
+		var order: OrderData = null if replace_all else get_order(id)
+		if order == null:
+			order = OrderData.new()
+			order.order_id = id
+			orders.append(order)
+		else:
+			order.items.clear()
+			waiting_order_deadlines.erase(id)
 
-		order.order_id = order_data["order_id"]
 		var deadline: int = int(order_data["acceptance_deadline"])
 
 		if deadline >= 0:
@@ -1131,12 +1173,12 @@ func sync_orders(
 			item.quantity_fulfilled = (
 				item_data["quantity_fulfilled"]
 			)
+			item.picked_quantity = int(item_data.get("picked_quantity", 0))
 			item.fully_picked = bool(
 				item_data.get("fully_picked", false)
 			)
 			order.items.append(item)
 
-		orders.append(order)
 		order_updated.emit(order)
 
 	orders_synced.emit()
@@ -1167,7 +1209,7 @@ func start_drone_checkout(order_id: int) -> bool:
 	order.incorrect_item_count = 0
 
 	order_updated.emit(order)
-	_sync_orders()
+	_sync_orders(order)
 
 	return true
 
@@ -1191,7 +1233,7 @@ func record_drone_checkout_scan(
 		return false
 
 	order_updated.emit(order)
-	_sync_orders()
+	_sync_orders(order)
 
 	return true
 
@@ -1257,18 +1299,21 @@ func record_order_stock_taken(
 
 	stock[path] = int(stock.get(path, 0)) + 1
 
+	_update_picked_quantity(order, path, int(stock[path]))
+
+
+func _update_picked_quantity(order: OrderData, path: String, count: int) -> void:
 	for item: OrderItem in order.items:
-		if item.product == null or item.fully_picked:
+		if item.product == null or item.product.resource_path != path:
 			continue
 
-		if item.product.resource_path != path:
-			continue
-
-		if int(stock[path]) >= item.quantity:
-			item.fully_picked = true
-
+		var picked: int = mini(count, item.quantity)
+		if item.picked_quantity != picked:
+			item.picked_quantity = picked
+			item.fully_picked = picked >= item.quantity
 			order_updated.emit(order)
-			_sync_orders()
+			_sync_orders(order)
+		return
 
 
 func record_order_stock_returned(
@@ -1295,6 +1340,10 @@ func record_order_stock_returned(
 		stock.erase(path)
 	else:
 		stock[path] = count - 1
+
+	var order: OrderData = get_order(order_id)
+	if order != null and order.state == OrderData.OrderState.ACTIVE:
+		_update_picked_quantity(order, path, count - 1)
 
 
 func restore_cancelled_order_stock(order_id: int) -> void:
@@ -1491,7 +1540,7 @@ func pack_order(order: OrderData) -> bool:
 	recovery_timer = completion_recovery
 
 	order_updated.emit(order)
-	_sync_orders()
+	_sync_orders(order)
 
 	order_packed.emit(order)
 
