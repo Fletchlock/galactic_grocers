@@ -209,4 +209,5 @@ max_distance = 60.0
 bus = &"SFX"
 
 [node name="MultiplayerSynchronizer" type="MultiplayerSynchronizer" parent="." unique_id=677425737]
+replication_interval = 0.05
 replication_config = SubResource("SceneReplicationConfig_1wmq6")
