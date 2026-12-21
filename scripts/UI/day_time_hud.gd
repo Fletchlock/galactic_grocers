@@ -410,6 +410,9 @@ func _update_available_countdowns() -> void:
 			slot.get_child(0) as OrderNotification
 		)
 
+		notification_text.acceptance_deadline = int(
+			OrderManager.waiting_order_deadlines.get(order_id, -1)
+		)
 		notification_text.update_acceptance_countdown()
 
 
