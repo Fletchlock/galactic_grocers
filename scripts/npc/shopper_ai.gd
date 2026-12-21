@@ -121,7 +121,6 @@ var closed_idle_timer: float = 0.0
 var look_target: Node3D = null
 
 # Network replication
-@export var network_is_grounded: bool = true
 @export var state: State = State.IDLE:
 	set(value):
 		state = value
