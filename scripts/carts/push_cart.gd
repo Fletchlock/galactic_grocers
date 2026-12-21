@@ -14,6 +14,8 @@ extends RigidBody3D
 @export var is_being_pushed: bool = false
 @export var last_release_peer_id: int = 0
 
+@onready var cart_synchronizer: MultiplayerSynchronizer = $MultiplayerSynchronizer
+
 var player_character: CharacterBody3D = null
 
 var last_valid_forward: Vector3 = Vector3.FORWARD
@@ -102,6 +104,11 @@ func cart_request_rejected() -> void:
 	_request_pending = false
 	player_character = null
 
+	# Restore synchronization to the current cart authority.
+	cart_synchronizer.set_multiplayer_authority(
+		get_multiplayer_authority()
+	)
+
 	push_warning("Cart authority request rejected by host.")
 
 
@@ -184,10 +191,13 @@ func release_cart() -> void:
 		return
 
 	player_character = null
-
 	_request_pending = true
 
-	# Ask the host to restore authority to peer 1.
+	# Stop transmitting cart updates while awaiting host approval.
+	if not multiplayer.is_server() and is_multiplayer_authority():
+		cart_synchronizer.set_multiplayer_authority(1)
+
+	# Ask the host to restore cart authority.
 	request_cart_authority.rpc_id(1, false)
 
 
