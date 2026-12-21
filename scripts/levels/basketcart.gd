@@ -659,7 +659,7 @@ func _reset_cart(cart: RigidBody3D) -> void:
 @rpc("authority", "call_local", "reliable")
 func _update_timer_label(time_remaining: float) -> void:
 	var total_seconds: int = ceili(time_remaining)
-	var minutes: int = total_seconds / 60
+	var minutes: int = floori(float(total_seconds) / 60)
 	var seconds: int = total_seconds % 60
 
 	timer_label.text = "%02d:%02d" % [minutes, seconds]
@@ -667,7 +667,7 @@ func _update_timer_label(time_remaining: float) -> void:
 
 func _update_timer_display() -> void:
 	var total_seconds: int = ceili(_round_time_remaining)
-	var minutes: int = total_seconds / 60
+	var minutes: int = floori(float(total_seconds) / 60)
 	var seconds: int = total_seconds % 60
 
 	timer_label.text = "%02d:%02d" % [minutes, seconds]
