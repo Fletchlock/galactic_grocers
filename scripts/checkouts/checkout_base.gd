@@ -763,6 +763,7 @@ func _sync_scanned_product_to_player(
 
 	if product_path.is_empty():
 		player.checkout_barcode_product_path = ""
+		_play_bag_drop(player)
 
 
 func _clear_grid(grid: CartGrid) -> void:
@@ -901,3 +902,43 @@ func notify_product_bagged(player: CharacterBody3D) -> void:
 			player.get_path(),
 			""
 		)
+	else:
+		_play_bag_drop(player)
+
+
+func _play_bag_drop(player: CharacterBody3D) -> void:
+	var controls: PlayerCheckout = player.player_checkout
+	if controls.active_checkout != self or not bag_mesh.is_visible_in_tree():
+		return
+
+	var source: MeshInstance3D = controls.checkout_cursor_visual
+	if not is_instance_valid(source) or source.mesh == null or bag_mesh.mesh == null:
+		return
+
+	# Copy only the renderable mesh. The cursor owns a live scan sensor.
+	var item: MeshInstance3D = MeshInstance3D.new()
+	item.mesh = source.mesh
+	item.material_override = source.material_override
+	item.layers = source.layers
+	for surface: int in source.get_surface_override_material_count():
+		item.set_surface_override_material(surface, source.get_surface_override_material(surface))
+
+	# Pivot around the product center, including for bottom-origin meshes.
+	var pivot: Node3D = Node3D.new()
+	bag_mesh.add_child(pivot)
+	pivot.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+	pivot.global_position = source.to_global(source.get_aabb().get_center())
+	pivot.add_child(item)
+	item.global_transform = source.global_transform
+
+	var bounds: AABB = bag_mesh.global_transform * bag_mesh.get_aabb()
+	var target: Vector3 = bounds.get_center()
+	var start: Vector3 = pivot.global_position
+	var rim_height: float = bounds.end.y
+	var above_bag: Vector3 = target
+	above_bag.y = maxf(start.y, rim_height)
+	var motion: Tween = pivot.create_tween()
+	motion.tween_property(pivot, "global_position", above_bag, 0.10).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	motion.tween_property(pivot, "global_position", target, 0.16).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	motion.parallel().tween_property(pivot, "scale", Vector3.ONE * 0.05, 0.11).set_delay(0.05)
+	motion.tween_callback(pivot.queue_free)
