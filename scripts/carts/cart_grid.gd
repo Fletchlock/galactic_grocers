@@ -702,6 +702,9 @@ func _add_item_from_player(player: CharacterBody3D, product_path: String) -> voi
 
 		if checkout != null:
 			checkout.notify_product_bagged(player)
+			player.play_bag_place(checkout.bag_mesh.global_position, true)
+	else:
+		player.play_cart_place(global_position)
 
 	# Assign the cart when an order picker first uses it.
 	if (
