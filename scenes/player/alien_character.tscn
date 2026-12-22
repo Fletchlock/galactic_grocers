@@ -35,6 +35,7 @@
 [ext_resource type="Material" uid="uid://yf1v4oic3fut" path="res://assets/materials/alien_skin.tres" id="25_7mdse"]
 [ext_resource type="Script" uid="uid://csylbaceah12b" path="res://scripts/player/player_product_rotation.gd" id="25_m072t"]
 [ext_resource type="ArrayMesh" uid="uid://3rl00tn4i4tx" path="res://assets/models/characters/alien/alien mesh/alien_character_alien_eyelashes_mesh.res" id="28_m072t"]
+[ext_resource type="FontFile" uid="uid://l4qtp4o8qy1x" path="res://assets/fonts/Ubuntu_Mono/UbuntuMono-Bold.ttf" id="36_fp2s3"]
 
 [sub_resource type="Animation" id="Animation_5wda0"]
 length = 0.001
@@ -664,6 +665,7 @@ transform = Transform3D(1, 0, 0, 0, 0.9848077, 0.17364818, 0, -0.17364818, 0.984
 transform = Transform3D(1, 0, 0, 0, 0.99999994, 0, 0, 0, 0.99999994, 0, -0.45, -0.68)
 
 [node name="InteractionPrompt" type="Node3D" parent="." unique_id=1287054937]
+physics_interpolation_mode = 2
 top_level = true
 
 [node name="Label3D" type="Label3D" parent="InteractionPrompt" unique_id=415452445]
@@ -675,7 +677,8 @@ fixed_size = true
 render_priority = 1
 outline_render_priority = 0
 modulate = Color(0.90374327, 0.95579904, 0.9998694, 1)
-font_size = 20
+font = ExtResource("36_fp2s3")
+font_size = 26
 outline_size = 8
 
 [node name="AudioListener3D" type="AudioListener3D" parent="." unique_id=147064121]
