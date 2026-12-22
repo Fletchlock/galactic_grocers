@@ -17,6 +17,9 @@ enum ItemOrigin {
 # CONSTANTS
 # ============================================================
 
+const ITEM_GRAB_SOUND: AudioStream = preload("res://assets/sounds/item_grab.wav")
+const CART_PLACE_SOUND: AudioStream = preload("res://assets/sounds/cart_place.wav")
+const BAG_PLACE_SOUND: AudioStream = preload("res://assets/sounds/bag_place.wav")
 const FOOTSTEP_COOLDOWN_MS: int = 180
 
 const NORMAL_INTERPOLATION_DELAY: float = 0.07
@@ -420,6 +423,61 @@ func _is_valid_server_request(requesting_peer_id: int) -> bool:
 		multiplayer.is_server()
 		and get_multiplayer_authority() == requesting_peer_id
 	)	
+
+
+# Pickups are confirmed on the owning peer. Placements are confirmed on the server.
+func _play_item_grab() -> void:
+	if is_multiplayer_authority():
+		_emit_item_grab.rpc()
+
+
+@rpc("authority", "call_local", "unreliable")
+func _emit_item_grab() -> void:
+	_play_item_sfx(ITEM_GRAB_SOUND, global_position + Vector3.UP * 1.2)
+
+
+func play_cart_place(at_position: Vector3) -> void:
+	if multiplayer.is_server():
+		_emit_placement.rpc(at_position, false, false)
+
+
+func play_bag_place(at_position: Vector3, checkout_drop: bool = false) -> void:
+	if multiplayer.is_server():
+		_emit_placement.rpc(at_position, true, checkout_drop)
+
+
+@rpc("any_peer", "call_local", "unreliable")
+func _emit_placement(at_position: Vector3, bag: bool, checkout_drop: bool) -> void:
+	if not _is_server_rpc():
+		return
+
+	# Start the rustle as the checkout animation begins its downward motion.
+	if checkout_drop:
+		await get_tree().create_timer(0.10).timeout
+
+	_play_item_sfx(BAG_PLACE_SOUND if bag else CART_PLACE_SOUND, at_position)
+
+
+func _play_item_sfx(sound: AudioStream, at_position: Vector3) -> void:
+	var emitter: AudioStreamPlayer3D = AudioStreamPlayer3D.new()
+	emitter.stream = sound
+	emitter.bus = &"SFX"
+	emitter.unit_size = 2.0
+	emitter.max_distance = 9.0
+	emitter.top_level = true
+	emitter.position = at_position
+	add_child(emitter)
+	emitter.finished.connect(emitter.queue_free)
+	emitter.play()
+
+
+func _is_restock_cart_slot(slot: Node) -> bool:
+	var ancestor: Node = slot.get_parent()
+	while ancestor != null:
+		if ancestor is RestockCart:
+			return true
+		ancestor = ancestor.get_parent()
+	return false
 
 
 func _is_server_rpc() -> bool:
@@ -2243,6 +2301,7 @@ func _receive_restock_box(
 	network_holding_restock_box = true
 	network_restock_box_product_path = product_path
 	network_restock_box_quantity = box_quantity
+	_play_item_grab()
 
 
 func request_store_restock_box(
@@ -2350,6 +2409,9 @@ func _server_store_restock_box(
 
 	if not success:
 		return
+
+	if _is_restock_cart_slot(slot):
+		play_cart_place(slot.global_position)
 
 	# Clear the carried box only after successful placement.
 	server_restock_product_path = ""
@@ -2477,6 +2539,7 @@ func _receive_order_bag(order_id: int) -> void:
 	held_order_bag.rotation_degrees.y = -90
 	
 	network_held_order_bag_id = order_id
+	_play_item_grab()
 
 
 # ============================================================
@@ -2542,6 +2605,8 @@ func _server_store_order_bag(
 
 	if not slot.server_store_order_bag(server_held_order_bag_id):
 		return
+
+	play_bag_place(slot.global_position)
 
 	server_held_order_bag_id = -1
 
@@ -2730,6 +2795,8 @@ func _grant_mop() -> void:
 		mop_hold_rotation
 	)
 	network_holding_mop = true
+	if held_mop != null:
+		_play_item_grab()
 
 
 func request_return_mop(mop: Mop) -> void:
@@ -3287,6 +3354,7 @@ func _grant_restock_scanner() -> void:
 		return
 
 	network_holding_restock_scanner = true
+	_play_item_grab()
 
 
 func handle_restock_scanner_input(event: InputEvent) -> bool:
@@ -3464,6 +3532,7 @@ func receive_product(
 	held_item = loaded_resource as ProductData
 	held_item_origin = origin
 	held_item_order_id = order_id
+	_play_item_grab()
 
 	player_product_rotation.rotating_held_product = false
 
