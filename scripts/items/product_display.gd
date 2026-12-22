@@ -377,6 +377,7 @@ func _return_product(player: CharacterBody3D) -> void:
 			product_data
 		)
 
+	player.play_shelf_place(global_position)
 	player.held_item_origin = player.ItemOrigin.NONE
 
 	var player_peer_id: int = player.get_multiplayer_authority()
