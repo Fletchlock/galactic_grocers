@@ -44,11 +44,27 @@ func _process(_delta: float) -> void:
 		_clear_interaction()
 		return
 	
+	# Keep the selected spill and its prompt until the hold ends.
+	if is_instance_valid(player_character.get("cleaning_spill")):
+		return
+
 	_update_storage_slot_exceptions()
 	
 	interact_raycast_3d.force_raycast_update()
 	_raycast_past_cart_handle()
 	
+	# The normal ray can fall short of the floor after releasing the mop.
+	# Only accept a spill on the extra reach, never a more distant item.
+	if not is_colliding() and player_character.get("held_mop") != null:
+		var original_target: Vector3 = target_position
+		target_position = original_target.normalized() * maxf(original_target.length(), 2.5)
+		force_raycast_update()
+		target_position = original_target
+		var extended_hit: Node3D = get_collider() as Node3D
+		if extended_hit == null or not (_get_interactable(extended_hit) is Spill):
+			_clear_interaction()
+			return
+
 	if not is_colliding():
 		_clear_interaction()
 		return
