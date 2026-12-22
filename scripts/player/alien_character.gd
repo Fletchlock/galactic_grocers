@@ -104,6 +104,11 @@ var checkout_mouse_sensitivity: float = 1.4
 
 @export_group("Spill Cleaning")
 @export var spill_cleaning_distance: float = 3.0
+@export_range(0.5, 2.0, 0.05) var cleaning_stance_distance: float = 1.25
+@export_range(0.05, 1.0, 0.05) var cleaning_transition_time: float = 0.25
+@export var cleaning_mouse_multiplier: float = 0.5
+@export var cleaning_gamepad_multiplier: float = 0.35
+@export var cleaning_aim_padding: float = 0.05
 
 @export_group("Checkout Animation")
 @export var checkout_blend_speed: float = 5.0
@@ -294,6 +299,10 @@ var last_restock_wheel_time_usec: int = 0
 var held_mop: Node3D = null
 var cleaning_spill: Spill = null
 var cleaning_progress: float = 0.0
+var _cleaning_elapsed: float = 0.0
+var _cleaning_motion: Vector3 = Vector3.ZERO
+var _cleaning_start_angles: Vector2 = Vector2.ZERO
+var _cleaning_aim: Vector3 = Vector3.ZERO
 
 # Server-authoritative cleaning state.
 var server_holding_mop: bool = false
@@ -592,6 +601,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		return
 	
+	if network_is_cleaning_spill and not event is InputEventMouseMotion:
+		return
+
 	if handle_restock_scanner_input(event):
 		return
 	
@@ -1127,7 +1139,14 @@ func _update_camera_look(delta: float) -> void:
 		+ _camera_input_direction * delta
 	)
 
-	_apply_camera_rotation(look_rotation)
+	if is_instance_valid(cleaning_spill):
+		var cleaning_input: Vector2 = delta * (
+			_smoothed_mouse_velocity * cleaning_mouse_multiplier
+			+ _camera_input_direction * cleaning_gamepad_multiplier
+		)
+		_update_cleaning_view(cleaning_input)
+	else:
+		_apply_camera_rotation(look_rotation)
 
 	# Clear accumulated input after applying rotation.
 	_camera_input_direction = Vector2.ZERO
@@ -1258,7 +1277,7 @@ func _update_camera_zoom(delta: float) -> void:
 func _get_movement_input() -> Vector2:
 	var raw_input: Vector2 = Vector2.ZERO
 
-	if can_process_gameplay_input() and not movement_locked:
+	if can_process_gameplay_input() and not movement_locked and not network_is_cleaning_spill:
 		raw_input = Input.get_vector(
 			"left",
 			"right",
@@ -1356,7 +1375,7 @@ func _update_movement_velocity(
 		else air_acceleration
 	)
 
-	if movement_locked or not can_process_gameplay_input():
+	if movement_locked or network_is_cleaning_spill or not can_process_gameplay_input():
 		velocity.x = 0.0
 		velocity.z = 0.0
 	else:
@@ -1425,6 +1444,7 @@ func _update_jump() -> bool:
 
 	var is_starting_jump: bool = (
 		can_process_gameplay_input()
+		and not network_is_cleaning_spill
 		and Input.is_action_just_pressed("jump")
 		and not is_crouching
 		and not movement_locked
@@ -2812,6 +2832,22 @@ func _start_spill_cleaning() -> bool:
 	if spill == null:
 		return false
 
+	if movement_locked or not _first_person or not is_on_floor():
+		return false
+	if global_position.distance_to(spill.global_position) > spill_cleaning_distance:
+		return false
+
+	var approach: Vector3 = global_position - spill.global_position
+	approach.y = 0.0
+	var outward: Vector3 = approach.normalized()
+	if approach.is_zero_approx():
+		outward = global_basis.z.normalized()
+
+	_cleaning_motion = outward * cleaning_stance_distance - approach
+	_cleaning_elapsed = 0.0
+	_cleaning_start_angles = Vector2(rotation.y, first_person_camera_pivot.rotation.x)
+	_cleaning_aim = Vector3.ZERO
+	_clear_camera_input()
 	cleaning_spill = spill
 	cleaning_progress = 0.0
 	cleaning_spill.start_target_movement()
@@ -2835,16 +2871,59 @@ func _start_spill_cleaning() -> bool:
 
 
 
+func _advance_cleaning_stance(delta: float) -> void:
+	var previous: float = _cleaning_elapsed / cleaning_transition_time
+	_cleaning_elapsed = minf(_cleaning_elapsed + delta, cleaning_transition_time)
+	var current: float = _cleaning_elapsed / cleaning_transition_time
+	var step: float = smoothstep(0.0, 1.0, current) - smoothstep(0.0, 1.0, previous)
+	if not _cleaning_motion.is_zero_approx():
+		if move_and_collide(_cleaning_motion * step) != null:
+			_cleaning_motion = Vector3.ZERO
+
+
+func _update_cleaning_view(look_delta: Vector2) -> void:
+	var pivot: Node3D = first_person_camera_pivot
+	var center: Vector3 = cleaning_spill.to_global(
+		Vector3.UP * cleaning_spill.cleaning_target.position.y
+	)
+	var blend: float = smoothstep(0.0, cleaning_transition_time, _cleaning_elapsed)
+	if blend >= 1.0:
+		# Move across the floor in view-relative directions, then bound in spill space.
+		var back: Vector3 = pivot.global_position - center
+		back.y = 0.0
+		if back.is_zero_approx():
+			back = global_basis.z
+		back = back.normalized()
+		var right: Vector3 = Vector3.UP.cross(back)
+		var motion: Vector3 = right * look_delta.x + back * look_delta.y
+		_cleaning_aim += cleaning_spill.global_basis.inverse() * motion * cleaning_stance_distance
+		var radii: Vector2 = Vector2(
+			cleaning_spill.target_wander_radius_x,
+			cleaning_spill.target_wander_radius_z
+		) + Vector2.ONE * cleaning_aim_padding
+		radii = radii.maxf(0.001)
+		var offset: Vector2 = Vector2(_cleaning_aim.x, _cleaning_aim.z)
+		offset = (offset / radii).limit_length() * radii
+		_cleaning_aim = Vector3(offset.x, 0.0, offset.y)
+
+	var aim: Vector3 = center + cleaning_spill.global_basis * _cleaning_aim
+	var direction: Vector3 = aim - pivot.global_position
+	var horizontal: float = Vector2(direction.x, direction.z).length()
+	var yaw: float = atan2(-direction.x, -direction.z) if horizontal > 0.001 else rotation.y
+	var pitch: float = atan2(direction.y, horizontal)
+	rotation.y = lerp_angle(_cleaning_start_angles.x, yaw, blend)
+	pivot.rotation.x = lerpf(_cleaning_start_angles.y, pitch, blend)
+
+
 func _update_spill_cleaning(delta: float) -> void:
-	
-	if cleaning_spill == null:
+	if not network_is_cleaning_spill:
 		return
 
 	if not is_instance_valid(cleaning_spill):
 		_stop_spill_cleaning()
 		return
 
-	if not Input.is_action_pressed("interact"):
+	if not Input.is_action_pressed("interact") or not can_process_gameplay_input():
 		_stop_spill_cleaning()
 		return
 
@@ -2852,7 +2931,7 @@ func _update_spill_cleaning(delta: float) -> void:
 		_stop_spill_cleaning()
 		return
 
-	if interact_raycast_3d.current_interactable != cleaning_spill:
+	if movement_locked or is_launched or pending_launch_velocity != Vector3.ZERO:
 		_stop_spill_cleaning()
 		return
 
@@ -2862,6 +2941,10 @@ func _update_spill_cleaning(delta: float) -> void:
 		_stop_spill_cleaning()
 		return
 		
+	if _cleaning_elapsed < cleaning_transition_time:
+		_advance_cleaning_stance(delta)
+		return
+
 	var target_hit: bool = (
 		cleaning_spill.update_target_aim_feedback(
 			_first_person_camera
@@ -2901,11 +2984,12 @@ func _update_spill_cleaning(delta: float) -> void:
 
 
 func _stop_spill_cleaning() -> void:
+	_clear_camera_input()
 	if is_instance_valid(cleaning_spill):
 		cleaning_spill.stop_target_movement()
 		cleaning_spill.reset_cleaning_visual()
 
-	if cleaning_spill != null:
+	if network_is_cleaning_spill:
 		if multiplayer.is_server():
 			_server_cancel_spill_cleaning(
 				get_multiplayer_authority()
