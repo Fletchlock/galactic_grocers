@@ -17,6 +17,12 @@ enum ItemOrigin {
 # CONSTANTS
 # ============================================================
 
+enum PlacementSound { CART, BAG, SHELF, MOP, SCANNER }
+
+const ItemSfx = preload("res://scripts/item_sfx.gd")
+const SHELF_PLACE_SOUND: AudioStream = preload("res://assets/sounds/shelf_place.wav")
+const MOP_RETURN_SOUND: AudioStream = preload("res://assets/sounds/mop_return.wav")
+const SCANNER_RETURN_SOUND: AudioStream = preload("res://assets/sounds/scanner_return.wav")
 const ITEM_GRAB_SOUND: AudioStream = preload("res://assets/sounds/item_grab.wav")
 const CART_PLACE_SOUND: AudioStream = preload("res://assets/sounds/cart_place.wav")
 const BAG_PLACE_SOUND: AudioStream = preload("res://assets/sounds/bag_place.wav")
@@ -433,21 +439,30 @@ func _play_item_grab() -> void:
 
 @rpc("authority", "call_local", "unreliable")
 func _emit_item_grab() -> void:
-	_play_item_sfx(ITEM_GRAB_SOUND, global_position + Vector3.UP * 1.2)
+	ItemSfx.play(self, ITEM_GRAB_SOUND, global_position + Vector3.UP * 1.2)
 
 
 func play_cart_place(at_position: Vector3) -> void:
 	if multiplayer.is_server():
-		_emit_placement.rpc(at_position, false, false)
+		_emit_placement.rpc(at_position, PlacementSound.CART, false)
 
 
 func play_bag_place(at_position: Vector3, checkout_drop: bool = false) -> void:
 	if multiplayer.is_server():
-		_emit_placement.rpc(at_position, true, checkout_drop)
+		_emit_placement.rpc(at_position, PlacementSound.BAG, checkout_drop)
+
+
+func play_shelf_place(at_position: Vector3) -> void:
+	if multiplayer.is_server():
+		_emit_placement.rpc(at_position, PlacementSound.SHELF, false)
 
 
 @rpc("any_peer", "call_local", "unreliable")
-func _emit_placement(at_position: Vector3, bag: bool, checkout_drop: bool) -> void:
+func _emit_placement(
+	at_position: Vector3,
+	kind: PlacementSound,
+	checkout_drop: bool
+) -> void:
 	if not _is_server_rpc():
 		return
 
@@ -455,21 +470,17 @@ func _emit_placement(at_position: Vector3, bag: bool, checkout_drop: bool) -> vo
 	if checkout_drop:
 		await get_tree().create_timer(0.10).timeout
 
-	_play_item_sfx(BAG_PLACE_SOUND if bag else CART_PLACE_SOUND, at_position)
-
-
-func _play_item_sfx(sound: AudioStream, at_position: Vector3) -> void:
-	var emitter: AudioStreamPlayer3D = AudioStreamPlayer3D.new()
-	emitter.stream = sound
-	emitter.bus = &"SFX"
-	emitter.volume_db = -5.0
-	emitter.unit_size = 2.0
-	emitter.max_distance = 9.0
-	emitter.top_level = true
-	emitter.position = at_position
-	add_child(emitter)
-	emitter.finished.connect(emitter.queue_free)
-	emitter.play()
+	match kind:
+		PlacementSound.CART:
+			ItemSfx.play(self, CART_PLACE_SOUND, at_position)
+		PlacementSound.BAG:
+			ItemSfx.play(self, BAG_PLACE_SOUND, at_position)
+		PlacementSound.SHELF:
+			ItemSfx.play(self, SHELF_PLACE_SOUND, at_position)
+		PlacementSound.MOP:
+			ItemSfx.play(self, MOP_RETURN_SOUND, at_position)
+		PlacementSound.SCANNER:
+			ItemSfx.play(self, SCANNER_RETURN_SOUND, at_position)
 
 
 func _is_restock_cart_slot(slot: Node) -> bool:
@@ -2865,6 +2876,7 @@ func _server_return_mop(
 	if not mop.server_return(requesting_peer_id):
 		return
 
+	_emit_placement.rpc(return_area.global_position, PlacementSound.MOP, false)
 	server_holding_mop = false
 	_clear_mop.rpc()
 
@@ -3322,6 +3334,7 @@ func _server_return_restock_scanner(requesting_peer_id: int) -> void:
 		return
 
 	scanner_node.return_scanner_to_holder.rpc(true)
+	_emit_placement.rpc(held_restock_scanner_holder.global_position, PlacementSound.SCANNER, false)
 
 	held_restock_scanner_holder = null
 	
