@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ProductData" format=3 uid="uid://bqxnv4grexftg"]
+
+[ext_resource type="Script" uid="uid://ce7xl2fesyef6" path="res://resources/products/product_data.gd" id="1_kuoxd"]
+[ext_resource type="ArrayMesh" uid="uid://mwth7qm7lmpg" path="res://assets/models/items/peanut_butter_peanut_butter.res" id="1_l27cl"]
+
+[resource]
+script = ExtResource("1_kuoxd")
+item_id = "peanut_butter"
+display_name = "Peanut Butter"
+product_mesh = ExtResource("1_l27cl")
+product_price = 4.99
+reorder_cost = 3.99
+barcode_transform = Transform3D(4.371138e-08, -0.9999999, -8.742276e-08, -0.9999999, -4.371138e-08, 1.5529402e-22, -3.8213705e-15, 8.742276e-08, -0.99999994, -3.5185367e-05, 0.055970266, -0.069490194)
+metadata/_custom_type_script = "uid://ce7xl2fesyef6"
