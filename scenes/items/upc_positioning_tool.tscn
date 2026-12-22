@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" uid="uid://bpwulonp8m8mq" path="res://scripts/items/upc_positioning_tool.gd" id="1_085xp"]
 [ext_resource type="Resource" uid="uid://bqxnv4grexftg" path="res://resources/products/peanut_butter.tres" id="2_lojbm"]
-[ext_resource type="ArrayMesh" uid="uid://gvfuxwtxm056" path="res://assets/models/items/peanut_butter_peanut_butter.res" id="3_i8w07"]
+[ext_resource type="ArrayMesh" uid="uid://mwth7qm7lmpg" path="res://assets/models/items/peanut_butter_peanut_butter.res" id="3_i8w07"]
 
 [node name="UPCPositioningTool" type="Node3D" unique_id=673440713]
 script = ExtResource("1_085xp")
