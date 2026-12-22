@@ -72,6 +72,7 @@
 [ext_resource type="Script" uid="uid://brvvd38nl3oyy" path="res://scripts/levels/directional_light_3d.gd" id="57_8865k"]
 [ext_resource type="Resource" uid="uid://dxto54boirhwo" path="res://resources/products/mustard.tres" id="57_iteik"]
 [ext_resource type="Resource" uid="uid://byy71xgkrvqa2" path="res://resources/products/ketchup.tres" id="58_ow7vr"]
+[ext_resource type="Resource" uid="uid://bqxnv4grexftg" path="res://resources/products/peanut_butter.tres" id="59_ow7vr"]
 [ext_resource type="Resource" uid="uid://d3jqvdkoelkwc" path="res://resources/products/pop_canuck_cola.tres" id="59_smqka"]
 [ext_resource type="PackedScene" uid="uid://clwkhisl0383x" path="res://scenes/objects/terminals/scanner_holder.tscn" id="63_0g1cj"]
 [ext_resource type="PackedScene" uid="uid://cql32yiol8kkj" path="res://scenes/objects/checkouts/online_order_checkout.tscn" id="63_5gipu"]
@@ -345,11 +346,15 @@ size = Vector3(0.46349537, 0.11421314, 0.46349537)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_os140"]
 resource_local_to_scene = true
-size = Vector3(0.5565498, 0.21797082, 0.43694398)
+size = Vector3(0.4469082, 0.20365253, 0.36017048)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_6cyfl"]
 resource_local_to_scene = true
 size = Vector3(0.5565498, 0.25, 0.43694398)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_62hy6"]
+resource_local_to_scene = true
+size = Vector3(1.3015819, 0.17987716, 0.4693432)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_4av8r"]
 size = Vector3(1.1532593, 2.4024658, 3)
@@ -612,10 +617,10 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.56001997, 0.17, 0.24)
 shape = SubResource("BoxShape3D_agcrd")
 
 [node name="AIShopperPoint" parent="NavigationRegion3D/Items/Cereal" index="4" unique_id=2005891054]
-transform = Transform3D(-1, 0, -8.742277e-08, 0, 1, 0, 8.742277e-08, 0, -1, 0.55456495, 0, 0.82408166)
+transform = Transform3D(-1, 0, -8.742277e-08, 0, 1, 0, 8.742277e-08, 0, -1, 0.80533504, 0, 0.866621)
 
 [node name="ShelfTag" parent="NavigationRegion3D/Items/Cereal" index="5" unique_id=1652248112]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.044317484, -0.020961642, 0.5732353)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.100795984, -0.007346511, 0.5808346)
 
 [node name="Corn Can" parent="NavigationRegion3D/Items" unique_id=153784913 instance=ExtResource("16_om5ry")]
 transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, -0.58520573, -0.25592887, -3.838181)
@@ -1280,7 +1285,7 @@ max_quantity = 20
 quantity = 20
 
 [node name="CollisionShape3D" parent="NavigationRegion3D/Items/Mustard/Area3D" parent_id_path=PackedInt32Array(1083282104, 1400837386) index="0" unique_id=211993197]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.21620616, 0.10898541, 0.1827776)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.17509058, 0.101826265, 0.1520682)
 shape = SubResource("BoxShape3D_os140")
 
 [node name="AIShopperPoint" parent="NavigationRegion3D/Items/Mustard" index="4" unique_id=2005891054]
@@ -1309,6 +1314,26 @@ transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0.23
 
 [node name="ShelfTag" parent="NavigationRegion3D/Items/Ketchup" index="5" unique_id=1652248112]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.22046983, -0.012938619, 0.45915222)
+
+[node name="Peanut Butter" parent="NavigationRegion3D/Items" unique_id=1155158589 instance=ExtResource("16_om5ry")]
+transform = Transform3D(-4.3711438e-08, 0, 1, 0, 1, 0, -1, 0, -4.3711438e-08, 2.3639097, 0.05658996, -3.0033717)
+save_id = "uid://bpypkqhkn8n6j"
+product_data = ExtResource("59_ow7vr")
+grid_columns = 8
+grid_rows = 3
+product_gap = 0.03
+max_quantity = 24
+quantity = 20
+
+[node name="CollisionShape3D" parent="NavigationRegion3D/Items/Peanut Butter/Area3D" parent_id_path=PackedInt32Array(1155158589, 1400837386) index="0" unique_id=211993197]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.58256704, 0.08993858, 0.16644773)
+shape = SubResource("BoxShape3D_62hy6")
+
+[node name="AIShopperPoint" parent="NavigationRegion3D/Items/Peanut Butter" index="4" unique_id=2005891054]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0.3079388, 0, 0.76485443)
+
+[node name="ShelfTag" parent="NavigationRegion3D/Items/Peanut Butter" index="5" unique_id=1652248112]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.12883759, -0.0074050426, 0.47386503)
 
 [node name="Events" type="Node3D" parent="NavigationRegion3D" unique_id=1317218212]
 
@@ -1853,6 +1878,7 @@ transform = Transform3D(1.3113416e-07, 0, 1, 0, 1, 0, -1, 0, 1.3113416e-07, -7.5
 [editable path="NavigationRegion3D/Items/Faerie Dust Can"]
 [editable path="NavigationRegion3D/Items/Mustard"]
 [editable path="NavigationRegion3D/Items/Ketchup"]
+[editable path="NavigationRegion3D/Items/Peanut Butter"]
 [editable path="NavigationRegion3D/Shelves/Produce_2row_col3"]
 [editable path="NavigationRegion3D/Shelves/Freezer_Left_5row3"]
 [editable path="NavigationRegion3D/Shelves/Freezer_Right_5row3"]
