@@ -1,6 +1,11 @@
 
 extends RigidBody3D
 
+const ItemSfx = preload("res://scripts/item_sfx.gd")
+const CART_GRAB_SOUND: AudioStream = preload("res://assets/sounds/cart_grab.wav")
+const CART_RELEASE_SOUND: AudioStream = preload("res://assets/sounds/cart_release.wav")
+
+
 
 # === Exported Physics Configuration ===
 @export_group("Cart Tuning")
@@ -149,6 +154,10 @@ func _apply_cart_authority(peer_id: int, state: bool) -> void:
 
 	set_multiplayer_authority(peer_id)
 	is_being_pushed = state
+
+	# Both peers reach this point only after the host approves the transition.
+	var handle_sound: AudioStream = CART_GRAB_SOUND if state else CART_RELEASE_SOUND
+	ItemSfx.play(self, handle_sound, global_position)
 
 	if state:
 		gravity_scale = 0.0
