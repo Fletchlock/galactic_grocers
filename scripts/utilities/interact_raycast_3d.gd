@@ -47,6 +47,7 @@ func _process(_delta: float) -> void:
 	_update_storage_slot_exceptions()
 	
 	interact_raycast_3d.force_raycast_update()
+	_raycast_past_cart_handle()
 	
 	if not is_colliding():
 		_clear_interaction()
@@ -435,6 +436,28 @@ func _clear_scanner_order_selection(scanner: Node3D) -> void:
 
 	if scanner.order_selection_active:
 		scanner.cancel_order_selection()
+
+func _raycast_past_cart_handle() -> void:
+	var handle: Area3D = get_collider() as Area3D
+	if handle == null or handle.name != &"InteractionArea":
+		return
+
+	var cart: Node = handle.get_parent()
+	if cart is RestockCart:
+		if player_character.held_restock_box == null:
+			return
+	elif (
+		player_character.held_item == null
+		or not cart.has_method("is_cart")
+		or not cart.has_node("CartGrid")
+	):
+		return
+
+	# Keep the hit behind the handle for this update only.
+	add_exception(handle)
+	force_raycast_update()
+	remove_exception(handle)
+
 
 func _update_storage_slot_exceptions() -> void:
 	_update_slot_group_exceptions(
