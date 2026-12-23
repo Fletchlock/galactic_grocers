@@ -674,24 +674,6 @@ func _add_item_from_player(player: CharacterBody3D, product_path: String) -> voi
 			return
 
 	var peer_id: int = player.get_multiplayer_authority()
-	var player_order: OrderData = OrderManager.get_player_order(peer_id)
-
-	# Keep carts assigned to an active order protected
-	# from other players.
-	if order_owner_peer_id != 0:
-		var owner_order: OrderData = OrderManager.get_player_order(
-			order_owner_peer_id
-		)
-
-		if owner_order != null and peer_id != order_owner_peer_id:
-			return
-
-		# Release ownership from an inactive order.
-		if owner_order == null:
-			order_owner_peer_id = 0
-
-	# Any product can now be placed into the cart.
-	# No order-list or quantity validation.
 	if not add_item(product):
 		print("PLACEMENT FAILED: ", product.display_name)
 		print("GRID FULL: ", is_full())
@@ -706,16 +688,33 @@ func _add_item_from_player(player: CharacterBody3D, product_path: String) -> voi
 	else:
 		player.play_cart_place(global_position)
 
-	# Assign the cart when an order picker first uses it.
-	if (
-		name != "BagGrid"
-		and order_owner_peer_id == 0
-		and player_order != null
-	):
-		order_owner_peer_id = peer_id
+	if name != "BagGrid" and not self is CheckoutGrid and not self is OrderGrid:
+		var cart_order: OrderData = _resolve_cart_order(peer_id)
+		if cart_order != null:
+			order_owner_peer_id = cart_order.accepted_by_peer_id
+			OrderManager.record_cart_deposit(cart_order, cart_items)
+		else:
+			order_owner_peer_id = 0
 
 	_clear_player_held_item(player)
-	_broadcast_cart_state(player)
+	_broadcast_cart_state()
+
+
+func _resolve_cart_order(depositor_id: int) -> OrderData:
+	# A helper can load an assigned cart without taking ownership.
+	var assigned: OrderData = OrderManager.get_player_order(order_owner_peer_id) if order_owner_peer_id > 0 else null
+	if assigned != null:
+		return assigned
+
+	var cart: Node = get_parent()
+	if cart.has_method("get_order_driver_id"):
+		var driver_id: int = cart.get_order_driver_id()
+		if driver_id > 0:
+			var driver_order: OrderData = OrderManager.get_player_order(driver_id)
+			if driver_order != null:
+				return driver_order
+
+	return OrderManager.get_player_order(depositor_id)
 
 
 @rpc("any_peer", "call_remote", "reliable")
@@ -741,7 +740,7 @@ func _take_item_for_player(player: CharacterBody3D, item_index: int) -> void:
 		return
 
 	_give_product_to_player(player, product)
-	_broadcast_cart_state(player)
+	_broadcast_cart_state()
 
 
 func _give_product_to_player(player: CharacterBody3D, product: ProductData) -> void:
@@ -793,7 +792,7 @@ func _get_item_rotations() -> Array[float]:
 	return rotations
 
 
-func _broadcast_cart_state(player: CharacterBody3D) -> void:
+func _broadcast_cart_state() -> void:
 	if not multiplayer.is_server():
 		return
 
@@ -804,10 +803,7 @@ func _broadcast_cart_state(player: CharacterBody3D) -> void:
 
 	sync_cart_state.rpc(paths, positions, scales, rotations)
 
-	if player.get_multiplayer_authority() == multiplayer.get_unique_id():
-		cart_contents_changed.emit(self)
-	else:
-		notify_cart_changed.rpc_id(player.get_multiplayer_authority())
+	cart_contents_changed.emit(self)
 
 
 @rpc("authority", "call_remote", "reliable")
@@ -818,6 +814,7 @@ func sync_cart_state(
 		rotations: Array[float]
 	) -> void:
 	_apply_network_cart_state(product_paths, positions, scales, rotations)
+	cart_contents_changed.emit(self)
 
 
 func _apply_network_cart_state(
@@ -905,11 +902,6 @@ func _apply_network_cart_state(
 		item_visuals.append(visual)
 
 	_invalidate_fit_cache()
-
-
-@rpc("authority", "call_remote", "reliable")
-func notify_cart_changed() -> void:
-	cart_contents_changed.emit(self)
 
 
 func _rebuild_grid() -> void:

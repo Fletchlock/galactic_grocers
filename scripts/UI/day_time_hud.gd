@@ -46,7 +46,6 @@ var unlock_notification_queue: Array[String] = []
 var active_unlock_notifications: int = 0
 var unlock_queue_running: bool = false
 var current_order_list: OnlineOrderList = null
-var active_order_cart: CartGrid = null
 var barcode_hud: Control = null
 var barcode_player: Node = null
 var barcode_order_id: int = -1
@@ -84,7 +83,6 @@ func _ready() -> void:
 
 	_update_order_notifications()
 
-	call_deferred("_connect_order_carts")
 	call_deferred("_position_player_hud")
 
 func _process(_delta: float) -> void:
@@ -134,7 +132,6 @@ func enable_tutorial_order_hud() -> void:
 			_check_barcode_order_status
 		)
 
-	_connect_order_carts()
 
 	_update_order_notifications()
 
@@ -647,7 +644,6 @@ func _update_personal_order_list() -> void:
 
 	if current_order_list != null:
 		if current_order_list.order_id == order.order_id:
-			current_order_list.set_active_cart(active_order_cart)
 			current_order_list.update_order(order)
 			return
 
@@ -659,54 +655,8 @@ func _update_personal_order_list() -> void:
 	)
 
 	order_list_container.add_child(current_order_list)
-	current_order_list.set_active_cart(active_order_cart)
 	current_order_list.setup_order(order)
 	current_order_list.slide_in()
-
-
-func _connect_order_carts() -> void:
-	for candidate: Node in get_tree().get_nodes_in_group("cart_grid"):
-		var cart_grid: CartGrid = candidate as CartGrid
-
-		if cart_grid == null:
-			continue
-
-		if cart_grid is CheckoutGrid:
-			continue
-
-		if cart_grid.get_parent() is CheckoutBase:
-			continue
-
-		if cart_grid.cart_contents_changed.is_connected(
-			_on_order_cart_contents_changed
-		):
-			continue
-
-		cart_grid.cart_contents_changed.connect(
-			_on_order_cart_contents_changed
-		)
-
-
-func _on_order_cart_contents_changed(cart_grid: CartGrid) -> void:
-	if cart_grid is CheckoutGrid:
-		return
-
-	if cart_grid.get_parent() is CheckoutBase:
-		return
-
-	active_order_cart = cart_grid
-
-	if not is_instance_valid(current_order_list):
-		return
-
-	current_order_list.set_active_cart(active_order_cart)
-
-	var order: OrderData = OrderManager.get_player_order(
-		multiplayer.get_unique_id()
-	)
-
-	if order != null:
-		current_order_list.update_order(order)
 
 
 func show_barcode_hud(product_code: String) -> void:

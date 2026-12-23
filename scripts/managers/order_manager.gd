@@ -1299,21 +1299,45 @@ func record_order_stock_taken(
 
 	stock[path] = int(stock.get(path, 0)) + 1
 
-	_update_picked_quantity(order, path, int(stock[path]))
 
-
-func _update_picked_quantity(order: OrderData, path: String, count: int) -> void:
-	for item: OrderItem in order.items:
-		if item.product == null or item.product.resource_path != path:
-			continue
-
-		var picked: int = mini(count, item.quantity)
-		if item.picked_quantity != picked:
-			item.picked_quantity = picked
-			item.fully_picked = picked >= item.quantity
-			order_updated.emit(order)
-			_sync_orders(order)
+func record_cart_deposit(order: OrderData, contents: Array[ProductData]) -> void:
+	if not multiplayer.is_server() or order.state != OrderData.OrderState.ACTIVE:
 		return
+
+	# Check the whole basket in case products predate the order assignment.
+	var completed: PackedStringArray = []
+	for item: OrderItem in order.items:
+		if item.product == null or item.fully_picked:
+			continue
+		item.picked_quantity = mini(contents.count(item.product), item.quantity)
+		if item.picked_quantity == item.quantity:
+			item.fully_picked = true
+			completed.append(item.product.resource_path)
+
+	if completed.is_empty():
+		return
+
+	var owner_id: int = order.accepted_by_peer_id
+	if owner_id == multiplayer.get_unique_id():
+		order_updated.emit(order)
+		orders_synced.emit()
+	elif multiplayer.get_peers().has(owner_id):
+		_mark_cart_lines.rpc_id(owner_id, order.order_id, completed)
+
+
+@rpc("authority", "call_remote", "reliable")
+func _mark_cart_lines(order_id: int, completed: PackedStringArray) -> void:
+	var order: OrderData = get_player_order(multiplayer.get_unique_id())
+	if order == null or order.order_id != order_id:
+		return
+
+	for item: OrderItem in order.items:
+		if item.product != null and completed.has(item.product.resource_path):
+			item.picked_quantity = item.quantity
+			item.fully_picked = true
+
+	order_updated.emit(order)
+	orders_synced.emit()
 
 
 func record_order_stock_returned(
@@ -1341,9 +1365,6 @@ func record_order_stock_returned(
 	else:
 		stock[path] = count - 1
 
-	var order: OrderData = get_order(order_id)
-	if order != null and order.state == OrderData.OrderState.ACTIVE:
-		_update_picked_quantity(order, path, count - 1)
 
 
 func restore_cancelled_order_stock(order_id: int) -> void:

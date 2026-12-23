@@ -352,3 +352,7 @@ func _try_unload_at_online_checkout(peer_id: int) -> void:
 		if parking_area.contains_cart(self):
 			parking_area.unload_cart(self, peer_id)
 			return
+
+
+func get_order_driver_id() -> int:
+	return _cart_owner_id if _cart_owner_id > 0 else last_release_peer_id
