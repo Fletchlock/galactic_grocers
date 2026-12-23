@@ -3,14 +3,14 @@ extends RefCounted
 
 # Per-sound gain in dB, before the SFX bus volume.
 const VOLUME_DB: Dictionary[String, float] = {
-	"item_grab.wav": -5.0,
+	"item_grab.wav": -16.0,
 	"shelf_place.wav": -5.0,
-	"cart_place.wav": -5.0,
+	"cart_place.wav": -4.0,
 	"bag_place.wav": -5.0,
 	"mop_return.wav": -5.0,
 	"scanner_return.wav": -5.0,
-	"cart_grab.wav": -5.0,
-	"cart_release.wav": -5.0,
+	"cart_grab.wav": -4.0,
+	"cart_release.wav": -4.0,
 }
 
 

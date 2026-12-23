@@ -10,6 +10,6 @@ display_name = "Mustard"
 product_mesh = ExtResource("1_kp8qh")
 product_price = 2.79
 reorder_cost = 2.32
-barcode_transform = Transform3D(4.371138e-08, -0.9999999, -8.742276e-08, -0.9999999, -4.371138e-08, 1.5529402e-22, -3.8213705e-15, 8.742276e-08, -0.99999994, -0.017108072, 0.040291063, -0.029072706)
+barcode_transform = Transform3D(4.371138e-08, -0.9999999, -8.742276e-08, -0.9999999, -4.371138e-08, 1.5529402e-22, -3.8213705e-15, 8.742276e-08, -0.99999994, -0.017108072, 0.06248592, -0.027872998)
 spill_color = Color(0.92840105, 0.88637036, 0, 1)
 metadata/_custom_type_script = "uid://ce7xl2fesyef6"
