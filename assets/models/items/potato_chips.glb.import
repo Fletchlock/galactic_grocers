@@ -50,15 +50,6 @@ _subresources={
 "save_to_file/fallback_path": "res://assets/models/items/potato_chips_potato_chips_all_dressed.res",
 "save_to_file/path": "uid://bvdqqnabr74d3"
 },
-"potato_chips_potato_chips_all_dressed_001": {
-"generate/lightmap_uv": 0,
-"generate/lods": 0,
-"generate/shadow_meshes": 0,
-"lods/normal_merge_angle": 20.0,
-"save_to_file/enabled": true,
-"save_to_file/fallback_path": "res://assets/models/items/potato_chips_potato_chips_all_dressed_001.res",
-"save_to_file/path": "uid://bmtuygoiukieh"
-},
 "potato_chips_potato_chips_ketchup": {
 "generate/lightmap_uv": 0,
 "generate/lods": 0,
@@ -76,6 +67,15 @@ _subresources={
 "save_to_file/enabled": true,
 "save_to_file/fallback_path": "res://assets/models/items/potato_chips_potato_chips_original.res",
 "save_to_file/path": "uid://kwg3nfq31fvj"
+},
+"potato_chips_potato_chips_ripple": {
+"generate/lightmap_uv": 0,
+"generate/lods": 0,
+"generate/shadow_meshes": 0,
+"lods/normal_merge_angle": 20.0,
+"save_to_file/enabled": true,
+"save_to_file/fallback_path": "res://assets/models/items/potato_chips_potato_chips_ripple.res",
+"save_to_file/path": "uid://dpomh0wycqdkr"
 },
 "potato_chips_potato_chips_salt_vinegar": {
 "generate/lightmap_uv": 0,
