@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ProductData" format=3 uid="uid://cowky5ovs5wdg"]
+
+[ext_resource type="ArrayMesh" uid="uid://dt45hpi8h735t" path="res://assets/models/items/potato_chips_potato_chips_salt_vinegar.res" id="1_0xbtw"]
+[ext_resource type="Script" uid="uid://ce7xl2fesyef6" path="res://resources/products/product_data.gd" id="1_w7sk7"]
+
+[resource]
+script = ExtResource("1_w7sk7")
+item_id = "chips_salt_vinegar"
+display_name = "Chips Salt & Vinegar"
+product_mesh = ExtResource("1_0xbtw")
+product_price = 2.49
+reorder_cost = 1.99
+barcode_transform = Transform3D(4.371138e-08, -0.9999999, -8.742276e-08, -0.9999999, -4.371138e-08, 1.5529402e-22, -3.8213705e-15, 8.742276e-08, -0.99999994, -0.023228873, 0.07758385, -0.048275605)
+spill_color = Color(0.88731176, 0.69069064, 0.5212846, 1)
+metadata/_custom_type_script = "uid://ce7xl2fesyef6"
