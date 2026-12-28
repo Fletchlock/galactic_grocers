@@ -1,8 +1,8 @@
 [gd_scene format=3 uid="uid://bstnqhfafsa1d"]
 
 [ext_resource type="Script" uid="uid://bpwulonp8m8mq" path="res://scripts/items/upc_positioning_tool.gd" id="1_085xp"]
-[ext_resource type="Resource" uid="uid://taypyp02isj1" path="res://resources/products/jar_strawberry_jam.tres" id="2_lojbm"]
-[ext_resource type="ArrayMesh" uid="uid://dliq1117w2imp" path="res://assets/models/items/jar_strawberry_jam_Cylinder_011.res" id="3_i8w07"]
+[ext_resource type="Resource" uid="uid://15hgfpvmlesx" path="res://resources/products/jar_dill_pickles.tres" id="2_lojbm"]
+[ext_resource type="ArrayMesh" uid="uid://7u2mg38j0kya" path="res://assets/models/items/jar_dill_pickles_dill_pickles.res" id="3_i8w07"]
 
 [node name="UPCPositioningTool" type="Node3D" unique_id=673440713]
 script = ExtResource("1_085xp")
@@ -12,4 +12,4 @@ product_data = ExtResource("2_lojbm")
 mesh = ExtResource("3_i8w07")
 
 [node name="BarcodeMarker" type="Marker3D" parent="." unique_id=606684403]
-transform = Transform3D(4.371138e-08, -0.9999999, -8.742276e-08, -0.9999999, -4.371138e-08, 1.5529402e-22, -3.8213705e-15, 8.742276e-08, -0.99999994, -0.000434177, 0.040692404, -0.04047741)
+transform = Transform3D(4.222195e-08, -0.9659257, 0.25881892, -0.9999999, -4.3711378e-08, 6.158846e-22, 1.1313333e-08, -0.25881892, -0.96592575, 0.0112631, 0.04999025, -0.0590731)

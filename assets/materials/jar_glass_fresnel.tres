@@ -1,0 +1,14 @@
+[gd_resource type="ShaderMaterial" format=3 uid="uid://ddav0h5x0yys3"]
+
+[ext_resource type="Shader" uid="uid://cwl0ihso8503q" path="res://assets/materials/jar_glass_fresnel.gdshader" id="1_g61ul"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_g61ul")
+shader_parameter/glass_color = Color(0.82, 0.94, 0.96, 1)
+shader_parameter/base_alpha = 0.06
+shader_parameter/edge_alpha = 0.55
+shader_parameter/fresnel_power = 2.80000004172336
+shader_parameter/edge_brightness = 0.15
+shader_parameter/roughness = 0.08
+shader_parameter/specular = 0.65

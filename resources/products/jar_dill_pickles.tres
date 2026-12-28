@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ProductData" format=3 uid="uid://15hgfpvmlesx"]
+
+[ext_resource type="Script" uid="uid://ce7xl2fesyef6" path="res://resources/products/product_data.gd" id="1_canl7"]
+[ext_resource type="ArrayMesh" uid="uid://7u2mg38j0kya" path="res://assets/models/items/jar_dill_pickles_dill_pickles.res" id="1_qo4be"]
+
+[resource]
+script = ExtResource("1_canl7")
+item_id = "dill_pickles"
+display_name = "Dill Pickles"
+product_mesh = ExtResource("1_qo4be")
+product_price = 3.29
+reorder_cost = 2.63
+barcode_transform = Transform3D(4.222195e-08, -0.9659257, 0.25881892, -0.9999999, -4.3711378e-08, 6.158846e-22, 1.1313333e-08, -0.25881892, -0.96592575, 0.0112631, 0.04999025, -0.0590731)
+metadata/_custom_type_script = "uid://ce7xl2fesyef6"
