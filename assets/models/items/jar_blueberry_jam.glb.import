@@ -40,6 +40,13 @@ materials/extract=0
 materials/extract_format=0
 materials/extract_path=""
 _subresources={
+"materials": {
+"m_glass_jar": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/jar_glass_fresnel.tres",
+"use_external/path": "uid://ddav0h5x0yys3"
+}
+},
 "meshes": {
 "jar_blueberry_jam_Cylinder_010": {
 "generate/lightmap_uv": 0,

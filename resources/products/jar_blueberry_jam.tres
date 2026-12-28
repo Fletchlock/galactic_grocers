@@ -1,7 +1,7 @@
 [gd_resource type="Resource" script_class="ProductData" format=3 uid="uid://b3nj54do6yt2r"]
 
 [ext_resource type="Script" uid="uid://ce7xl2fesyef6" path="res://resources/products/product_data.gd" id="1_6arnu"]
-[ext_resource type="ArrayMesh" uid="uid://r5762t0b6s7n" path="res://assets/models/items/jar_blueberry_jam_Cylinder_010.res" id="1_ebhd4"]
+[ext_resource type="ArrayMesh" uid="uid://b58nxh36ialow" path="res://assets/models/items/jar_blueberry_jam_Cylinder_010.res" id="1_ebhd4"]
 
 [resource]
 script = ExtResource("1_6arnu")
