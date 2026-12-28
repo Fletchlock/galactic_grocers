@@ -1,8 +1,8 @@
 [gd_scene format=3 uid="uid://bstnqhfafsa1d"]
 
 [ext_resource type="Script" uid="uid://bpwulonp8m8mq" path="res://scripts/items/upc_positioning_tool.gd" id="1_085xp"]
-[ext_resource type="Resource" uid="uid://b3nj54do6yt2r" path="res://resources/products/jar_blueberry_jam.tres" id="2_lojbm"]
-[ext_resource type="ArrayMesh" uid="uid://r5762t0b6s7n" path="res://assets/models/items/jar_blueberry_jam_Cylinder_010.res" id="3_i8w07"]
+[ext_resource type="Resource" uid="uid://taypyp02isj1" path="res://resources/products/jar_strawberry_jam.tres" id="2_lojbm"]
+[ext_resource type="ArrayMesh" uid="uid://dliq1117w2imp" path="res://assets/models/items/jar_strawberry_jam_Cylinder_011.res" id="3_i8w07"]
 
 [node name="UPCPositioningTool" type="Node3D" unique_id=673440713]
 script = ExtResource("1_085xp")
