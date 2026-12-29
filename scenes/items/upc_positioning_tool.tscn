@@ -1,8 +1,8 @@
 [gd_scene format=3 uid="uid://bstnqhfafsa1d"]
 
 [ext_resource type="Script" uid="uid://bpwulonp8m8mq" path="res://scripts/items/upc_positioning_tool.gd" id="1_085xp"]
-[ext_resource type="Resource" uid="uid://15hgfpvmlesx" path="res://resources/products/jar_dill_pickles.tres" id="2_lojbm"]
-[ext_resource type="ArrayMesh" uid="uid://7u2mg38j0kya" path="res://assets/models/items/jar_dill_pickles_dill_pickles.res" id="3_i8w07"]
+[ext_resource type="Resource" uid="uid://buqn3kkmaepfs" path="res://resources/products/salted_peanuts.tres" id="2_lojbm"]
+[ext_resource type="ArrayMesh" uid="uid://c7oqlt36suqcb" path="res://assets/models/items/salted_peanuts_dill_pickles_002.res" id="3_i8w07"]
 
 [node name="UPCPositioningTool" type="Node3D" unique_id=673440713]
 script = ExtResource("1_085xp")
