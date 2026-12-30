@@ -78,6 +78,11 @@ const TRIM_COLOURS: Array[Color] = [
 @export var steering_speed: float = 8.0
 @export var steering_lookahead: float = 2.0
 @export var steering_multiplier: float = 2.0
+
+@export_group("Reverse Steering")
+@export var reverse_steering_lookahead: float = 1.0
+@export var reverse_steering_multiplier: float = 1.2
+@export var reverse_max_steering_angle: float = 24.0
 @export var reverse_turn_in_distance: float = 1.8
 @export var reverse_straighten_distance: float = 2.0
 
@@ -886,12 +891,17 @@ func _update_wheel_rotation(distance: float) -> void:
 
 
 func _update_path_steering(delta: float) -> void:
+	var reversing: bool = current_state == State.REVERSING
+	var lookahead: float = reverse_steering_lookahead if reversing else steering_lookahead
+	var multiplier: float = reverse_steering_multiplier if reversing else steering_multiplier
+	var angle_limit: float = reverse_max_steering_angle if reversing else max_steering_angle
+
 	var current_direction: Vector3 = _get_route_direction(
 		route_progress
 	)
 
 	var future_direction: Vector3 = _get_route_direction(
-		route_progress + steering_lookahead
+		route_progress + lookahead
 	)
 
 	var turn_angle: float = current_direction.signed_angle_to(
@@ -899,16 +909,16 @@ func _update_path_steering(delta: float) -> void:
 		Vector3.UP
 	)
 
-	if current_state == State.REVERSING:
+	if reversing:
 		turn_angle = -turn_angle
 
 	var target_steering: float = clampf(
-		rad_to_deg(turn_angle) * steering_multiplier,
-		-max_steering_angle,
-		max_steering_angle
+		rad_to_deg(turn_angle) * multiplier,
+		-angle_limit,
+		angle_limit
 	)
 
-	if current_state == State.REVERSING:
+	if reversing:
 		var remaining_distance: float = route_length - route_progress
 
 		# Gradually introduce steering when backing out.
