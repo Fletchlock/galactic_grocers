@@ -1,7 +1,7 @@
 [gd_resource type="Resource" script_class="ProductData" format=3 uid="uid://buqn3kkmaepfs"]
 
 [ext_resource type="Script" uid="uid://ce7xl2fesyef6" path="res://resources/products/product_data.gd" id="1_kvu0d"]
-[ext_resource type="ArrayMesh" uid="uid://c7oqlt36suqcb" path="res://assets/models/items/salted_peanuts_dill_pickles_002.res" id="1_xe3qd"]
+[ext_resource type="ArrayMesh" uid="uid://bbp2udxha3a7w" path="res://assets/models/items/salted_peanuts_dill_pickles_002.res" id="1_xe3qd"]
 
 [resource]
 script = ExtResource("1_kvu0d")
