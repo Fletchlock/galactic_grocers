@@ -660,7 +660,7 @@ func customer_arrived_at_checkout(customer: ShopperAI) -> void:
 	sync_checkout_ready_to_finish.rpc(false)
 
 	unscanned_items = customer.purchased_items.duplicate()
-	_reset_checkout_display.rpc()
+	_reset_checkout_display.rpc(unscanned_items.size())
 	_clear_grid(checkout_grid)
 
 	for product: ProductData in customer.purchased_items:
@@ -927,7 +927,10 @@ func _play_checkout_finished() -> void:
 # Checkout Display RPC's
 
 @rpc("authority", "call_local", "reliable")
-func _reset_checkout_display() -> void:
+func _reset_checkout_display(basket_size: int) -> void:
+	# Both peers need the same capacity for bag placement previews.
+	checkout_grid.checkout_item_count = basket_size
+	bag_grid.checkout_item_count = basket_size
 	checkout_display.start_checkout()
 
 
