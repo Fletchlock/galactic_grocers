@@ -26,8 +26,15 @@ var selected_shopper_mesh: Mesh = null
 
 # Shopping
 @export_group("Shopping")
-@export var shopping_min_points: int = 2
-@export var shopping_max_points: int = 5
+@export_range(1, 24) var shopping_min_points: int = 2
+@export_range(1, 24) var shopping_start_max_points: int = 3
+@export_range(1, 24) var shopping_max_points: int = 6
+@export_range(1, 24) var shopping_min_quantity: int = 1
+@export_range(1, 24) var shopping_start_max_quantity: int = 2
+@export_range(1, 24) var shopping_max_quantity: int = 4
+## Increase both upper limits by one every N days. Zero disables growth.
+@export_range(0, 30) var shopping_growth_interval_days: int = 2
+
 @export var shopping_idle_min: float = 1.0
 @export var shopping_idle_max: float = 3.0
 @export var shopping_start_delay_min: float = 1.0
@@ -383,6 +390,22 @@ func collect_shopping_points() -> void:
 		shopping_points.append(child as Node3D)
 
 
+func _shopping_limit(start_limit: int, final_limit: int) -> int:
+	var days_elapsed: int = maxi(0, DayManager.current_day - 1)
+	var growth: int = 0
+	if shopping_growth_interval_days > 0:
+		growth = floori(float(days_elapsed) / float(shopping_growth_interval_days))
+	return mini(start_limit + growth, final_limit)
+
+
+func _has_listed_product(product: ProductData) -> bool:
+	for point: Node3D in shopping_list:
+		var listed: ProductData = point.get("product_data") as ProductData
+		if listed != null and listed.item_id == product.item_id:
+			return true
+	return false
+
+
 func start_shopping() -> void:
 	shopping_list.clear()
 	missed_shopping_items = 0
@@ -399,7 +422,7 @@ func start_shopping() -> void:
 		available_points.shuffle()
 
 		var max_points: int = mini(
-			shopping_max_points,
+			_shopping_limit(shopping_start_max_points, shopping_max_points),
 			available_points.size()
 		)
 
@@ -413,8 +436,13 @@ func start_shopping() -> void:
 			max_points
 		)
 
-		for i: int in range(shopping_count):
-			shopping_list.append(available_points[i])
+		for point: Node3D in available_points:
+			var product: ProductData = point.get("product_data") as ProductData
+			if product == null or _has_listed_product(product):
+				continue
+			shopping_list.append(point)
+			if shopping_list.size() == shopping_count:
+				break
 
 	if shopping_list.is_empty():
 		push_warning("Shopper has an empty shopping list.")
@@ -428,7 +456,7 @@ func start_shopping() -> void:
 func go_to_next_shopping_point() -> void:
 	if current_shopping_index >= shopping_list.size():
 		if experience != null:
-			if missed_shopping_items == 0 and purchased_items.size() == shopping_list.size():
+			if missed_shopping_items == 0:
 				experience.increase(
 					ShopperExperience.ALL_ITEMS_FOUND_BONUS,
 					"Found all shopping items"
@@ -474,7 +502,7 @@ func try_replace_failed_shopping_point() -> bool:
 			candidate.get("product_data") as ProductData
 		)
 
-		if candidate_product == null:
+		if candidate_product == null or _has_listed_product(candidate_product):
 			continue
 
 		var candidate_quantity: int = int(candidate.get("quantity"))
@@ -579,17 +607,22 @@ func _on_shopping_idle(delta: float) -> void:
 
 
 func _take_shopping_product() -> void:
-	var purchased_product: ProductData = null
+	var wanted: int = 1
+	if not tutorial_shopper:
+		var limit: int = _shopping_limit(shopping_start_max_quantity, shopping_max_quantity)
+		wanted = randi_range(mini(shopping_min_quantity, limit), limit)
 
-	if is_instance_valid(current_shopping_point):
-		if current_shopping_point.has_method("ai_take_product"):
-			purchased_product = (
-				current_shopping_point.ai_take_product()
-			)
+	# One grab animation per stop. Accept what's left on a partially stocked shelf.
+	var purchased_product: ProductData = null
+	if is_instance_valid(current_shopping_point) and current_shopping_point.has_method("ai_take_product"):
+		for unit_index: int in range(wanted):
+			var unit: ProductData = current_shopping_point.ai_take_product()
+			if unit == null:
+				break
+			purchased_items.append(unit)
+			purchased_product = unit
 
 	if purchased_product != null:
-		purchased_items.append(purchased_product)
-
 		if is_multiplayer_authority() and is_instance_valid(current_shopping_point):
 			shopping_at_point.emit(
 				self,
@@ -884,6 +917,7 @@ func handle_stuck() -> void:
 		if try_replace_failed_shopping_point():
 			go_to_next_shopping_point()
 		else:
+			missed_shopping_items += 1
 			current_shopping_index += 1
 			go_to_next_shopping_point()
 	
