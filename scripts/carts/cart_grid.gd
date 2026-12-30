@@ -48,6 +48,12 @@ var cached_fit_product: ProductData = null
 var cached_fit_position: Vector3 = Vector3.INF
 var cached_fit_scale: float = 1.0
 var fit_cache_valid: bool = false
+# Regular checkouts must accommodate every item already taken from stock.
+var checkout_item_count: int = 0:
+	set(value):
+		checkout_item_count = value
+		_invalidate_fit_cache()
+
 var _candidate_scale: float = 1.0
 
 
@@ -153,7 +159,7 @@ func get_last_item() -> ProductData:
 
 
 func is_full() -> bool:
-	return cart_items.size() >= max_items
+	return cart_items.size() >= maxi(max_items, checkout_item_count)
 
 
 func _can_fit_product(product: ProductData) -> bool:
@@ -233,6 +239,13 @@ func _find_position_for_new_item(product: ProductData) -> Vector3:
 	var step: float = maxf(shrink_step, 0.01)
 	var scale_factor: float = 1.0
 
+	# Leave room for the rest of a large basket before the first bulky item lands.
+	if checkout_item_count > 0 and allow_item_shrinking and bounds.has_volume():
+		var volume_per_item: float = bounds.get_volume() / float(checkout_item_count)
+		var item_volume: float = base_size.x * base_size.y * base_size.z
+		scale_factor = minf(1.0, pow(volume_per_item * 0.55 / item_volume, 1.0 / 3.0))
+		minimum = minf(minimum, scale_factor)
+
 	while true:
 		var product_size: Vector3 = base_size * scale_factor
 		# Prefer strict placement first; overlap is only a fallback.
@@ -247,7 +260,30 @@ func _find_position_for_new_item(product: ProductData) -> Vector3:
 			break
 		scale_factor = maxf(minimum, scale_factor - step)
 
+	if checkout_item_count > cart_items.size() and bounds.has_volume():
+		# If bulky items fill the grid, allow the stack to extend above its rim.
+		_candidate_scale = minf(minimum, minf(bounds.size.x / base_size.x, bounds.size.z / base_size.z))
+		return _checkout_overflow_position(base_size * _candidate_scale, bounds)
+
 	return Vector3.INF
+
+
+func _checkout_overflow_position(size: Vector3, bounds: AABB) -> Vector3:
+	var best: Vector3 = Vector3.INF
+	for x: float in [bounds.position.x + size.x * 0.5, bounds.end.x - size.x * 0.5]:
+		for z: float in [bounds.position.z + size.z * 0.5, bounds.end.z - size.z * 0.5]:
+			var bottom: float = bounds.position.y
+			for index: int in range(item_positions.size()):
+				var other: Vector3 = item_positions[index]
+				var other_size: Vector3 = _get_placed_item_size(index)
+				if absf(x - other.x) >= (size.x + other_size.x) * 0.5:
+					continue
+				if absf(z - other.z) >= (size.z + other_size.z) * 0.5:
+					continue
+				bottom = maxf(bottom, other.y + other_size.y * 0.5 + vertical_spacing)
+			if bottom + size.y * 0.5 < best.y:
+				best = Vector3(x, bottom + size.y * 0.5, z)
+	return best
 
 
 func _find_position_at_size(product_size: Vector3, bounds: AABB, overlap: float) -> Vector3:
