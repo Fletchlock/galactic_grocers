@@ -24,6 +24,7 @@ class_name Spill
 @export_range(0.0, 1.0, 0.05)
 var missed_target_cleaning_multiplier: float = 0.2
 
+@onready var shopper_area: Area3D = $ShopperArea
 @onready var spill_mesh: MeshInstance3D = $SpillMesh
 @onready var cleaning_bubbles: GPUParticles3D = $CleaningBubbles
 @onready var cleaning_target: Node3D = $CleaningTarget
@@ -49,6 +50,7 @@ var target_destination: Vector3 = Vector3.ZERO
 var target_rng: RandomNumberGenerator = RandomNumberGenerator.new()
 
 var growth_tween: Tween = null
+var _exempt_shopper_ids: Dictionary[int, bool] = {}
 
 
 func _ready() -> void:
@@ -84,6 +86,32 @@ func _ready() -> void:
 		Vector3.ONE,
 		growth_duration
 	).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+
+
+# Called only by the server after spawning the spill.
+func start_shopper_detection(creator: ShopperAI) -> void:
+	_exempt_shopper_ids[creator.get_instance_id()] = true
+	shopper_area.body_entered.connect(_on_shopper_entered)
+
+	# Cleaning can interrupt the growth tween without removing the spill.
+	await get_tree().create_timer(growth_duration, false).timeout
+	shopper_area.monitoring = true
+
+
+func _on_shopper_entered(body: Node3D) -> void:
+	var shopper: ShopperAI = body as ShopperAI
+	if shopper == null or shopper.experience == null or is_queued_for_deletion():
+		return
+
+	var shopper_id: int = shopper.get_instance_id()
+	if _exempt_shopper_ids.has(shopper_id):
+		return
+
+	_exempt_shopper_ids[shopper_id] = true
+	shopper.experience.decrease(
+		ShopperExperience.SPILL_PENALTY,
+		"Walked through a spill"
+	)
 
 
 func _process(delta: float) -> void:
