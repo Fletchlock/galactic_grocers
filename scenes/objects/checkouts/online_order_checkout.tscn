@@ -19,7 +19,7 @@
 [ext_resource type="Texture2D" uid="uid://ifkotnnto2y6" path="res://assets/images/order_notify_bg_dk_grey.png" id="15_u1y1d"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_2bvqw"]
-size = Vector3(0.55869305, 0.6477559, 0.5302943)
+size = Vector3(0.55869305, 0.6477559, 0.569036)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_6aigx"]
 size = Vector3(1.2986145, 0.91012573, 1.0891113)
@@ -31,7 +31,7 @@ size = Vector3(0.31628418, 0.06137085, 0.7788086)
 size = Vector3(0.8942566, 0.8727646, 2.000702)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_n1x75"]
-size = Vector3(0.2253418, 0.06454468, 0.13761902)
+size = Vector3(0.34310913, 0.10258484, 0.33659935)
 
 [sub_resource type="QuadMesh" id="QuadMesh_sgntm"]
 size = Vector2(1.4, 1)
@@ -105,11 +105,11 @@ metadata/_custom_type_script = "uid://cjpcpdqhqpcgo"
 
 [node name="InteractionArea" type="Area3D" parent="OrderGrid" unique_id=2127909686]
 transform = Transform3D(0.86200666, 0, -0.506897, 0, 1, 0, 0.506897, 0, 0.86200666, 0.21956176, 0, -0.13748562)
-collision_layer = 0
+collision_layer = 256
 collision_mask = 0
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="OrderGrid/InteractionArea" unique_id=1039239870]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.37559816, 0.32127488, 0.32874835)
+transform = Transform3D(0.9882226, 0, 0.15302506, 0, 1, 0, -0.15302506, 0, 0.9882226, 0.3753784, 0.32127488, 0.3273282)
 shape = SubResource("BoxShape3D_2bvqw")
 debug_color = Color(0.9847451, 0.4989375, 0.4725191, 1)
 
@@ -166,7 +166,7 @@ collision_mask = 0
 script = ExtResource("6_65q3u")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="AcceptOrderArea" unique_id=220158339]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.052612305, 0.033187866, -0.0013046265)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.103378296, 0.052207947, -0.06542683)
 shape = SubResource("BoxShape3D_n1x75")
 
 [node name="ScanArea" type="Area3D" parent="." unique_id=25647097]
