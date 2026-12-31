@@ -18,7 +18,7 @@
 [ext_resource type="ArrayMesh" uid="uid://d2gg3i2c8hsij" path="res://assets/models/objects/hightlight_cube_highlight_cube.res" id="16_mq1vg"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_ibuna"]
-size = Vector3(0.6973034, 0.487508, 0.848284)
+size = Vector3(0.58741176, 0.6254679, 0.6460157)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_36puo"]
 size = Vector3(0.25323957, 0.43623805, 0.51475644)
@@ -148,7 +148,7 @@ metadata/_custom_type_script = "uid://c775jll8k0omd"
 collision_layer = 257
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="CheckoutGrid/InteractionArea" unique_id=437933255]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.379167, 0.24115086, 0.42657793)
+transform = Transform3D(0.9621739, 0, -0.27243608, 0, 1, 0, 0.27243608, 0, 0.9621739, 0.3770619, 0.31013083, 0.36258996)
 shape = SubResource("BoxShape3D_ibuna")
 debug_color = Color(0.9847451, 0.4989375, 0.4725191, 1)
 
