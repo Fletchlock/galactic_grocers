@@ -34,6 +34,16 @@ var available_products: Array[ProductData] = []
 @export_range(0, 23) var order_start_hour: int = 8
 @export_range(1, 24) var order_end_hour: int = 21
 
+@export_group("Solo Order Traffic")
+@export var solo_interval_min: float = 60.0
+@export var solo_interval_max: float = 100.0
+@export var solo_minimum_gap: float = 40.0
+@export var solo_recovery: float = 90.0
+@export var solo_day_growth: float = 0.05
+@export var solo_max_day_multiplier: float = 1.50
+@export var solo_lunch_multiplier: float = 1.20
+@export var solo_evening_multiplier: float = 1.25
+
 @export_group("Base Order Traffic")
 @export var order_interval_min: float = 40.0
 @export var order_interval_max: float = 70.0
@@ -46,12 +56,15 @@ var available_products: Array[ProductData] = []
 
 @export_group("Player Scaling")
 @export var traffic_increase_per_player: float = 0.20
-@export var extra_orders_per_player: int = 1
 
-@export_group("Order Capacity")
-@export var starting_max_orders: int = 1
-@export var extra_orders_every_n_days: int = 3
-@export var max_outstanding_orders: int = 10
+# Each row covers five days. Columns are for one through four players.
+const ORDER_CAPACITY: Array[Vector4i] = [
+	Vector4i(1, 2, 3, 4),
+	Vector4i(2, 3, 4, 5),
+	Vector4i(2, 4, 5, 6),
+	Vector4i(3, 4, 6, 7),
+	Vector4i(3, 5, 6, 8), # Day 21 onward
+]
 
 @export_group("Time Of Day")
 @export_range(0, 23) var morning_end_hour: int = 11
@@ -368,12 +381,23 @@ func get_player_count() -> int:
 	return clampi(multiplayer.get_peers().size() + 1, 1, 4)
 
 
+# Two players get the midpoint. Larger teams keep the original pacing.
+func _traffic_setting(solo_value: float, team_value: float) -> float:
+	match get_player_count():
+		1:
+			return solo_value
+		2:
+			return lerpf(solo_value, team_value, 0.5)
+		_:
+			return team_value
+
+
 func get_day_traffic_multiplier() -> float:
 	var days_elapsed: int = maxi(0, DayManager.current_day - 1)
 
 	return minf(
-		1.0 + day_growth_rate * float(days_elapsed),
-		max_day_traffic_multiplier
+		1.0 + _traffic_setting(solo_day_growth, day_growth_rate) * float(days_elapsed),
+		_traffic_setting(solo_max_day_multiplier, max_day_traffic_multiplier)
 	)
 
 
@@ -390,13 +414,13 @@ func get_time_of_day_multiplier() -> float:
 		return morning_multiplier
 
 	if hour < lunch_end_hour:
-		return lunch_multiplier
+		return _traffic_setting(solo_lunch_multiplier, lunch_multiplier)
 
 	if hour < afternoon_end_hour:
 		return afternoon_multiplier
 
 	if hour < evening_end_hour:
-		return evening_multiplier
+		return _traffic_setting(solo_evening_multiplier, evening_multiplier)
 
 	return closing_multiplier
 
@@ -413,36 +437,21 @@ func get_order_traffic_multiplier() -> float:
 
 func get_current_max_orders() -> int:
 	var days_elapsed: int = maxi(0, DayManager.current_day - 1)
-
-	var day_bonus: int = 0
-
-	if extra_orders_every_n_days > 0:
-		day_bonus = floori(
-			float(days_elapsed) / float(extra_orders_every_n_days)
-		)
-
-	var player_bonus: int = (
-		(get_player_count() - 1) * extra_orders_per_player
-	)
-
-	return clampi(
-		starting_max_orders + day_bonus + player_bonus,
-		1,
-		maxi(1, max_outstanding_orders)
-	)
+	var tier: int = mini(floori(float(days_elapsed) / 5.0), ORDER_CAPACITY.size() - 1)
+	return ORDER_CAPACITY[tier][get_player_count() - 1]
 
 
 func set_next_order_timer() -> void:
 	var multiplier: float = get_order_traffic_multiplier()
 
 	var minimum: float = maxf(
-		minimum_order_gap,
-		order_interval_min / multiplier
+		_traffic_setting(solo_minimum_gap, minimum_order_gap),
+		_traffic_setting(solo_interval_min, order_interval_min) / multiplier
 	)
 
 	var maximum: float = maxf(
 		minimum,
-		order_interval_max / multiplier
+		_traffic_setting(solo_interval_max, order_interval_max) / multiplier
 	)
 
 	order_spawn_timer = randf_range(minimum, maximum)
@@ -531,16 +540,36 @@ func _get_order_reorder_cost(order: OrderData) -> float:
 	return total
 
 
+# X is the number of distinct products, Y is the quantity per product.
+func _get_order_size_limits() -> Vector2i:
+	var day: int = DayManager.current_day
+	var product_limit: int = 3
+	var quantity_limit: int = 1
+
+	if day >= 10:
+		product_limit = max_products
+	elif day >= 5:
+		product_limit = 4
+
+	if day >= 7:
+		quantity_limit = max_items
+	elif day >= 3:
+		quantity_limit = 2
+
+	return Vector2i(
+		clampi(product_limit, min_products, max_products),
+		clampi(quantity_limit, min_items, max_items)
+	)
+
+
 func _create_order() -> OrderData:
 	var order: OrderData = OrderData.new()
 
 	order.order_id = next_order_id
 	next_order_id += 1
 
-	var item_count: int = randi_range(
-		min_products,
-		max_products
-	)
+	var limits: Vector2i = _get_order_size_limits()
+	var item_count: int = randi_range(min_products, limits.x)
 
 	var products: Array[ProductData] = available_products.duplicate()
 	products.shuffle()
@@ -554,10 +583,7 @@ func _create_order() -> OrderData:
 		var item: OrderItem = OrderItem.new()
 
 		item.product = products[i]
-		item.quantity = randi_range(
-			min_items,
-			max_items
-		)
+		item.quantity = randi_range(min_items, limits.y)
 
 		order.items.append(item)
 
@@ -1558,7 +1584,7 @@ func pack_order(order: OrderData) -> bool:
 
 	collected_order_stock.erase(order.order_id)
 
-	recovery_timer = completion_recovery
+	recovery_timer = _traffic_setting(solo_recovery, completion_recovery)
 
 	order_updated.emit(order)
 	_sync_orders(order)
