@@ -127,6 +127,8 @@ var _last_results_second: int = -1
 
 
 func _ready() -> void:
+	MusicManager.play_level_music("basketcart")
+	
 	_capture_ring_templates()
 	_register_existing_carts()
 

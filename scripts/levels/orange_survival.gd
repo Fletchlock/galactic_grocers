@@ -145,6 +145,8 @@ var last_results_second: int = -1
 # ============================================================
 
 func _ready() -> void:
+	MusicManager.play_level_music("orange_survival")
+	
 	black_screen.color = Color.BLACK
 	black_screen.modulate.a = 1.0
 	black_screen.show()

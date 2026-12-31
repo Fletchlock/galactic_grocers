@@ -133,6 +133,8 @@ var obstacle_spawning_active: bool = false
 # ============================================================
 
 func _ready() -> void:
+	MusicManager.play_level_music("conveyor_showdown")
+	
 	black_screen.color = Color.BLACK
 	black_screen.modulate.a = 1.0
 	black_screen.show()

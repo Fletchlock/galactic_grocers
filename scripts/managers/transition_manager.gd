@@ -133,10 +133,14 @@ func _prepare_transition(id: int) -> void:
 	transitioning = true
 	fade_rect.modulate.a = 1.0
 
-	# Stop player replication before unloading the level.
+	# Stop minigame music before unloading a minigame.
 	var level: Node = LevelManager.current_level
 
 	if is_instance_valid(level):
+		if MinigameManager.is_minigame_scene(level.scene_file_path):
+			MusicManager.stop_level_music()
+
+		# Stop player replication before unloading the level.
 		var player_container: Node = level.get_node_or_null("Players")
 
 		if player_container != null:
