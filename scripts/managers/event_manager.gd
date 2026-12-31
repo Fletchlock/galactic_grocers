@@ -2,7 +2,7 @@ extends Node
 
 
 @export_group("Spill Events")
-@export_range(0.0, 100.0, 1.0) var spill_chance: float = 10.0
+@export_range(0.0, 100.0, 1.0) var spill_chance: float = 6.0
 @export var spill_cooldown: float = 0.0
 @export var max_active_spills: int = 20
 

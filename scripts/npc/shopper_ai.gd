@@ -28,12 +28,12 @@ var selected_shopper_mesh: Mesh = null
 @export_group("Shopping")
 @export_range(1, 24) var shopping_min_points: int = 2
 @export_range(1, 24) var shopping_start_max_points: int = 3
-@export_range(1, 24) var shopping_max_points: int = 6
+@export_range(1, 24) var shopping_max_points: int = 5
 @export_range(1, 24) var shopping_min_quantity: int = 1
 @export_range(1, 24) var shopping_start_max_quantity: int = 2
 @export_range(1, 24) var shopping_max_quantity: int = 4
 ## Increase both upper limits by one every N days. Zero disables growth.
-@export_range(0, 30) var shopping_growth_interval_days: int = 2
+@export_range(0, 30) var shopping_growth_interval_days: int = 3
 
 @export var shopping_idle_min: float = 1.0
 @export var shopping_idle_max: float = 3.0
