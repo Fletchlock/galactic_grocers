@@ -10,6 +10,7 @@ const DEFAULT_RATING: float = 2.5
 const OUT_OF_STOCK_PENALTY: float = 0.3
 const ALL_ITEMS_FOUND_BONUS: float = 0.3
 const CHECKOUT_BELL_PENALTY: float = 0.1
+const SPILL_PENALTY: float = 0.2
 
 
 var rating: float = DEFAULT_RATING

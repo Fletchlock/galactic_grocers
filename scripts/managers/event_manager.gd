@@ -144,10 +144,12 @@ func on_shopper_at_point(
 		"spill_color": product.spill_color
 	}
 
-	var spill: Node = event_spawner.spawn(spawn_data)
+	var spill: Spill = event_spawner.spawn(spawn_data) as Spill
 
 	if spill == null:
 		return
+
+	spill.start_shopper_detection(shopper)
 
 	# The spill was successfully created.
 	# Remove one additional product from the display.
