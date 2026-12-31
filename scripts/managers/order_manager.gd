@@ -35,10 +35,10 @@ var available_products: Array[ProductData] = []
 @export_range(1, 24) var order_end_hour: int = 21
 
 @export_group("Solo Order Traffic")
-@export var solo_interval_min: float = 60.0
-@export var solo_interval_max: float = 100.0
-@export var solo_minimum_gap: float = 40.0
-@export var solo_recovery: float = 90.0
+@export var solo_interval_min: float = 50.0
+@export var solo_interval_max: float = 80.0
+@export var solo_minimum_gap: float = 30.0
+@export var solo_recovery: float = 60.0
 @export var solo_day_growth: float = 0.05
 @export var solo_max_day_multiplier: float = 1.50
 @export var solo_lunch_multiplier: float = 1.20
