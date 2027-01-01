@@ -1,5 +1,6 @@
 [gd_scene format=3 uid="uid://deyfrs40mkks3"]
 
+[ext_resource type="Script" uid="uid://ip3itnf7ilhi" path="res://scripts/levels/basketcart_score_audio.gd" id="score_audio"]
 [ext_resource type="Shader" uid="uid://uveepenscnl6" path="res://scenes/levels/star_material.gdshader" id="1_168xw"]
 [ext_resource type="Script" uid="uid://nre7s2smo4ws" path="res://scripts/levels/basketcart.gd" id="1_tao0e"]
 [ext_resource type="Script" uid="uid://bhp6c3qu34ini" path="res://scripts/levels/basketcart_ice_controller.gd" id="2_iciau"]
@@ -399,3 +400,6 @@ ridge_opacity = 0.14
 drift_opacity = 0.13
 
 [node name="BasketCartUFO" parent="." unique_id=161335002 instance=ExtResource("ufo")]
+
+[node name="ScoreAudio" type="Node" parent="."]
+script = ExtResource("score_audio")

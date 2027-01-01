@@ -1272,6 +1272,7 @@ func _detect_cart_ring_crossings() -> void:
 				"ring_id": spawn_id,
 				"cart_id": cart_id,
 				"thrower_id": thrower_id,
+				"ring_position": ring.global_position,
 				"points": int(ring.get_meta("ring_type", 10)),
 				"crossing_time": _get_scoring_time(),
 				"thrower_inside_at_crossing": bool(
@@ -1429,18 +1430,20 @@ func _resolve_pending_scores() -> void:
 		_award_ring_points(
 			thrower_id,
 			int(pending["points"]),
-			int(pending["ring_id"])
+			int(pending["ring_id"]),
+			pending["ring_position"]
 		)
 
 
 func _award_ring_points(
 	peer_id: int,
 	points: int,
-	spawn_id: int
+	spawn_id: int,
+	ring_position: Vector3
 ) -> void:
 	_scores[peer_id] = int(_scores.get(peer_id, 0)) + points
 
-	_sync_scores.rpc(_scores.duplicate(true))
+	_sync_scores.rpc(_scores.duplicate(true), peer_id, points, ring_position)
 	_begin_scored_ring_exit(spawn_id)
 
 	print(
@@ -1453,7 +1456,13 @@ func _award_ring_points(
 
 
 @rpc("authority", "call_local", "reliable")
-func _sync_scores(score_data: Dictionary) -> void:
+func _sync_scores(
+	score_data: Dictionary,
+	scorer_id: int,
+	points: int,
+	ring_position: Vector3
+) -> void:
+	$ScoreAudio.play_score(scorer_id, points, ring_position)
 	_scores = score_data.duplicate(true)
 	_update_score_label()
 
