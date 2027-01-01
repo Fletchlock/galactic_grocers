@@ -110,7 +110,8 @@ func _on_shopper_entered(body: Node3D) -> void:
 	_exempt_shopper_ids[shopper_id] = true
 	shopper.experience.decrease(
 		ShopperExperience.SPILL_PENALTY,
-		"Walked through a spill"
+		"Walked through a spill",
+		ShopperExperience.Reaction.ANNOYED
 	)
 
 

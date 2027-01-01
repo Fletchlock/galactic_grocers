@@ -2,6 +2,12 @@ class_name ShopperExperience
 extends RefCounted
 
 
+signal reaction_requested(reaction: Reaction)
+
+# Matches the sprite sheet in reading order.
+enum Reaction { NONE = -1, HAPPY, DISAPPOINTED, ANNOYED, IMPATIENT }
+
+
 const MIN_RATING: float = 0.0
 const MAX_RATING: float = 5.0
 const DEFAULT_RATING: float = 2.5
@@ -22,12 +28,20 @@ func _init(starting_rating: float = DEFAULT_RATING) -> void:
 	rating = _normalize_rating(starting_rating)
 
 
-func change_rating(amount: float, reason: String) -> void:
+func change_rating(
+	amount: float,
+	reason: String,
+	reaction: Reaction = Reaction.NONE
+) -> void:
 	if submitted:
 		return
 
 	var previous_rating: float = rating
 	rating = _normalize_rating(rating + amount)
+
+	# Shoppers can still react at the rating limits.
+	if reaction != Reaction.NONE:
+		reaction_requested.emit(reaction)
 
 	if is_equal_approx(previous_rating, rating):
 		return
@@ -35,12 +49,20 @@ func change_rating(amount: float, reason: String) -> void:
 	events.append("%s: %+.1f" % [reason, rating - previous_rating])
 
 
-func increase(amount: float, reason: String) -> void:
-	change_rating(absf(amount), reason)
+func increase(
+	amount: float,
+	reason: String,
+	reaction: Reaction = Reaction.NONE
+) -> void:
+	change_rating(absf(amount), reason, reaction)
 
 
-func decrease(amount: float, reason: String) -> void:
-	change_rating(-absf(amount), reason)
+func decrease(
+	amount: float,
+	reason: String,
+	reaction: Reaction = Reaction.NONE
+) -> void:
+	change_rating(-absf(amount), reason, reaction)
 
 
 func _normalize_rating(value: float) -> float:
