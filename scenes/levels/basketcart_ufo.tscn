@@ -1,0 +1,101 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" uid="uid://bp1dt2khoju7x" path="res://scripts/levels/basketcart_ufo.gd" id="controller"]
+[ext_resource type="ArrayMesh" uid="uid://b173vf8hxfeqq" path="res://assets/models/objects/ufo_drone_Cylinder_005.res" id="1_gskgb"]
+[ext_resource type="Shader" uid="uid://c1xirpity4fdg" path="res://beam_cone.gdshader" id="2_w6yxi"]
+[ext_resource type="Shader" uid="uid://ce6iv43ip7wn" path="res://scenes/objects/energy_rings.gdshader" id="4_w6yxi"]
+[ext_resource type="AudioStream" uid="uid://bbuf6k6nw3lro" path="res://assets/sounds/UFO_Beam.wav" id="5_h06iv"]
+[ext_resource type="AudioStream" uid="uid://b7nyt733ujj4m" path="res://assets/sounds/UFO_Idle_Loop.wav" id="8_vwuvk"]
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_6aigx"]
+top_radius = 0.09
+radial_segments = 48
+rings = 8
+cap_top = false
+cap_bottom = false
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_km81x"]
+render_priority = 0
+shader = ExtResource("2_w6yxi")
+shader_parameter/beam_color = Color(0.05, 0.85, 1, 1)
+shader_parameter/beam_opacity = 0.18
+shader_parameter/swirl_speed = 3.0000001425
+shader_parameter/swirl_density = 8.0000003325
+shader_parameter/glow_strength = 2.0
+shader_parameter/bottom_fade_height = 0.35
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_hd853"]
+top_radius = 0.09
+rings = 32
+cap_top = false
+cap_bottom = false
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_7ajv0"]
+render_priority = 0
+shader = ExtResource("4_w6yxi")
+shader_parameter/ring_color = Color(0.90018815, 0.92745, 1.540184e-06, 1)
+shader_parameter/ring_count = 4.0
+shader_parameter/ring_speed = 1.0000000475
+shader_parameter/ring_width = 0.045
+shader_parameter/ring_brightness = 3.0
+shader_parameter/ring_opacity = 0.48
+
+[sub_resource type="StandardMaterial3D" id="warning"]
+shading_mode = 0
+albedo_color = Color(1, 0.47, 0.04, 1)
+emission_enabled = true
+emission = Color(1, 0.35, 0.02, 1)
+emission_energy_multiplier = 1.6
+
+[sub_resource type="TorusMesh" id="circle"]
+material = SubResource("warning")
+inner_radius = 0.965
+outer_radius = 1.0
+rings = 64
+ring_segments = 6
+
+[node name="BasketCartUFO" type="Node3D"]
+script = ExtResource("controller")
+
+[node name="Ship" type="Node3D" parent="."]
+
+[node name="Saucer" type="MeshInstance3D" parent="Ship"]
+mesh = ExtResource("1_gskgb")
+cast_shadow = 0
+
+[node name="Hum" type="AudioStreamPlayer3D" parent="Ship"]
+stream = ExtResource("8_vwuvk")
+bus = &"SFX"
+unit_size = 14.0
+volume_db = -16.0
+max_distance = 85.0
+pitch_scale = 0.75
+
+[node name="BeamSound" type="AudioStreamPlayer3D" parent="Ship"]
+stream = ExtResource("5_h06iv")
+bus = &"SFX"
+unit_size = 14.0
+volume_db = -10.0
+max_distance = 55.0
+
+[node name="Beam" type="Node3D" parent="Ship"]
+
+[node name="BeamCone" type="MeshInstance3D" parent="Ship/Beam" unique_id=897764468]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1, 0)
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_6aigx")
+surface_material_override/0 = SubResource("ShaderMaterial_km81x")
+
+[node name="EnergyRings" type="MeshInstance3D" parent="Ship/Beam" unique_id=988778023]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1, 0)
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_hd853")
+surface_material_override/0 = SubResource("ShaderMaterial_7ajv0")
+
+[node name="Warning" type="MeshInstance3D" parent="."]
+mesh = SubResource("circle")
+cast_shadow = 0
+
+[node name="Countdown" type="MeshInstance3D" parent="Warning"]
+mesh = SubResource("circle")
+cast_shadow = 0
