@@ -570,6 +570,7 @@ func checkout_scanning_completed() -> void:
 	checkout_completed.emit(purchase_total)
 	
 	if experience != null:
+		experience.react_at_checkout()
 		ReputationManager.submit_experience(experience)
 	
 	var checkout: Checkout = (
