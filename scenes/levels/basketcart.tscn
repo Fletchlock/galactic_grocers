@@ -17,16 +17,8 @@
 [ext_resource type="ArrayMesh" uid="uid://d0m4xcvks4tob" path="res://assets/models/minigames/frozen_pond_snow_hills_snow_hills.res" id="13_5hg0l"]
 [ext_resource type="PackedScene" uid="uid://xojv3aj7jgeu" path="res://assets/models/minigames/snowbank_col.glb" id="14_2mjqe"]
 [ext_resource type="ArrayMesh" uid="uid://dotvjm3a35a8g" path="res://assets/models/minigames/frozen_pond_snow_hills_pine_tree.res" id="14_t6wpl"]
-[ext_resource type="Script" uid="uid://dgtsltsfutbxp" path="res://scripts/levels/basketcart_snow.gd" id="snow_wind"]
 [ext_resource type="Shader" uid="uid://dmt6dlkx1d7sv" path="res://scenes/levels/basketcart_aurora.gdshader" id="aurora"]
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_aurora"]
-render_priority = -1
-shader = ExtResource("aurora")
-
-[sub_resource type="QuadMesh" id="QuadMesh_aurora"]
-material = SubResource("ShaderMaterial_aurora")
-size = Vector2(640, 220)
+[ext_resource type="Script" uid="uid://dgtsltsfutbxp" path="res://scripts/levels/basketcart_snow.gd" id="snow_wind"]
 
 [sub_resource type="Environment" id="Environment_2288y"]
 background_mode = 1
@@ -82,6 +74,18 @@ emission = Color(0.0003221331, 0.11210365, 0.24324745, 1)
 height_falloff = 1.0
 edge_fade = 0.2
 density_texture = SubResource("NoiseTexture3D_hd853")
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_aurora"]
+render_priority = -1
+shader = ExtResource("aurora")
+shader_parameter/intensity = 0.68
+shader_parameter/speed = 0.35
+shader_parameter/lower_color = Color(0.21, 0.95, 0.71, 1)
+shader_parameter/upper_color = Color(0.55, 0.37, 0.98, 1)
+
+[sub_resource type="QuadMesh" id="QuadMesh_aurora"]
+material = SubResource("ShaderMaterial_aurora")
+size = Vector2(640, 220)
 
 [sub_resource type="QuadMesh" id="QuadMesh_v5m4v"]
 size = Vector2(30, 30)
@@ -140,7 +144,7 @@ size = Vector3(90, 50, 200)
 shape = 0
 material = SubResource("FogMaterial_iciau")
 
-[node name="NorthernLights" type="MeshInstance3D" parent="."]
+[node name="NorthernLights" type="MeshInstance3D" parent="." unique_id=1970254407]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17, 131, 280)
 cast_shadow = 0
 mesh = SubResource("QuadMesh_aurora")
