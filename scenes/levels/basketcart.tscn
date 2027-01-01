@@ -1,5 +1,6 @@
 [gd_scene format=3 uid="uid://deyfrs40mkks3"]
 
+[ext_resource type="Script" uid="uid://dgtsltsfutbxp" path="res://scripts/levels/basketcart_snow.gd" id="snow_wind"]
 [ext_resource type="Shader" uid="uid://uveepenscnl6" path="res://scenes/levels/star_material.gdshader" id="1_168xw"]
 [ext_resource type="Script" uid="uid://nre7s2smo4ws" path="res://scripts/levels/basketcart.gd" id="1_tao0e"]
 [ext_resource type="Script" uid="uid://bhp6c3qu34ini" path="res://scripts/levels/basketcart_ice_controller.gd" id="2_iciau"]
@@ -368,3 +369,6 @@ mesh = ExtResource("13_5hg0l")
 
 [node name="MeshInstance3D3" type="MeshInstance3D" parent="SnowBankHills" unique_id=1507384138]
 mesh = ExtResource("14_t6wpl")
+
+[node name="BlowingSnow" type="Node3D" parent="."]
+script = ExtResource("snow_wind")
