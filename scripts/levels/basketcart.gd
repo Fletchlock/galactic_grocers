@@ -49,7 +49,7 @@ const CART_SCENE: PackedScene = preload(
 
 
 @export_group("Round")
-@export var round_duration: float = 60.0
+@export var round_duration: float = 90.0
 @export var fall_reset_height: float = -15.0
 @export var recovery_check_interval: float = 0.25
 
@@ -302,7 +302,7 @@ func _set_local_player_movement_locked(locked: bool) -> void:
 	if player == null:
 		return
 
-	player.movement_locked = locked
+	player.movement_locked = locked or $BasketCartUFO.is_local_captive()
 
 	if player.network_first_person:
 		player.call("_set_perspective", false)
@@ -482,6 +482,7 @@ func _start_countdown() -> void:
 @rpc("authority", "call_local", "reliable")
 func _start_game() -> void:
 	game_started = true
+	$BasketCartUFO.start_round()
 
 	_round_time_remaining = round_duration
 	_last_displayed_seconds = -1
@@ -688,6 +689,7 @@ func _end_round() -> void:
 		return
 
 	game_started = false
+	$BasketCartUFO.stop_round()
 	_ring_spawning_active = false
 
 	_round_time_remaining = 0.0
