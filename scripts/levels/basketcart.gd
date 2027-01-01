@@ -483,6 +483,7 @@ func _start_countdown() -> void:
 func _start_game() -> void:
 	game_started = true
 	$BasketCartUFO.start_round()
+	$IceAudio.start_round()
 
 	_round_time_remaining = round_duration
 	_last_displayed_seconds = -1
@@ -690,6 +691,7 @@ func _end_round() -> void:
 
 	game_started = false
 	$BasketCartUFO.stop_round()
+	$IceAudio.stop_round()
 	_ring_spawning_active = false
 
 	_round_time_remaining = 0.0

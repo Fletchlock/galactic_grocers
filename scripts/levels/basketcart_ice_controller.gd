@@ -375,6 +375,9 @@ func _apply_ice_movement(
 				ice_velocity.normalized().dot(move_direction)
 			)
 
+			if direction_alignment < 0.15 and ice_velocity.length_squared() > 12.25:
+				$"../IceAudio".skid(player)
+
 			if direction_alignment > 0.75:
 				acceleration_amount = ground_acceleration
 			else:
