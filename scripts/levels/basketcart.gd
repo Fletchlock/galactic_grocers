@@ -1272,7 +1272,7 @@ func _detect_cart_ring_crossings() -> void:
 				"ring_id": spawn_id,
 				"cart_id": cart_id,
 				"thrower_id": thrower_id,
-				"ring_position": ring.global_position,
+				"ring_frame": _score_frame(ring, geometry),
 				"points": int(ring.get_meta("ring_type", 10)),
 				"crossing_time": _get_scoring_time(),
 				"thrower_inside_at_crossing": bool(
@@ -1344,6 +1344,7 @@ func _get_ring_scoring_geometry(ring: Node3D) -> Dictionary:
 
 	var geometry: Dictionary = {
 		"center": bounds.get_center(),
+		"radius": dimensions[plane_axes[0]] * 0.5,
 		"normal_axis": normal_axis,
 		"plane_axis_x": plane_axes[0],
 		"plane_axis_y": plane_axes[1],
@@ -1356,6 +1357,17 @@ func _get_ring_scoring_geometry(ring: Node3D) -> Dictionary:
 	ring.set_meta("scoring_geometry", geometry)
 
 	return geometry
+
+
+# Snapshot the hoop before the thrower exclusion window. Its exit tween
+# can move or free the original mesh before the score is confirmed.
+func _score_frame(ring: Node3D, geometry: Dictionary) -> Transform3D:
+	var axes: Basis = ring.global_basis
+	var horizontal: Vector3 = axes[int(geometry["plane_axis_x"])]
+	var vertical: Vector3 = axes[int(geometry["plane_axis_y"])]
+	var plane: Basis = Basis(horizontal, vertical, horizontal.cross(vertical).normalized())
+	var radius: float = geometry["radius"]
+	return Transform3D(plane.scaled(Vector3.ONE * radius), ring.to_global(geometry["center"]))
 
 
 func _collect_ring_meshes(
@@ -1431,7 +1443,7 @@ func _resolve_pending_scores() -> void:
 			thrower_id,
 			int(pending["points"]),
 			int(pending["ring_id"]),
-			pending["ring_position"]
+			pending["ring_frame"]
 		)
 
 
@@ -1439,11 +1451,11 @@ func _award_ring_points(
 	peer_id: int,
 	points: int,
 	spawn_id: int,
-	ring_position: Vector3
+	ring_frame: Transform3D
 ) -> void:
 	_scores[peer_id] = int(_scores.get(peer_id, 0)) + points
 
-	_sync_scores.rpc(_scores.duplicate(true), peer_id, points, ring_position)
+	_sync_scores.rpc(_scores.duplicate(true), peer_id, points, ring_frame)
 	_begin_scored_ring_exit(spawn_id)
 
 	print(
@@ -1460,11 +1472,12 @@ func _sync_scores(
 	score_data: Dictionary,
 	scorer_id: int,
 	points: int,
-	ring_position: Vector3
+	ring_frame: Transform3D
 ) -> void:
-	$ScoreAudio.play_score(scorer_id, points, ring_position)
+	$ScoreAudio.play_score(scorer_id, points, ring_frame.origin)
 	_scores = score_data.duplicate(true)
 	_update_score_label()
+	$ScoreEffects.play_score(scorer_id, points, ring_frame, players_label.get_theme_font("font"))
 
 
 func _get_player_display_name(peer_id: int) -> String:
@@ -1482,20 +1495,10 @@ func _update_score_label() -> void:
 	var peer_ids: Array = _scores.keys()
 	peer_ids.sort()
 
-	var lines: PackedStringArray = ["SCOREBOARD"]
-
-	if peer_ids.is_empty():
-		lines.append("0")
-	else:
-		for peer_id in peer_ids:
-			lines.append(
-				"%s: %s" % [
-					_get_player_display_name(int(peer_id)),
-					str(_scores[peer_id])
-				]
-			)
-
-	players_label.text = "\n".join(lines)
+	players_label.text = "SCOREBOARD" if not peer_ids.is_empty() else "SCOREBOARD\n0"
+	for peer_id: int in peer_ids:
+		var row: Label = $ScoreEffects.score_row(players_label, peer_id)
+		row.text = "%s: %s" % [_get_player_display_name(peer_id), str(_scores[peer_id])]
 
 
 func _begin_scored_ring_exit(spawn_id: int) -> void:
