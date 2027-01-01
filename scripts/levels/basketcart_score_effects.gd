@@ -47,7 +47,7 @@ func _pulse(id: int, tint: Color) -> void:
 	var tween: Tween = row.create_tween()
 	_pulses[id] = tween
 	row.self_modulate = tint
-	row.pivot_offset = row.size * 0.5
+	row.pivot_offset = Vector2(0.0, row.size.y * 0.5)
 	row.scale = Vector2.ONE
 	tween.tween_property(row, "scale", Vector2.ONE * 1.13, 0.09)
 	tween.tween_property(row, "scale", Vector2.ONE, 0.25).set_trans(Tween.TRANS_SINE)
