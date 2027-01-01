@@ -19,6 +19,7 @@ const CHECKOUT_BELL_PENALTY: float = 0.1
 const SPILL_PENALTY: float = 0.2
 
 
+var _initial_rating: float
 var rating: float = DEFAULT_RATING
 var events: Array[String] = []
 var submitted: bool = false
@@ -26,6 +27,12 @@ var submitted: bool = false
 
 func _init(starting_rating: float = DEFAULT_RATING) -> void:
 	rating = _normalize_rating(starting_rating)
+	_initial_rating = rating
+
+
+func react_at_checkout() -> void:
+	if not submitted and rating > _initial_rating:
+		reaction_requested.emit(Reaction.HAPPY)
 
 
 func change_rating(
