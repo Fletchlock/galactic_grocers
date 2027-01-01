@@ -1,6 +1,5 @@
 [gd_scene format=3 uid="uid://deyfrs40mkks3"]
 
-[ext_resource type="Script" uid="uid://dgtsltsfutbxp" path="res://scripts/levels/basketcart_snow.gd" id="snow_wind"]
 [ext_resource type="Shader" uid="uid://uveepenscnl6" path="res://scenes/levels/star_material.gdshader" id="1_168xw"]
 [ext_resource type="Script" uid="uid://nre7s2smo4ws" path="res://scripts/levels/basketcart.gd" id="1_tao0e"]
 [ext_resource type="Script" uid="uid://bhp6c3qu34ini" path="res://scripts/levels/basketcart_ice_controller.gd" id="2_iciau"]
@@ -15,7 +14,9 @@
 [ext_resource type="PackedScene" uid="uid://cwnh6ebafcnwi" path="res://scenes/objects/minigames/ring_100.tscn" id="8_hrijk"]
 [ext_resource type="ArrayMesh" uid="uid://dtoqrjncn4j28" path="res://assets/models/minigames/frozen_pond_snow_hills_snowbank.res" id="12_1254o"]
 [ext_resource type="ArrayMesh" uid="uid://d0m4xcvks4tob" path="res://assets/models/minigames/frozen_pond_snow_hills_snow_hills.res" id="13_5hg0l"]
-[ext_resource type="ArrayMesh" uid="uid://ccjlpfqc78i70" path="res://assets/models/minigames/frozen_pond_snow_hills_pine_tree.res" id="14_t6wpl"]
+[ext_resource type="PackedScene" uid="uid://xojv3aj7jgeu" path="res://assets/models/minigames/snowbank_col.glb" id="14_2mjqe"]
+[ext_resource type="ArrayMesh" uid="uid://dotvjm3a35a8g" path="res://assets/models/minigames/frozen_pond_snow_hills_pine_tree.res" id="14_t6wpl"]
+[ext_resource type="Script" uid="uid://dgtsltsfutbxp" path="res://scripts/levels/basketcart_snow.gd" id="snow_wind"]
 
 [sub_resource type="Environment" id="Environment_2288y"]
 background_mode = 1
@@ -154,7 +155,7 @@ spawn_path = NodePath("../Players")
 mesh = ExtResource("5_hrijk")
 
 [node name="CollisionShape3D2" type="CollisionShape3D" parent="Ground" unique_id=1645974603]
-transform = Transform3D(31, 0, 0, 0, 31, 0, 0, 0, 31, 0, 0, -4.3021326)
+transform = Transform3D(31, 0, 0, 0, 31, 0, 0, 0, 31, 0, 0, 0)
 shape = SubResource("ConvexPolygonShape3D_xjdh6")
 
 [node name="PlayerSpawnPoints" type="Node3D" parent="." unique_id=1742569976]
@@ -364,11 +365,16 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.214533, 5.051098, -14.57729
 [node name="MeshInstance3D" type="MeshInstance3D" parent="SnowBankHills" unique_id=1778037672]
 mesh = ExtResource("12_1254o")
 
+[node name="snowbank_col" parent="SnowBankHills" unique_id=364600623 instance=ExtResource("14_2mjqe")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, 0)
+
 [node name="MeshInstance3D2" type="MeshInstance3D" parent="SnowBankHills" unique_id=941305548]
 mesh = ExtResource("13_5hg0l")
 
 [node name="MeshInstance3D3" type="MeshInstance3D" parent="SnowBankHills" unique_id=1507384138]
 mesh = ExtResource("14_t6wpl")
 
-[node name="BlowingSnow" type="Node3D" parent="."]
+[node name="BlowingSnow" type="Node3D" parent="." unique_id=538976799]
 script = ExtResource("snow_wind")
+ridge_opacity = 0.14
+drift_opacity = 0.13
