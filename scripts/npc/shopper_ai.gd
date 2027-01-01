@@ -462,7 +462,7 @@ func go_to_next_shopping_point() -> void:
 				experience.increase(
 					ShopperExperience.ALL_ITEMS_FOUND_BONUS,
 					"Found all shopping items",
-					ShopperExperience.Reaction.HAPPY
+					#ShopperExperience.Reaction.HAPPY
 				)
 
 		go_to_checkout()

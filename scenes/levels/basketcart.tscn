@@ -7,19 +7,23 @@
 [ext_resource type="FontFile" uid="uid://br8fqpsrsbuld" path="res://assets/fonts/Ubuntu_Mono/UbuntuMono-BoldItalic.ttf" id="3_2288y"]
 [ext_resource type="AudioStream" uid="uid://b6lnfrc8rb6nu" path="res://assets/sounds/race-countdown.wav" id="4_c6tue"]
 [ext_resource type="PackedScene" uid="uid://1hei66lsnpc5" path="res://scenes/objects/carts/cart_small.tscn" id="5_how3u"]
+[ext_resource type="ArrayMesh" uid="uid://bbme4acug8ewx" path="res://assets/models/minigames/frozen_pond_ice.res" id="5_hrijk"]
+[ext_resource type="Shader" uid="uid://dsrig0n2kkd8s" path="res://scenes/levels/moon.gdshader" id="5_t6wpl"]
 [ext_resource type="PackedScene" uid="uid://b3p4a46kli540" path="res://scenes/objects/minigames/ring_10.tscn" id="6_tao0e"]
 [ext_resource type="PackedScene" uid="uid://bq8wu1dp734d7" path="res://scenes/objects/minigames/ring_50.tscn" id="7_iciau"]
 [ext_resource type="PackedScene" uid="uid://cwnh6ebafcnwi" path="res://scenes/objects/minigames/ring_100.tscn" id="8_hrijk"]
+[ext_resource type="ArrayMesh" uid="uid://dtoqrjncn4j28" path="res://assets/models/minigames/frozen_pond_snow_hills_snowbank.res" id="12_1254o"]
+[ext_resource type="ArrayMesh" uid="uid://d0m4xcvks4tob" path="res://assets/models/minigames/frozen_pond_snow_hills_snow_hills.res" id="13_5hg0l"]
+[ext_resource type="ArrayMesh" uid="uid://ccjlpfqc78i70" path="res://assets/models/minigames/frozen_pond_snow_hills_pine_tree.res" id="14_t6wpl"]
 
 [sub_resource type="Environment" id="Environment_2288y"]
 background_mode = 1
 background_color = Color(0.06457782, 6.690776e-05, 0.13073266, 1)
 ambient_light_source = 2
-ambient_light_color = Color(0.91246986, 0.85140187, 0.92122144, 1)
-ambient_light_energy = 0.35
+ambient_light_color = Color(0.6086883, 0.94145274, 0.99622864, 1)
+ambient_light_energy = 0.1
 glow_enabled = true
-glow_intensity = 1.15
-glow_bloom = 0.25
+glow_bloom = 0.4
 fog_mode = 1
 fog_light_color = Color(0.64514774, 0.011099817, 0.5348194, 1)
 fog_density = 1.0
@@ -27,7 +31,6 @@ fog_sky_affect = 0.135
 fog_height = -88.28
 fog_height_density = -0.5518
 fog_depth_curve = 5.0982404
-volumetric_fog_enabled = true
 volumetric_fog_density = 0.0
 volumetric_fog_length = 90.0
 
@@ -61,22 +64,23 @@ frequency = 0.02
 noise = SubResource("FastNoiseLite_tao0e")
 
 [sub_resource type="FogMaterial" id="FogMaterial_iciau"]
-density = 0.8
-albedo = Color(0.4792971, 0.0020631729, 0.7340317, 1)
-emission = Color(0.17696914, 0.00022899407, 0.27174124, 1)
+density = 0.3
+albedo = Color(0, 0.36260787, 0.5688876, 1)
+emission = Color(0.0003221331, 0.11210365, 0.24324745, 1)
 height_falloff = 1.0
 edge_fade = 0.2
 density_texture = SubResource("NoiseTexture3D_hd853")
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_hrijk"]
-albedo_color = Color(0.42851397, 0.5068187, 0.9609017, 1)
+[sub_resource type="QuadMesh" id="QuadMesh_v5m4v"]
+size = Vector2(30, 30)
 
-[sub_resource type="PlaneMesh" id="PlaneMesh_hx48v"]
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_iciau"]
-transparency = 1
-metallic = 0.3
-roughness = 0.0
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_5xriv"]
+render_priority = -1
+shader = ExtResource("5_t6wpl")
+shader_parameter/moon_color = Color(0.92, 0.94, 1, 1)
+shader_parameter/moon_visibility = 1.0
+shader_parameter/moon_brightness = 1.5
+shader_parameter/crater_strength = 0.25
 
 [sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_xjdh6"]
 points = PackedVector3Array(-1, 0, -1, -1, 0, 1, 1, 0, -1, 1, 0, 1)
@@ -119,15 +123,21 @@ one_shot = true
 
 [node name="FogVolume" type="FogVolume" parent="." unique_id=60770354]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.7248192, -10.346184)
+visible = false
 size = Vector3(90, 50, 200)
 shape = 0
 material = SubResource("FogMaterial_iciau")
 
+[node name="Moon" type="MeshInstance3D" parent="." unique_id=2109067909]
+transform = Transform3D(2, 0, 0, 0, 1.920236, -0.5591902, 0, 0.5591902, 1.920236, -38.07342, 80.738525, -632.8925)
+mesh = SubResource("QuadMesh_v5m4v")
+surface_material_override/0 = SubResource("ShaderMaterial_5xriv")
+
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=2136150066]
-transform = Transform3D(0.56118006, -0.71877277, -0.41041768, 0.1662412, -0.38787246, 0.9065974, -0.8108272, -0.5769927, -0.098176755, 0, 0, 0)
-light_color = Color(0.6525376, 0.8108198, 0.94237465, 1)
-light_energy = 2.943
-light_indirect_energy = 0.598
+transform = Transform3D(-0.8489519, -0.52598035, -0.051239092, -0.4936503, 0.75466776, 0.4321875, -0.18865363, 0.39220053, -0.90032697, 0.7257676, 11.280788, 7.7229614)
+light_color = Color(0.5109084, 0.73262054, 0.90642166, 1)
+light_energy = 1.1
+light_indirect_energy = 0.4
 shadow_enabled = true
 
 [node name="Players" type="Node3D" parent="." unique_id=980767705]
@@ -138,13 +148,9 @@ spawn_path = NodePath("../Players")
 [node name="Environment" type="Node3D" parent="." unique_id=1454476224]
 
 [node name="Ground" type="StaticBody3D" parent="." unique_id=897254528]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.55789185, -0.024695903, 0)
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="Ground" unique_id=1240870330]
-transform = Transform3D(31, 0, 0, 0, 31, 0, 0, 0, 31, 0, 0, -4.3021326)
-material_override = SubResource("StandardMaterial3D_hrijk")
-mesh = SubResource("PlaneMesh_hx48v")
-surface_material_override/0 = SubResource("StandardMaterial3D_iciau")
+mesh = ExtResource("5_hrijk")
 
 [node name="CollisionShape3D2" type="CollisionShape3D" parent="Ground" unique_id=1645974603]
 transform = Transform3D(31, 0, 0, 0, 31, 0, 0, 0, 31, 0, 0, -4.3021326)
@@ -351,3 +357,14 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.120461, 4.9990478, -15.087
 
 [node name="Ring100" parent="." unique_id=526217782 instance=ExtResource("8_hrijk")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.214533, 5.051098, -14.577297)
+
+[node name="SnowBankHills" type="Node3D" parent="." unique_id=1848390915]
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="SnowBankHills" unique_id=1778037672]
+mesh = ExtResource("12_1254o")
+
+[node name="MeshInstance3D2" type="MeshInstance3D" parent="SnowBankHills" unique_id=941305548]
+mesh = ExtResource("13_5hg0l")
+
+[node name="MeshInstance3D3" type="MeshInstance3D" parent="SnowBankHills" unique_id=1507384138]
+mesh = ExtResource("14_t6wpl")
