@@ -4,7 +4,7 @@ enum Phase { WAIT, PATROL, SEEK, CHARGE, CARRY, EXIT }
 
 @export_group("Timing")
 @export var arrival_delay: float = 15.0
-@export var attempt_interval: Vector2 = Vector2(12.0, 18.0)
+@export var attempt_interval: Vector2 = Vector2(10.0, 18.0)
 @export var solo_extra_delay: float = 5.0
 @export var immunity: float = 20.0
 @export var final_clear_time: float = 10.0
@@ -12,10 +12,10 @@ enum Phase { WAIT, PATROL, SEEK, CHARGE, CARRY, EXIT }
 @export_range(1.0, 6.0) var radius: float = 3.5
 @export_range(0.5, 4.0) var warning_seconds: float = 1.5
 @export_range(1.0, 5.0) var carry_seconds: float = 3.0
-@export_range(2.0, 7.0) var lift_height: float = 4.0
+@export_range(2.0, 7.0) var lift_height: float = 4.5
 @export var carry_distance: Vector2 = Vector2(5.0, 8.0)
 @export_range(10.0, 15.0) var altitude: float = 12.0
-@export_range(1.0, 10.0) var saucer_scale: float = 5.0
+@export_range(1.0, 10.0) var saucer_scale: float = 6.0
 
 const HOME: Vector3 = Vector3(-55, 10, 115)
 const SEEK_TIME: float = 2.5
