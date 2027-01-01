@@ -1,6 +1,5 @@
 [gd_scene format=3 uid="uid://deyfrs40mkks3"]
 
-[ext_resource type="PackedScene" path="res://scenes/levels/basketcart_ufo.tscn" id="ufo"]
 [ext_resource type="Shader" uid="uid://uveepenscnl6" path="res://scenes/levels/star_material.gdshader" id="1_168xw"]
 [ext_resource type="Script" uid="uid://nre7s2smo4ws" path="res://scripts/levels/basketcart.gd" id="1_tao0e"]
 [ext_resource type="Script" uid="uid://bhp6c3qu34ini" path="res://scripts/levels/basketcart_ice_controller.gd" id="2_iciau"]
@@ -19,6 +18,7 @@
 [ext_resource type="ArrayMesh" uid="uid://dotvjm3a35a8g" path="res://assets/models/minigames/frozen_pond_snow_hills_pine_tree.res" id="14_t6wpl"]
 [ext_resource type="Shader" uid="uid://dmt6dlkx1d7sv" path="res://scenes/levels/basketcart_aurora.gdshader" id="aurora"]
 [ext_resource type="Script" uid="uid://dgtsltsfutbxp" path="res://scripts/levels/basketcart_snow.gd" id="snow_wind"]
+[ext_resource type="PackedScene" path="res://scenes/levels/basketcart_ufo.tscn" id="ufo"]
 
 [sub_resource type="Environment" id="Environment_2288y"]
 background_mode = 1
@@ -398,4 +398,4 @@ script = ExtResource("snow_wind")
 ridge_opacity = 0.14
 drift_opacity = 0.13
 
-[node name="BasketCartUFO" parent="." instance=ExtResource("ufo")]
+[node name="BasketCartUFO" parent="." unique_id=161335002 instance=ExtResource("ufo")]
