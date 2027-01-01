@@ -13,7 +13,7 @@ const RING_100_SCENE: PackedScene = preload(
 )
 
 const CART_SCENE: PackedScene = preload(
-	"res://scenes/objects/carts/cart_small.tscn"
+	"res://scenes/levels/basketcart_cart.tscn"
 )
 
 @export_group("Game Start")
