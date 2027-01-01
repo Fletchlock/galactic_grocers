@@ -1315,7 +1315,7 @@ func _start_first_online_order_task() -> void:
 		+ "store shelves and processed at the designated "
 		+ "online order checkout.\n\n"
 		+ "When a new order becomes available, interact "
-		+ "with the online order mouse to accept it."
+		+ "with the online order monitor to accept it."
 	)
 
 	await _show_dialogue(
