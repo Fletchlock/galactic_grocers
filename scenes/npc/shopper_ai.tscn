@@ -119,9 +119,9 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4452959, 0)
 [node name="Armature" type="Node3D" parent="." unique_id=585476435]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 0, 0)
 
-[node name="ThoughtBubble" type="Sprite3D" parent="Armature"]
+[node name="ThoughtBubble" type="Sprite3D" parent="Armature" unique_id=558575609]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.25, 0)
 visible = false
-position = Vector3(0, 2.25, 0)
 cast_shadow = 0
 visibility_range_end = 12.0
 billboard = 1
