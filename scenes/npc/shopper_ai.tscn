@@ -5,6 +5,8 @@
 [ext_resource type="ArrayMesh" uid="uid://mph1dkpij2ei" path="res://assets/models/checkouts/shopping_bag_AI_Cube_026.res" id="3_mrwlh"]
 [ext_resource type="AnimationLibrary" uid="uid://bdlrg1t411fjv" path="res://assets/animations/low_poly_character_anims.tres" id="3_nqtw5"]
 [ext_resource type="AudioStream" uid="uid://bxk6rpou86l15" path="res://assets/sounds/footstep-on-stone-2.wav" id="4_g3uw4"]
+[ext_resource type="Script" uid="uid://jyt3xkoih0l5" path="res://scripts/npc/shopper_thought_bubble.gd" id="5_bubble"]
+[ext_resource type="Texture2D" uid="uid://ba6yfuxdf4low" path="res://assets/images/shopper_reactions.png" id="6_reactions"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_kpjcp"]
 margin = 0.06
@@ -116,6 +118,17 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4452959, 0)
 
 [node name="Armature" type="Node3D" parent="." unique_id=585476435]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 0, 0)
+
+[node name="ThoughtBubble" type="Sprite3D" parent="Armature"]
+visible = false
+position = Vector3(0, 2.25, 0)
+cast_shadow = 0
+visibility_range_end = 12.0
+billboard = 1
+texture = ExtResource("6_reactions")
+hframes = 2
+vframes = 2
+script = ExtResource("5_bubble")
 
 [node name="Skeleton3D" type="Skeleton3D" parent="Armature" unique_id=515238266]
 bones/0/name = "pelvis"

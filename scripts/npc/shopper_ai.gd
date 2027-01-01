@@ -153,6 +153,7 @@ var look_target: Node3D = null
 @export var network_smoothing_speed: float = 12.0
 
 @onready var armature: Node3D = $Armature
+@onready var thought_bubble: ShopperThoughtBubble = $Armature/ThoughtBubble
 
 var _armature_original_rotation: Quaternion = Quaternion.IDENTITY
 var _visual_position: Vector3 = Vector3.ZERO
@@ -230,6 +231,7 @@ func _ready() -> void:
 	experience = ShopperExperience.new(
 		ReputationManager.get_starting_experience()
 	)
+	experience.reaction_requested.connect(thought_bubble.show_reaction)
 	collect_shopping_points()
 
 	var start_delay: float = randf_range(
@@ -459,7 +461,8 @@ func go_to_next_shopping_point() -> void:
 			if missed_shopping_items == 0:
 				experience.increase(
 					ShopperExperience.ALL_ITEMS_FOUND_BONUS,
-					"Found all shopping items"
+					"Found all shopping items",
+					ShopperExperience.Reaction.HAPPY
 				)
 
 		go_to_checkout()
@@ -647,7 +650,8 @@ func _take_shopping_product() -> void:
 	if experience != null:
 		experience.decrease(
 			ShopperExperience.OUT_OF_STOCK_PENALTY,
-			"Product out of stock"
+			"Product out of stock",
+			ShopperExperience.Reaction.DISAPPOINTED
 		)
 
 	current_shopping_index += 1

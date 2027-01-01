@@ -900,7 +900,8 @@ func _check_checkout_bell() -> void:
 		if checkout_customer.experience != null:
 			checkout_customer.experience.decrease(
 				ShopperExperience.CHECKOUT_BELL_PENALTY,
-				"Waited too long at checkout"
+				"Waited too long at checkout",
+				ShopperExperience.Reaction.IMPATIENT
 			)
 
 	_play_desk_bell.rpc()
