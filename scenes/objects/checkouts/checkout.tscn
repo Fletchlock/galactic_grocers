@@ -355,7 +355,7 @@ mesh = ExtResource("16_mq1vg")
 script = ExtResource("14_dfk4u")
 
 [node name="FinishCheckoutHighlight" type="MeshInstance3D" parent="GuidanceHighlights" unique_id=1533309762]
-transform = Transform3D(0.3084201, -0.008757967, 0, 0.025976289, 0.10398456, 0, 0, 0, 0.78808016, -0.20689327, 0.91339546, 0.95756114)
+transform = Transform3D(0.34876516, -0.008728364, 0, 0.0293743, 0.10363308, 0, 0, 0, 0.85, -0.20689327, 0.91339546, 0.95756114)
 visible = false
 mesh = SubResource("ArrayMesh_wtor4")
 script = ExtResource("14_dfk4u")

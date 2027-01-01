@@ -227,7 +227,7 @@ size = Vector3(1.08005, 0.3, 0.46)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_lgk4h"]
 resource_local_to_scene = true
-size = Vector3(1.28, 0.34, 0.48)
+size = Vector3(1.2800499, 0.34, 0.48)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_033wk"]
 resource_local_to_scene = true
@@ -244,7 +244,7 @@ albedo_texture = SubResource("ViewportTexture_gxwk4")
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_sfh53"]
 resource_local_to_scene = true
-size = Vector3(0.72999996, 0.19999999, 0.46000004)
+size = Vector3(0.73004997, 0.19999999, 0.46000004)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_wh1uo"]
 resource_local_to_scene = true
@@ -942,7 +942,7 @@ max_quantity = 25
 quantity = 25
 
 [node name="CollisionShape3D" parent="Products/Cereal/Area3D" parent_id_path=PackedInt32Array(1933099740, 1400837386) index="0" unique_id=211993197]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.52, 0.17, 0.2)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.52002, 0.17, 0.2)
 shape = SubResource("BoxShape3D_lgk4h")
 
 [node name="AIShopperPoint" parent="Products/Cereal" index="4" unique_id=2005891054]
@@ -997,7 +997,7 @@ max_quantity = 20
 quantity = 0
 
 [node name="CollisionShape3D" parent="Products/Sugar/Area3D" parent_id_path=PackedInt32Array(292968835, 1400837386) index="0" unique_id=211993197]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.29999998, 0.099999994, 0.18)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.30001998, 0.099999994, 0.18)
 shape = SubResource("BoxShape3D_sfh53")
 
 [node name="AIShopperPoint" parent="Products/Sugar" index="4" unique_id=2005891054]
@@ -1121,6 +1121,7 @@ attenuation_filter_cutoff_hz = 3500.0
 attenuation_filter_db = -6.0
 
 [node name="ForceField" parent="Door1" unique_id=1114598590 instance=ExtResource("51_utlnl")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.028636932)
 
 [node name="Door2" type="Node3D" parent="." unique_id=894372973]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -4.1)

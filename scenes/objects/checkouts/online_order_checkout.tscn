@@ -31,7 +31,7 @@ size = Vector3(0.31628418, 0.06137085, 0.7788086)
 size = Vector3(0.8942566, 0.8727646, 2.000702)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_n1x75"]
-size = Vector3(0.34310913, 0.10258484, 0.33659935)
+size = Vector3(0.5002346, 0.05609417, 0.7381809)
 
 [sub_resource type="QuadMesh" id="QuadMesh_sgntm"]
 size = Vector2(1.4, 1)
@@ -160,13 +160,13 @@ shape = SubResource("BoxShape3D_0e1q8")
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 0, 0, 0)
 
 [node name="AcceptOrderArea" type="Area3D" parent="." unique_id=1906409616]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.201339, 0.9000004, 1.4350431)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.07615316, 1.3466823, 0.9931369)
 collision_layer = 256
 collision_mask = 0
 script = ExtResource("6_65q3u")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="AcceptOrderArea" unique_id=220158339]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.103378296, 0.052207947, -0.06542683)
+transform = Transform3D(0.4231996, -0.90603644, 0, 0.90603644, 0.4231996, 0, 0, 0, 1, -0.028682798, 0.011243224, 0.003861785)
 shape = SubResource("BoxShape3D_n1x75")
 
 [node name="ScanArea" type="Area3D" parent="." unique_id=25647097]
@@ -321,13 +321,13 @@ mesh = ExtResource("12_eh3w1")
 script = ExtResource("13_vh1sd")
 
 [node name="AcceptOrderHighlight" type="MeshInstance3D" parent="GuidanceHighlights" unique_id=607598796]
-transform = Transform3D(0.23202074, 0, 0, 0, 0.09341507, 0, 0, 0, 0.14440843, -0.25291935, 0.92619455, 1.4350382)
+transform = Transform3D(0.23763779, -0.06312885, 0, 0.4960124, 0.030244809, 0, 0, 0, 0.77, -0.09991968, 1.3572438, 1.0007879)
 visible = false
 mesh = SubResource("ArrayMesh_p387g")
 script = ExtResource("13_vh1sd")
 
 [node name="FinishCheckoutHighlight" type="MeshInstance3D" parent="GuidanceHighlights" unique_id=830873683]
-transform = Transform3D(0.3084201, -0.008757969, 0, 0.025976287, 0.10398456, 0, 0, 0, 0.78808016, -0.20689327, 0.91339546, 0.95756114)
+transform = Transform3D(0.34876516, -0.008728364, 0, 0.0293743, 0.10363308, 0, 0, 0, 0.85, -0.20689327, 0.91339546, 0.95756114)
 visible = false
 mesh = SubResource("ArrayMesh_p387g")
 script = ExtResource("13_vh1sd")
