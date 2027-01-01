@@ -1,0 +1,11 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" uid="uid://1hei66lsnpc5" path="res://scenes/objects/carts/cart_small.tscn" id="1_cart"]
+[ext_resource type="Script" uid="uid://b2pjhtvcgxcj0" path="res://scripts/levels/basketcart_cart.gd" id="2_throw"]
+
+[node name="cart_small" instance=ExtResource("1_cart")]
+script = ExtResource("2_throw")
+attach_distance = 0.6
+position_follow_speed = 40.0
+rotation_swing_speed = 6.0
+rotation_align_speed = 20.0
