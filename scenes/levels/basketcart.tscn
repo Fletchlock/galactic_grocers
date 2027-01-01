@@ -1,5 +1,6 @@
 [gd_scene format=3 uid="uid://deyfrs40mkks3"]
 
+[ext_resource type="Script" uid="uid://dmph8wawahmik" path="res://scripts/levels/basketcart_score_effects.gd" id="score_effects"]
 [ext_resource type="Script" uid="uid://ip3itnf7ilhi" path="res://scripts/levels/basketcart_score_audio.gd" id="score_audio"]
 [ext_resource type="Shader" uid="uid://uveepenscnl6" path="res://scenes/levels/star_material.gdshader" id="1_168xw"]
 [ext_resource type="Script" uid="uid://nre7s2smo4ws" path="res://scripts/levels/basketcart.gd" id="1_tao0e"]
@@ -403,3 +404,6 @@ drift_opacity = 0.13
 
 [node name="ScoreAudio" type="Node" parent="."]
 script = ExtResource("score_audio")
+
+[node name="ScoreEffects" type="Node3D" parent="."]
+script = ExtResource("score_effects")
