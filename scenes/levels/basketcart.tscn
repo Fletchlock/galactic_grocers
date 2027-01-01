@@ -17,6 +17,15 @@
 [ext_resource type="PackedScene" uid="uid://xojv3aj7jgeu" path="res://assets/models/minigames/snowbank_col.glb" id="14_2mjqe"]
 [ext_resource type="ArrayMesh" uid="uid://dotvjm3a35a8g" path="res://assets/models/minigames/frozen_pond_snow_hills_pine_tree.res" id="14_t6wpl"]
 [ext_resource type="Script" uid="uid://dgtsltsfutbxp" path="res://scripts/levels/basketcart_snow.gd" id="snow_wind"]
+[ext_resource type="Shader" uid="uid://dmt6dlkx1d7sv" path="res://scenes/levels/basketcart_aurora.gdshader" id="aurora"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_aurora"]
+render_priority = -1
+shader = ExtResource("aurora")
+
+[sub_resource type="QuadMesh" id="QuadMesh_aurora"]
+material = SubResource("ShaderMaterial_aurora")
+size = Vector2(640, 220)
 
 [sub_resource type="Environment" id="Environment_2288y"]
 background_mode = 1
@@ -129,6 +138,11 @@ visible = false
 size = Vector3(90, 50, 200)
 shape = 0
 material = SubResource("FogMaterial_iciau")
+
+[node name="NorthernLights" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17, 131, 280)
+cast_shadow = 0
+mesh = SubResource("QuadMesh_aurora")
 
 [node name="Moon" type="MeshInstance3D" parent="." unique_id=2109067909]
 transform = Transform3D(2, 0, 0, 0, 1.920236, -0.5591902, 0, 0.5591902, 1.920236, -38.07342, 80.738525, -632.8925)

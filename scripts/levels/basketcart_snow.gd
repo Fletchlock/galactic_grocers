@@ -17,12 +17,15 @@ const RIDGES: Array[Vector3] = [
 var _ridge: ParticleProcessMaterial
 var _drift: ParticleProcessMaterial
 var _flakes: ParticleProcessMaterial
+var _powder_rng: RandomNumberGenerator = RandomNumberGenerator.new()
+var _puffs: GPUParticles3D
 var _air: GPUParticles3D
 var _time: float = 0.0
 
 
 func _ready() -> void:
 	var powder: ImageTexture = _make_texture(true)
+	_setup_puffs(powder)
 	var plume: QuadMesh = _billboard(powder, Vector2(12.0, 3.0))
 	_ridge = _motion(Vector3(3.0, 0.95, 0.0), Vector3(3, 0.3, 4), 5.0)
 	for crest: Vector3 in RIDGES:
@@ -39,6 +42,40 @@ func _ready() -> void:
 			_billboard(_make_texture(false), Vector2(0.036, 0.036)), 300, 7.0)
 	_air.local_coords = false
 	_process(0.0)
+
+
+func _setup_puffs(powder: ImageTexture) -> void:
+	var motion: ParticleProcessMaterial = _motion(Vector3.UP, Vector3.ZERO, 0.0)
+	motion.initial_velocity_min = 0.0
+	motion.initial_velocity_max = 0.0
+	motion.gravity = Vector3.DOWN * 2.8
+	motion.color = Color(0.78, 0.91, 1.0, 0.65)
+	_puffs = GPUParticles3D.new()
+	_puffs.name = "FootPowder"
+	_puffs.emitting = false
+	_puffs.amount = 96
+	_puffs.lifetime = 0.48
+	_puffs.local_coords = false
+	_puffs.process_material = motion
+	_puffs.draw_pass_1 = _billboard(powder, Vector2(0.42, 0.32))
+	_puffs.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_puffs.visibility_aabb = AABB(Vector3(-54, -2, -55), Vector3(108, 9, 110))
+	add_child(_puffs)
+
+
+func kick_up_powder(feet: Vector3, direction: Vector3) -> void:
+	# The snowbank collision is sunk 25 cm below the visible surface.
+	var origin: Vector3 = feet + Vector3.UP * 0.27
+	var side: Vector3 = direction.cross(Vector3.UP)
+	for i: int in 4:
+		var lateral: float = _powder_rng.randf_range(0.15, 0.65) * (-1.0 if i % 2 else 1.0)
+		var velocity: Vector3 = side * lateral - direction * _powder_rng.randf_range(0.25, 0.8)
+		velocity.y = _powder_rng.randf_range(0.55, 1.25)
+		_puffs.emit_particle(
+			Transform3D(Basis.IDENTITY, origin + side * lateral * 0.25),
+			velocity, Color.WHITE, Color(), GPUParticles3D.EMIT_FLAG_POSITION
+			| GPUParticles3D.EMIT_FLAG_VELOCITY
+		)
 
 
 func _process(delta: float) -> void:

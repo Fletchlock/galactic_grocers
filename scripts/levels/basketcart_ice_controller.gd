@@ -4,6 +4,8 @@ extends Node
 ## Horizontal ice movement controller for Basketcart.
 ## Attach this script to the IceController child node.
 
+const BasketCartSnow = preload("res://scripts/levels/basketcart_snow.gd")
+
 @export_group("Node References")
 @export var players_path: NodePath = ^"../Players"
 
@@ -18,6 +20,13 @@ extends Node
 @export_group("Speed Tuning")
 @export var walk_speed_multiplier: float = 1.0
 @export var sprint_speed_multiplier: float = 1.0
+
+@export_group("Snowbanks")
+## Fraction of normal walking or sprinting speed, without the rink boost.
+@export_range(0.1, 1.0, 0.05) var snow_speed_multiplier: float = 0.55
+
+@onready var _bank: Node3D = $"../SnowBankHills/snowbank_col"
+@onready var _snow: BasketCartSnow = $"../BlowingSnow"
 
 @export_group("Animation")
 @export var coasting_fade_speed: float = 3.0
@@ -63,6 +72,7 @@ func _physics_process(delta: float) -> void:
 	if players == null:
 		return
 
+	_update_powder()
 	var player: CharacterBody3D = _get_local_player()
 
 	if player == null:
@@ -103,6 +113,42 @@ func _physics_process(delta: float) -> void:
 	_handle_cart_perspective(player)
 
 	_apply_ice_movement(player, delta)
+
+
+# A short probe also works for remote avatars, which interpolate instead of
+# running move_and_slide. The ice hides any bank triangles below its surface.
+func _on_bank(player: CharacterBody3D) -> bool:
+	var feet: Vector3 = player.global_position
+	var query: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.create(
+		feet + Vector3.UP * 0.12, feet - Vector3.UP * 0.20, 1, [player.get_rid()]
+	)
+	var hit: Dictionary = player.get_world_3d().direct_space_state.intersect_ray(query)
+	if hit.is_empty():
+		return false
+	var surface: Node = hit.collider as Node
+	return surface == _bank or _bank.is_ancestor_of(surface)
+
+
+func _update_powder() -> void:
+	for child: Node in players.get_children():
+		var avatar: CharacterBody3D = child as CharacterBody3D
+		if avatar == null:
+			continue
+		var feet: Vector3 = avatar.global_position
+		if not avatar.has_meta(&"basketcart_step"):
+			avatar.set_meta(&"basketcart_step", feet)
+			continue
+		var previous: Vector3 = avatar.get_meta(&"basketcart_step")
+		var travel: Vector3 = (feet - previous).slide(Vector3.UP)
+		if travel.length_squared() < 0.36 * 0.36:
+			continue
+		avatar.set_meta(&"basketcart_step", feet)
+		if travel.length_squared() > 1.0: # Respawn or teleport.
+			continue
+		if avatar.is_multiplayer_authority() and not avatar.is_on_floor():
+			continue
+		if _on_bank(avatar):
+			_snow.kick_up_powder(feet, travel.normalized())
 
 
 func _get_local_player() -> CharacterBody3D:
@@ -305,7 +351,15 @@ func _apply_ice_movement(
 		* max_speed_multiplier
 	)
 
-	if has_directional_input:
+	# The character's regular physics pass has already resolved floor contact.
+	# Replace the stored glide as well as current velocity so it can't return.
+	if grounded and _on_bank(player):
+		ice_velocity = move_direction * base_speed * snow_speed_multiplier
+		if not has_directional_input:
+			ice_velocity = Vector3.ZERO
+		else:
+			_step_onto_rink(player, move_direction)
+	elif has_directional_input:
 		var target_velocity: Vector3 = (
 			move_direction * maximum_speed
 		)
@@ -379,6 +433,21 @@ func _apply_ice_movement(
 	)
 
 	player.call("_update_network_movement_state")
+
+
+# The recessed bank can leave a small vertical lip at the rink boundary.
+# Only lift on approach, within a capsule radius of the ice.
+func _step_onto_rink(player: CharacterBody3D, direction: Vector3) -> void:
+	var feet: Vector3 = player.global_position
+	if feet.y >= 0.0 or feet.y < -0.26:
+		return
+	var ahead: Vector3 = feet + direction * 0.44
+	var probe: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.create(
+		ahead + Vector3.UP * 0.35, ahead - Vector3.UP * 0.05, 1, [player.get_rid()]
+	)
+	var hit: Dictionary = player.get_world_3d().direct_space_state.intersect_ray(probe)
+	if hit.get("collider") == $"../Ground":
+		player.move_and_collide(Vector3.UP * (0.001 - feet.y))
 
 
 func _update_coasting_animation(
